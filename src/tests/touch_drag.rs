@@ -7,7 +7,6 @@
 use std::collections::HashSet;
 use std::time::Duration;
 
-use xcywm::config::{BTN_LEFT, Config};
 use smithay::backend::input::TouchSlot;
 use smithay::input::dnd::DnDGrab;
 use smithay::output::Output;
@@ -15,6 +14,7 @@ use smithay::reexports::wayland_server::protocol::wl_data_source::WlDataSource;
 use smithay::utils::{Logical, Physical, Point};
 use wayland_client::protocol::wl_surface::WlSurface as ClientSurface;
 use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
+use xcywm::config::{BTN_LEFT, Config};
 
 use super::client::{ClientId, DataDeviceEvent, DataSourceEvent, LayerConfigureProps, TouchEvent};
 use super::input_backend::{
@@ -25,7 +25,7 @@ use super::input_backend::{
 use super::session_lock::confirm_lock;
 use super::touch_output::{left_panel, two_panels};
 use super::{Fixture, config, give_ssd, map_top_layer, map_window, park_view, window_by_app_id};
-use crate::state::{XcyWm, FocusTarget, StageWindow, output_state};
+use crate::state::{FocusTarget, StageWindow, XcyWm, output_state};
 
 const A_AT: Point<i32, Logical> = Point::new(100, 100);
 const B_AT: Point<i32, Logical> = Point::new(1000, 100);

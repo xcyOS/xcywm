@@ -7,8 +7,6 @@
 //! the two gates — fullscreen, and how the window's frame covers the output's
 //! usable area — in one pure function is what stops them drifting.
 
-use xcywm::canvas::Coverage;
-use xcywm::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
 use smithay::backend::renderer::element::Kind;
 use smithay::backend::renderer::element::memory::{
     MemoryRenderBuffer, MemoryRenderBufferRenderElement,
@@ -17,6 +15,8 @@ use smithay::backend::renderer::gles::{GlesPixelProgram, GlesRenderer};
 use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Physical, Point, Rectangle, Scale, Size};
+use xcywm::canvas::Coverage;
+use xcywm::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
 
 use super::shaders::{
     FillCacheEntry, fill_element, outer_corner_radius, push_border_element, push_shadow_element,
@@ -473,9 +473,9 @@ mod tests {
     use super::{DrawnChrome, WindowChrome};
     use crate::decorations::DecorationKey;
     use crate::state::SuspendedId;
+    use smithay::utils::Rectangle;
     use xcywm::canvas::Coverage;
     use xcywm::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
-    use smithay::utils::Rectangle;
 
     fn configured() -> DrawnChrome {
         DrawnChrome {

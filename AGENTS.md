@@ -4,7 +4,11 @@
 
 xcywm — a trackpad-first infinite canvas Wayland compositor written in Rust. Windows float on an unbounded 2D plane navigated via trackpad gestures (pan, zoom, pinch). No workspaces, no tiling. Built on [smithay](https://github.com/Smithay/smithay).
 
-Actively developed and released — a public, multi-contributor project, so match existing conventions carefully. Guidelines live next to the code, read them before working:
+xcywm is xcyOS's default compositor, a fork of driftwm (https://github.com/malbiruk/driftwm, tracked as the `upstream` remote). Keep changes merge-friendly: match upstream's conventions, and keep pure renames out of feature commits.
+
+xcyOS rules: never use GitHub Actions minutes (there are no workflows; run `dev/scripts/ci-local` before pushing); every bug fixed also gets a spectra-rs rule or a test that catches it.
+
+Guidelines live next to the code, read them before working:
 
 - `CONTRIBUTING.md` — PR/issue conventions.
 - `dev/docs/caveats.md` — architectural rules and pitfalls (the big one: never touch `Space` window APIs — go through the stage; a clippy lint enforces it).
@@ -23,7 +27,7 @@ Actively developed and released — a public, multi-contributor project, so matc
 - Comments explain *why*, not *what*. Don't restate what the code does.
 - Brief doc comments (`///`) on public functions are fine when the signature isn't self-explanatory.
 - Inline comments for non-obvious logic (smithay quirks, coordinate space tricks) are good.
-- Formatting is automated: run `cargo fmt` (rustfmt stable defaults, no `rustfmt.toml`). CI gates on `cargo fmt --check`.
+- Formatting is automated: run `cargo fmt` (rustfmt stable defaults, no `rustfmt.toml`). `dev/scripts/ci-local` gates on `cargo fmt --check`.
 - Rust edition **2024** — be aware of edition-specific language features and defaults.
 
 ## Build & Run
@@ -35,7 +39,7 @@ cargo run -- --backend udev   # run on real hardware (from TTY)
 cargo test               # run tests (all of them — no display/GPU needed)
 cargo test test_name     # run a single test
 cargo clippy             # lint
-cargo fmt                # format (CI runs cargo fmt --check)
+cargo fmt                # format (ci-local runs cargo fmt --check)
 ```
 
 Use `RUST_LOG=debug cargo run` for smithay/libinput event traces.

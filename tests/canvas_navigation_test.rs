@@ -1,7 +1,7 @@
-use xcywm::canvas::find_nearest;
-use xcywm::config::Direction;
 use smithay::utils::{Logical, Point};
 use std::f64::consts::FRAC_1_SQRT_2;
+use xcywm::canvas::find_nearest;
+use xcywm::config::Direction;
 
 // --- Direction::to_unit_vec tests ---
 

@@ -1,0 +1,20 @@
+xcywm
+Copyright (C) 2026 Klim Kostiuk (driftwm)
+Copyright (C) 2026 the xcyOS Project (changes for xcyOS)
+
+xcywm is a fork of driftwm, "a trackpad-first infinite canvas Wayland
+compositor" by Klim Kostiuk and the driftwm contributors:
+
+    https://github.com/malbiruk/driftwm
+
+The fork starts from driftwm v0.22.1 with its full git history, so every
+upstream commit keeps its author. Upstream is tracked as the `upstream`
+remote and merged in on a regular rhythm.
+
+xcywm is free software under the GNU General Public License, version 3
+or (at your option) any later version, the same terms as driftwm. See
+LICENSE. Changes made for xcyOS are released under the same terms.
+
+driftwm itself credits smithay (MIT), and takes ideas from vxwm and
+niri (GPL-3.0-or-later). The fallback cursor keeps its own licence in
+resources/fallback_cursor.LICENSE.md.

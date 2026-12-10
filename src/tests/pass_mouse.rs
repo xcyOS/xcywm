@@ -8,12 +8,12 @@
 //! applies without remapping the window; the SSD title bar stays with the
 //! compositor whatever the rule says.
 
-use xcywm::config::{BTN_LEFT, BTN_RIGHT};
 use smithay::desktop::Window;
 use smithay::utils::{Logical, Point};
+use xcywm::config::{BTN_LEFT, BTN_RIGHT};
 
 use crate::grabs::{MoveGrab, PanGrab, ResizeGrab};
-use crate::state::{XcyWm, StageWindow};
+use crate::state::{StageWindow, XcyWm};
 
 use super::client::ClientId;
 use super::input_backend::{

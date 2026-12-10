@@ -143,12 +143,7 @@ impl PointerTarget<XcyWm> for FocusTarget {
         <WlSurface as PointerTarget<XcyWm>>::motion(&self.0, seat, data, event);
     }
 
-    fn relative_motion(
-        &self,
-        seat: &Seat<XcyWm>,
-        data: &mut XcyWm,
-        event: &RelativeMotionEvent,
-    ) {
+    fn relative_motion(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, event: &RelativeMotionEvent) {
         if data.pen_mutes(self) {
             return;
         }
@@ -260,12 +255,7 @@ impl PointerTarget<XcyWm> for FocusTarget {
         <WlSurface as PointerTarget<XcyWm>>::gesture_hold_begin(&self.0, seat, data, event);
     }
 
-    fn gesture_hold_end(
-        &self,
-        seat: &Seat<XcyWm>,
-        data: &mut XcyWm,
-        event: &GestureHoldEndEvent,
-    ) {
+    fn gesture_hold_end(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, event: &GestureHoldEndEvent) {
         <WlSurface as PointerTarget<XcyWm>>::gesture_hold_end(&self.0, seat, data, event);
     }
 
@@ -351,12 +341,7 @@ impl TabletToolTarget<XcyWm> for FocusTarget {
         data: &mut XcyWm,
         tool_descriptor: &TabletToolDescriptor,
     ) {
-        <WlSurface as TabletToolTarget<XcyWm>>::proximity_out(
-            &self.0,
-            seat,
-            data,
-            tool_descriptor,
-        );
+        <WlSurface as TabletToolTarget<XcyWm>>::proximity_out(&self.0, seat, data, tool_descriptor);
         // smithay drops a client's cursor on the `wl_pointer` leave, which the
         // re-seat after proximity-out may not send (it is skipped while a grab
         // holds the pointer); the image its tool set — hidden, for a drawing
@@ -399,13 +384,7 @@ impl TabletToolTarget<XcyWm> for FocusTarget {
         tool_descriptor: &TabletToolDescriptor,
         event: &tablet::tool::MotionEvent,
     ) {
-        <WlSurface as TabletToolTarget<XcyWm>>::motion(
-            &self.0,
-            seat,
-            data,
-            tool_descriptor,
-            event,
-        );
+        <WlSurface as TabletToolTarget<XcyWm>>::motion(&self.0, seat, data, tool_descriptor, event);
     }
 
     fn axis(
@@ -425,13 +404,7 @@ impl TabletToolTarget<XcyWm> for FocusTarget {
         tool_descriptor: &TabletToolDescriptor,
         event: &tablet::tool::ButtonEvent,
     ) {
-        <WlSurface as TabletToolTarget<XcyWm>>::button(
-            &self.0,
-            seat,
-            data,
-            tool_descriptor,
-            event,
-        );
+        <WlSurface as TabletToolTarget<XcyWm>>::button(&self.0, seat, data, tool_descriptor, event);
     }
 
     fn frame(

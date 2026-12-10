@@ -9,7 +9,7 @@ use std::rc::Rc;
 use smithay::utils::{IsAlive, Point, Rectangle, SERIAL_COUNTER};
 
 use crate::decorations::DecorationKey;
-use crate::state::{XcyWm, NavZoom, StageWindow, SuspendedId, SuspendedWindow};
+use crate::state::{NavZoom, StageWindow, SuspendedId, SuspendedWindow, XcyWm};
 
 impl XcyWm {
     /// The suspended element with `id`, if it's on the stage.

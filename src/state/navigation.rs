@@ -2,12 +2,6 @@ use std::collections::HashSet;
 use std::time::Duration;
 
 use crate::surface_tree::focus_belongs_to_window;
-use xcywm::canvas::{
-    CanvasPos, ScreenPos, canvas_to_screen, closest_point_on_rect, leading_edge_camera,
-    minimal_reveal_camera, screen_to_canvas,
-};
-use xcywm::layout::snap::SnapRect;
-use xcywm::window_ext::WindowExt;
 use smithay::{
     desktop::Window,
     output::Output,
@@ -18,9 +12,15 @@ use smithay::{
     utils::{IsAlive, Logical, Point},
     wayland::seat::WaylandFocus,
 };
+use xcywm::canvas::{
+    CanvasPos, ScreenPos, canvas_to_screen, closest_point_on_rect, leading_edge_camera,
+    minimal_reveal_camera, screen_to_canvas,
+};
+use xcywm::layout::snap::SnapRect;
+use xcywm::window_ext::WindowExt;
 
 use super::{
-    XcyWm, PendingClickNavigate, PendingPick, PickTarget, StageWindow, ZoomAnimationAnchor,
+    PendingClickNavigate, PendingPick, PickTarget, StageWindow, XcyWm, ZoomAnimationAnchor,
     output_state,
 };
 

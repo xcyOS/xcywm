@@ -1,9 +1,9 @@
 use std::time::Duration;
 
+use smithay::utils::{Point, Size};
 use xcywm::canvas::{
     CanvasPos, MomentumState, ScreenPos, canvas_to_screen, rule_to_internal, screen_to_canvas,
 };
-use smithay::utils::{Point, Size};
 
 // --- Coordinate transform round-trip tests (zoom=1.0) ---
 

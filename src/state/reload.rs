@@ -3,7 +3,7 @@
 
 use smithay::input::keyboard::XkbConfig;
 
-use super::{XcyWm, ErrorSource, output_state};
+use super::{ErrorSource, XcyWm, output_state};
 
 impl XcyWm {
     pub fn reload_config(&mut self) {
@@ -288,8 +288,8 @@ impl XcyWm {
     /// in-place via `Output::change_current_state`. Same position lookup as
     /// `output_connected` so reload and startup place outputs identically.
     fn apply_output_rules_after_reload(&mut self) {
-        use xcywm::config::{OutputMode as ConfigOutputMode, OutputPosition};
         use smithay::utils::Transform;
+        use xcywm::config::{OutputMode as ConfigOutputMode, OutputPosition};
 
         let outputs: Vec<smithay::output::Output> = self.space.outputs().cloned().collect();
         // Cumulative width for auto-positioning, mirroring `output_connected`.

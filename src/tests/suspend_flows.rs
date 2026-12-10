@@ -6,12 +6,12 @@
 
 use std::time::{Duration, Instant};
 
+use smithay::reexports::wayland_server::Resource;
+use smithay::utils::{Point, SERIAL_COUNTER, Size};
 use xcywm::config::{Action, Config};
 use xcywm::desktop_entry::{AppIdentity, DesktopEntryCache};
 use xcywm::layout::snap::SnapRect;
 use xcywm::window_ext::WindowExt;
-use smithay::reexports::wayland_server::Resource;
-use smithay::utils::{Point, SERIAL_COUNTER, Size};
 
 use crate::ipc::protocol::{Request, Response, WindowSelector};
 use crate::state::{RelaunchCommand, StageWindow, SuspendedId};

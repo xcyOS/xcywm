@@ -12,7 +12,7 @@ use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
 use super::constraint::{ConstraintKind, find_constraint};
 use super::{event_screen_pos, window_origin_for_surface};
 use crate::grabs::MoveGrab;
-use crate::state::{XcyWm, FocusTarget, cursor_edge_pan_velocity, layer_map_output_size};
+use crate::state::{FocusTarget, XcyWm, cursor_edge_pan_velocity, layer_map_output_size};
 use xcywm::canvas::{ScreenPos, clamp_to_output, screen_to_canvas};
 use xcywm::config::HotCorner;
 
@@ -579,8 +579,7 @@ impl XcyWm {
         };
         let canvas_pos = pointer.current_location();
         let screen_pos =
-            xcywm::canvas::canvas_to_screen(xcywm::canvas::CanvasPos(canvas_pos), camera, zoom)
-                .0;
+            xcywm::canvas::canvas_to_screen(xcywm::canvas::CanvasPos(canvas_pos), camera, zoom).0;
 
         // Floating bars/docks may reserve no exclusive zone, so there's nothing
         // to measure against -- hit-test directly instead, or hovering the bar

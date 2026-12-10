@@ -9,7 +9,7 @@ use smithay::wayland::seat::WaylandFocus;
 
 use crate::grabs::ResizeState;
 
-use super::{ClusterMember, XcyWm, StageWindow};
+use super::{ClusterMember, StageWindow, XcyWm};
 
 impl XcyWm {
     /// Take every output's viewport out of flight — camera target, zoom target,

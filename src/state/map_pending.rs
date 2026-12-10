@@ -17,13 +17,11 @@ use smithay::wayland::shell::xdg::ToplevelSurface;
 
 use xcywm::canvas::Chrome;
 use xcywm::config::{AppliedWindowRule, DecorationMode, WindowPlacement};
-use xcywm::window_ext::{
-    WindowExt, decoration_mode_to_wire, set_tiled_states, unset_tiled_states,
-};
+use xcywm::window_ext::{WindowExt, decoration_mode_to_wire, set_tiled_states, unset_tiled_states};
 
 use crate::decorations::{DecorationKey, WindowDecoration};
 use crate::state::{
-    AdoptOrigin, XcyWm, FocusTarget, NavZoom, StageWindow, SuspendedId, clamp_pin_frame,
+    AdoptOrigin, FocusTarget, NavZoom, StageWindow, SuspendedId, XcyWm, clamp_pin_frame,
     output_logical_size, output_state,
 };
 use crate::surface_tree::focus_belongs_to_toplevel;

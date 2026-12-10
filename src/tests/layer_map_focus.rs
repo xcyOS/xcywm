@@ -4,11 +4,11 @@
 //! the user can see it and no exclusive layer or higher claim outranks it; every
 //! other layer still waits for a click.
 
-use xcywm::config::{BTN_LEFT, BTN_RIGHT};
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Point, SERIAL_COUNTER};
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_shell_v1::Layer;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1::KeyboardInteractivity;
+use xcywm::config::{BTN_LEFT, BTN_RIGHT};
 
 use crate::state::{FocusTarget, layer_is_mapped};
 

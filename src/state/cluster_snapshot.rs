@@ -2,7 +2,6 @@
 //! plus per-member offsets / classifications for the motion loop. Only reads
 //! `stage`, `decorations`, and `config.snap_gap`.
 
-use xcywm::window_ext::WindowExt;
 use smithay::{
     desktop::Window,
     reexports::{
@@ -13,10 +12,11 @@ use smithay::{
     wayland::seat::WaylandFocus,
 };
 use std::collections::{HashMap, HashSet};
+use xcywm::window_ext::WindowExt;
 
 use crate::decorations::{DecorationKey, WindowDecoration};
 
-use super::{XcyWm, PendingRecenter, StageWindow, SuspendedId};
+use super::{PendingRecenter, StageWindow, SuspendedId, XcyWm};
 
 /// A cluster member a grab holds across motion ticks. `PointerGrab`/`TouchGrab`
 /// require `Send`, but `StageWindow` wraps a non-`Send` `Rc`, so a grab can't
@@ -409,9 +409,7 @@ impl XcyWm {
     /// suspended stand-ins traverse `cluster_of` as ordinary members. Feeds
     /// `cluster_of` at drag start; BFS needs element identity, not surface.
     #[allow(clippy::mutable_key_type)]
-    pub fn all_windows_with_snap_rects(
-        &self,
-    ) -> Vec<(StageWindow, xcywm::layout::snap::SnapRect)> {
+    pub fn all_windows_with_snap_rects(&self) -> Vec<(StageWindow, xcywm::layout::snap::SnapRect)> {
         self.stage
             .windows()
             .filter_map(|w| self.snap_rect_for(w).map(|rect| (w.clone(), rect)))
@@ -752,12 +750,12 @@ fn window_snap_rect(
 mod tests {
     use std::rc::Rc;
 
+    use smithay::utils::{Point, Size};
     use xcywm::desktop_entry::AppIdentity;
     use xcywm::layout::cluster::Side;
     use xcywm::layout::snap::SnapRect;
     use xcywm::session::Origin;
     use xcywm::stage::Stage;
-    use smithay::utils::{Point, Size};
 
     use super::{ClusterMember, ClusterResizeMember, ClusterResizeSnapshot};
     use crate::state::{StageWindow, SuspendedId, SuspendedWindow};

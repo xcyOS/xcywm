@@ -12,7 +12,7 @@ use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
 use std::rc::Rc;
 
 use crate::decorations::{DecorationHit, DecorationKey};
-use crate::state::{XcyWm, FocusTarget, PickTarget, StageWindow, SuspendedWindow};
+use crate::state::{FocusTarget, PickTarget, StageWindow, SuspendedWindow, XcyWm};
 use xcywm::canvas::{CanvasPos, ScreenPos, screen_space_focus_loc};
 
 /// What a decoration hit-test landed on: a live client window, or a suspended

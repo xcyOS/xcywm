@@ -11,9 +11,9 @@
 //! A bar nobody can see, behind a fullscreen window or with no buffer, may not
 //! grab at all: its menu is dismissed and the seat is left alone.
 
-use xcywm::config::{BTN_LEFT, BTN_RIGHT};
 use smithay::utils::{Logical, Point};
 use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
+use xcywm::config::{BTN_LEFT, BTN_RIGHT};
 
 use super::client::{ClientId, LayerConfigureProps, TouchEvent};
 use super::input_backend::{

@@ -6,7 +6,7 @@ use smithay::wayland::seat::WaylandFocus;
 
 use xcywm::canvas::Chrome;
 
-use super::{AUTO_PLACE_CLUSTER_THRESHOLD, XcyWm, StageWindow};
+use super::{AUTO_PLACE_CLUSTER_THRESHOLD, StageWindow, XcyWm};
 
 impl XcyWm {
     /// Spawn pos for `window_placement = "cursor"`: center the visual frame

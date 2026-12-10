@@ -7,7 +7,7 @@ use xcywm::canvas::Chrome;
 use xcywm::config::FocusPlacement;
 use xcywm::stage::StageElement;
 
-use super::{XcyWm, OutputState, StageWindow, output_logical_size, output_state};
+use super::{OutputState, StageWindow, XcyWm, output_logical_size, output_state};
 
 impl XcyWm {
     // Per-output field accessors. Getters fall back to a sensible default

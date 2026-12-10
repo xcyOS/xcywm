@@ -40,7 +40,12 @@ if [ "$has_systemd" -eq 1 ]; then
 
     systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP
 else
-    # No systemd user manager — run compositor directly (runit, OpenRC, etc.).
-    # Environment is already set up via the login-shell re-exec above.
+    # No systemd user manager: run the compositor directly (runit on xcyOS
+    # and Void, OpenRC, etc.). The environment is already set up by the
+    # login-shell re-exec above. Without a session bus from the login
+    # manager, start one so portals, notifications and the shell can talk.
+    if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && hash dbus-run-session 2>/dev/null; then
+        exec dbus-run-session xcywm --backend udev
+    fi
     exec xcywm --backend udev
 fi

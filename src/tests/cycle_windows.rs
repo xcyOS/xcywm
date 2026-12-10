@@ -8,9 +8,9 @@
 //! so a real held modifier can't be driven. `held_cycle_step` runs the arm's
 //! step without its modifier-gated commit to stand in.
 
-use xcywm::config::Action;
 use smithay::desktop::Window;
 use smithay::utils::{Point, SERIAL_COUNTER};
+use xcywm::config::Action;
 
 use crate::state::StageWindow;
 

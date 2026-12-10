@@ -2,7 +2,6 @@
 //! creates the seat, and initializes all runtime bookkeeping fields.
 
 use crate::input::PointerDevices;
-use xcywm::protocols::virtual_keyboard::VirtualKeyboardManagerState;
 use smithay::{
     desktop::{PopupManager, Space},
     input::{
@@ -50,10 +49,11 @@ use smithay::{
 };
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::time::Instant;
+use xcywm::protocols::virtual_keyboard::VirtualKeyboardManagerState;
 
 use super::{
-    CursorState, XcyWm, ErrorSource, PointerOver, RenderCache, SessionLock, StateFileBaseline,
-    TapTracker, client_is_unrestricted,
+    CursorState, ErrorSource, PointerOver, RenderCache, SessionLock, StateFileBaseline, TapTracker,
+    XcyWm, client_is_unrestricted,
 };
 
 impl XcyWm {

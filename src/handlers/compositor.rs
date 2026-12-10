@@ -5,7 +5,7 @@ use crate::decorations::DecorationKey;
 use crate::grabs::{ResizeState, has_left, has_top};
 use crate::handlers::LockRoleMarker;
 use crate::handlers::layer_shell::LayerDestroyedMarker;
-use crate::state::{ClientState, XcyWm, NavZoom, PendingRecenter, StageWindow};
+use crate::state::{ClientState, NavZoom, PendingRecenter, StageWindow, XcyWm};
 use smithay::backend::renderer::utils::RendererSurfaceStateUserData;
 use smithay::desktop::layer_map_for_output;
 use smithay::utils::{Point, Rectangle, SERIAL_COUNTER};

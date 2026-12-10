@@ -238,8 +238,8 @@ mod tests {
             use std::sync::atomic::{AtomicUsize, Ordering};
             static COUNTER: AtomicUsize = AtomicUsize::new(0);
             let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-            let path = std::env::temp_dir()
-                .join(format!("xcywm-session-test-{}-{n}", std::process::id()));
+            let path =
+                std::env::temp_dir().join(format!("xcywm-session-test-{}-{n}", std::process::id()));
             std::fs::create_dir_all(&path).unwrap();
             Self { path }
         }

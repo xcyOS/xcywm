@@ -13,11 +13,11 @@
 
 use std::time::{Duration, Instant};
 
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
 use smithay::desktop::Window;
 use smithay::output::Output;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::Point;
+use xcywm::canvas::{CanvasPos, canvas_to_screen};
 
 use smithay::wayland::input_method::InputMethodKeyboardGrab;
 use smithay::wayland::session_lock::SessionLockHandler;

@@ -5,9 +5,9 @@
 
 use std::collections::BTreeMap;
 
+use smithay::utils::{Logical, Point};
 use xcywm::config::{Action, BTN_LEFT, Direction, parse_action};
 use xcywm::session::{self, SessionEnvelope};
-use smithay::utils::{Logical, Point};
 
 use super::input_backend::{FakeDevice, click};
 use super::real::TempDir;

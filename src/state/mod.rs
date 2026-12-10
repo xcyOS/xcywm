@@ -109,7 +109,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
 
-use xcywm::protocols::virtual_keyboard::VirtualKeyboardManagerState;
 use smithay::backend::renderer::damage::OutputDamageTracker;
 use smithay::backend::renderer::gles::GlesTexture;
 use smithay::reexports::wayland_protocols::ext::session_lock::v1::server::ext_session_lock_v1::ExtSessionLockV1;
@@ -134,6 +133,7 @@ use smithay::wayland::shell::xdg::decoration::XdgDecorationState;
 use smithay::wayland::viewporter::ViewporterState;
 use smithay::wayland::xdg_activation::XdgActivationState;
 use smithay::wayland::xdg_foreign::XdgForeignState;
+use xcywm::protocols::virtual_keyboard::VirtualKeyboardManagerState;
 
 use smithay::backend::session::libseat::LibSeatSession;
 
@@ -854,8 +854,7 @@ pub struct XcyWm {
     pub(crate) resize_captures: crate::render::ResizeCaptures,
     /// The old content of a resized window, fading out over the new content for
     /// the length of its geometry leg.
-    pub(crate) resize_crossfades:
-        HashMap<xcywm::stage::ElementId, crate::render::ResizeCrossfade>,
+    pub(crate) resize_crossfades: HashMap<xcywm::stage::ElementId, crate::render::ResizeCrossfade>,
 
     pub dmabuf_state: DmabufState,
     pub dmabuf_global: Option<DmabufGlobal>,

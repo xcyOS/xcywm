@@ -7,7 +7,7 @@ use smithay::{
     wayland::seat::WaylandFocus,
 };
 
-use super::{XcyWm, PendingView, StageWindow, ZoomAnimationAnchor, output_state};
+use super::{PendingView, StageWindow, XcyWm, ZoomAnimationAnchor, output_state};
 use xcywm::config;
 use xcywm::stage::{ElementId, FitPush};
 use xcywm::window_ext::WindowExt;

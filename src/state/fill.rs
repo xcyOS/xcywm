@@ -6,7 +6,7 @@ use smithay::{
     wayland::seat::WaylandFocus,
 };
 
-use super::{XcyWm, StageWindow, output_state};
+use super::{StageWindow, XcyWm, output_state};
 use crate::grabs::SizeConstraints;
 use xcywm::canvas::{MAX_ZOOM, ScreenPos, screen_to_canvas};
 use xcywm::config;

@@ -26,7 +26,7 @@ use xcywm::window_ext::WindowExt;
 
 use crate::grabs::{MoveGrab, ResizeGrab};
 use crate::input::pointer::{edges_from_position, resize_cursor};
-use crate::state::{ClusterMember, XcyWm, StageWindow};
+use crate::state::{ClusterMember, StageWindow, XcyWm};
 
 use super::{GestureState, direction_from_vector};
 

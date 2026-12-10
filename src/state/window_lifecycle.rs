@@ -11,15 +11,15 @@
 //! `refresh_and_flush_clients`, lives here too: it is where a window whose
 //! client died without an `unmap_window` leaves the stage.
 
-use xcywm::config::AppliedWindowRule;
-use xcywm::window_ext::WindowExt;
 use smithay::desktop::Window;
 use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point};
 use smithay::wayland::seat::WaylandFocus;
+use xcywm::config::AppliedWindowRule;
+use xcywm::window_ext::WindowExt;
 
-use super::{XcyWm, RevealCause, StageWindow};
+use super::{RevealCause, StageWindow, XcyWm};
 
 impl XcyWm {
     /// Push any `below` windows to the bottom of the z-order.

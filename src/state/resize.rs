@@ -16,7 +16,7 @@ use smithay::wayland::compositor::with_states;
 use smithay::wayland::seat::WaylandFocus;
 use smithay::wayland::shell::xdg::XdgToplevelSurfaceData;
 
-use super::{XcyWm, StageWindow};
+use super::{StageWindow, XcyWm};
 use crate::grabs::{ResizeState, SizeConstraints};
 use xcywm::canvas::Chrome;
 use xcywm::config::Direction;

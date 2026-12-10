@@ -4,13 +4,13 @@
 //! and pointer focus is suppressed over it in both cascades. Above the
 //! threshold (or with the feature off at `0.0`) nothing changes.
 
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
-use xcywm::config::{BTN_LEFT, BTN_RIGHT, BindingContext, Config, MouseAction};
 use smithay::backend::input::AxisSource;
 use smithay::input::keyboard::ModifiersState;
 use smithay::input::pointer::{CursorIcon, CursorImageStatus};
 use smithay::utils::{IsAlive, Point, Rectangle, SERIAL_COUNTER, Size};
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_shell_v1;
+use xcywm::canvas::{CanvasPos, canvas_to_screen};
+use xcywm::config::{BTN_LEFT, BTN_RIGHT, BindingContext, Config, MouseAction};
 
 use crate::state::{PickTarget, StageWindow};
 

@@ -7,8 +7,8 @@
 //! a deferred fire (assert the timer), and `fire` performs the final gated pan
 //! (assert `camera_target`).
 
-use xcywm::config::{Action, BTN_LEFT, BTN_RIGHT, Config};
 use smithay::utils::{Point, SERIAL_COUNTER};
+use xcywm::config::{Action, BTN_LEFT, BTN_RIGHT, Config};
 
 use crate::state::StageWindow;
 

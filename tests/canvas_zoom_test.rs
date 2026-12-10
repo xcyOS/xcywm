@@ -1,8 +1,8 @@
+use smithay::utils::{Logical, Point, Rectangle, Size};
 use xcywm::canvas::{
     MIN_ZOOM_FLOOR, all_windows_bbox, is_origin_visible, snap_zoom, visible_canvas_rect,
     zoom_anchor_camera, zoom_to_fit,
 };
-use smithay::utils::{Logical, Point, Rectangle, Size};
 
 // --- is_origin_visible tests ---
 

@@ -13,7 +13,7 @@ use smithay::wayland::seat::WaylandFocus;
 use xcywm::window_ext::WindowExt;
 
 use super::{
-    XcyWm, FocusIntent, FocusTarget, StageWindow, SuspendedId, layer_counts_for_exclusive_focus,
+    FocusIntent, FocusTarget, StageWindow, SuspendedId, XcyWm, layer_counts_for_exclusive_focus,
     layer_is_mapped,
 };
 
@@ -249,8 +249,7 @@ impl XcyWm {
             // its own — a drag, a new menu — and that one is not ours to end.
             let pointer = data.seat.get_pointer().unwrap();
             let still_the_dead_popup_grab = data.popup_grab.is_none()
-                && pointer.with_grab(|_, grab| grab.is::<PopupPointerGrab<XcyWm>>())
-                    == Some(true);
+                && pointer.with_grab(|_, grab| grab.is::<PopupPointerGrab<XcyWm>>()) == Some(true);
             if still_the_dead_popup_grab {
                 let time = crate::input::monotonic_msec();
                 pointer.unset_grab(data, SERIAL_COUNTER.next_serial(), time);

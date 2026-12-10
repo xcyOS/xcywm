@@ -4,8 +4,7 @@ pub mod layer_shell;
 pub mod xdg_shell;
 
 use crate::decorations::DecorationKey;
-use crate::state::{XcyWm, FocusIntent, FocusTarget};
-use xcywm::window_ext::WindowExt;
+use crate::state::{FocusIntent, FocusTarget, XcyWm};
 use smithay::wayland::seat::WaylandFocus;
 use smithay::{
     backend::renderer::ImportDma,
@@ -53,6 +52,7 @@ use smithay::{
         },
     },
 };
+use xcywm::window_ext::WindowExt;
 
 smithay::delegate_dispatch2!(XcyWm);
 

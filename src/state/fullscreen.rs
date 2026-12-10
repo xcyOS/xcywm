@@ -6,7 +6,7 @@ use smithay::{
 };
 
 use super::window_animation::{AnimSpace, ContentPolicy, GeometryRole};
-use super::{XcyWm, FocusTarget, StageWindow};
+use super::{FocusTarget, StageWindow, XcyWm};
 use crate::input::constraint::{deactivate_constraint, find_constraint};
 use xcywm::window_ext::WindowExt;
 

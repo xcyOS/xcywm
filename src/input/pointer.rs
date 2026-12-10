@@ -21,13 +21,14 @@ use crate::decorations::DecorationHit;
 use crate::grabs::{MoveGrab, NavigateGrab, PanGrab, ResizeGrab};
 use crate::input::{DecoTarget, HitKind, PinnedChrome};
 use crate::state::{
-    BindingDrag, CLICK_NAVIGATE_SLOP, ClusterResizeSnapshot, XcyWm, FocusTarget, HeldBackPress,
-    PendingMiddleClick, PickTarget, PressOrigin, StageWindow, SuspendedWindow, ZoomAnimationAnchor,
+    BindingDrag, CLICK_NAVIGATE_SLOP, ClusterResizeSnapshot, FocusTarget, HeldBackPress,
+    PendingMiddleClick, PickTarget, PressOrigin, StageWindow, SuspendedWindow, XcyWm,
+    ZoomAnimationAnchor,
 };
+use smithay::reexports::wayland_server::Resource;
 use xcywm::canvas::{self, CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
 use xcywm::config::{self, Action, BindingContext, Direction, MouseAction};
 use xcywm::window_ext::WindowExt;
-use smithay::reexports::wayland_server::Resource;
 
 impl XcyWm {
     /// Determine the binding context for the current pointer position.

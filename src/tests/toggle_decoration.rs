@@ -21,7 +21,7 @@ use wayland_client::protocol::wl_surface::WlSurface as ClientSurface;
 
 use crate::ipc::dispatch;
 use crate::ipc::protocol::{Request, Response};
-use crate::state::{XcyWm, StageWindow};
+use crate::state::{StageWindow, XcyWm};
 
 use super::client::ClientId;
 use super::input_backend::{

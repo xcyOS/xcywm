@@ -21,7 +21,7 @@ use xcywm::config::ContinuousAction;
 use xcywm::window_ext::WindowExt;
 
 use crate::input::touch::HeldTouchEvent;
-use crate::state::{XcyWm, FocusTarget, StageWindow, output_state};
+use crate::state::{FocusTarget, StageWindow, XcyWm, output_state};
 
 use super::touch_recognizer::{Decision, TapOutcome, TouchInput, TouchKind, TouchRecognizer};
 
@@ -566,12 +566,7 @@ impl TouchGrab<XcyWm> for TouchGestureGrab {
         }
     }
 
-    fn up(
-        &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
-        event: &UpEvent,
-    ) {
+    fn up(&mut self, data: &mut XcyWm, handle: &mut TouchInnerHandle<'_, XcyWm>, event: &UpEvent) {
         if data.touch_state.replaying_holdback {
             handle.up(data, event);
             return;

@@ -14,7 +14,7 @@ use smithay::{
 };
 
 use crate::state::{
-    ClusterMember, XcyWm, StageWindow, edge_pan_velocity, output_logical_size, output_state,
+    ClusterMember, StageWindow, XcyWm, edge_pan_velocity, output_logical_size, output_state,
 };
 use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
 use xcywm::layout::snap::SnapState;
@@ -582,12 +582,7 @@ impl TouchGrab<XcyWm> for MoveGrab {
         handle.down(data, None, event);
     }
 
-    fn up(
-        &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
-        event: &UpEvent,
-    ) {
+    fn up(&mut self, data: &mut XcyWm, handle: &mut TouchInnerHandle<'_, XcyWm>, event: &UpEvent) {
         handle.up(data, event);
         self.touch_slots = self.touch_slots.saturating_sub(1);
         // The window follows the start finger; once it lifts the move is done,

@@ -15,13 +15,13 @@
 //! the compositor measures it from — the path that used to deadlock by
 //! re-locking the surface's user-data mutex.
 
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
 use smithay::utils::{Logical, Point};
 use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
 use wayland_client::protocol::wl_surface::WlSurface;
 use wayland_protocols::wp::pointer_constraints::zv1::client::zwp_confined_pointer_v1::ZwpConfinedPointerV1;
 use wayland_protocols::wp::pointer_constraints::zv1::client::zwp_locked_pointer_v1::ZwpLockedPointerV1;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
+use xcywm::canvas::{CanvasPos, canvas_to_screen};
 
 use super::client::{ClientId, ConstraintEvent};
 use super::input_backend::{

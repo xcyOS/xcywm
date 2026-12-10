@@ -15,11 +15,11 @@
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
+use smithay::utils::{Point, Rectangle, SERIAL_COUNTER, Size};
+use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
 use xcywm::config::{Config, RestoreWindows};
 use xcywm::desktop_entry::DesktopEntryCache;
 use xcywm::session::{self, Origin, SessionEntry, SessionEnvelope, SessionOutput};
-use smithay::utils::{Point, Rectangle, SERIAL_COUNTER, Size};
-use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
 
 use crate::decorations::DecorationHit;
 use crate::input::DecoTarget;

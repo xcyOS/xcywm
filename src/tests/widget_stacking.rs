@@ -3,8 +3,8 @@
 //! widget — its own open, a hand resize settling, a snapped group's resize —
 //! leaves it below the window it overlaps.
 
-use xcywm::config::BTN_RIGHT;
 use smithay::utils::{Logical, Point, Size};
+use xcywm::config::BTN_RIGHT;
 
 use crate::state::StageWindow;
 

@@ -28,8 +28,8 @@ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER, Size};
 use smithay::wayland::compositor::with_states;
 
-use xcywm::config::{BTN_LEFT, Config};
 use wayland_client::protocol::wl_surface::WlSurface as WlClientSurface;
+use xcywm::config::{BTN_LEFT, Config};
 
 use crate::grabs::ResizeState;
 use crate::state::{ClusterResizeSnapshot, FocusTarget, StageWindow};

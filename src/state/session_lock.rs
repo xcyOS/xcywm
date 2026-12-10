@@ -10,7 +10,6 @@
 use std::collections::HashSet;
 use std::time::Duration;
 
-use xcywm::protocols::output_power::OutputPowerHandler;
 use smithay::{
     output::Output,
     reexports::{
@@ -23,8 +22,9 @@ use smithay::{
     },
     wayland::session_lock::SessionLocker,
 };
+use xcywm::protocols::output_power::OutputPowerHandler;
 
-use super::{XcyWm, FocusTarget, SessionLock};
+use super::{FocusTarget, SessionLock, XcyWm};
 
 /// How long to wait for the outstanding outputs before blanking them instead.
 ///

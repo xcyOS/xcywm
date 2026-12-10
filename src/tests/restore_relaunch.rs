@@ -4,12 +4,12 @@
 
 use std::time::{Duration, Instant};
 
+use smithay::desktop::Window;
+use smithay::utils::{Logical, Point, SERIAL_COUNTER};
 use xcywm::config::{Action, Config, RestoreWindows};
 use xcywm::session::{self, Origin, SessionEntry, SessionEnvelope};
 use xcywm::stage::ElementId;
 use xcywm::window_ext::WindowExt;
-use smithay::desktop::Window;
-use smithay::utils::{Logical, Point, SERIAL_COUNTER};
 
 use crate::state::{FocusTarget, SuspendedId};
 

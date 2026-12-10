@@ -1,9 +1,9 @@
 use crate::XcyWm;
-use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_space_focus_loc};
 use smithay::{
     input::pointer::{ButtonEvent, GrabStartData, MotionEvent, PointerGrab, PointerInnerHandle},
     utils::{Logical, Point},
 };
+use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_space_focus_loc};
 
 /// Click grab for screen-space targets (wlr layers, pinned windows):
 /// recomputes the canvas-adjusted focus location on every motion so the client

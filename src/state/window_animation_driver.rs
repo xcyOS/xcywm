@@ -15,9 +15,9 @@ use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point, Rectangle, Size};
 
-use xcywm::stage::{ElementId, StageElement};
 use smithay::wayland::compositor::{BufferAssignment, SurfaceAttributes, get_parent, with_states};
 use smithay::wayland::seat::WaylandFocus;
+use xcywm::stage::{ElementId, StageElement};
 
 use smithay::output::Output;
 
@@ -25,7 +25,7 @@ use super::window_animation::{
     AnimSpace, AnimatedVisual, ContentPolicy, FrozenPicture, FullscreenCover, GeometryRole,
     MIN_ANIMATED_RESIZE,
 };
-use super::{XcyWm, PendingView, StageWindow, output_logical_size, output_state};
+use super::{PendingView, StageWindow, XcyWm, output_logical_size, output_state};
 
 impl XcyWm {
     /// Render-time animated stand-in for the window with stable id `id`, given
@@ -110,8 +110,7 @@ impl XcyWm {
             // growing fullscreen entry.
             let (camera, zoom) = self.world_view(o);
             let viewport = super::output_logical_size(o);
-            xcywm::canvas::visible_canvas_rect(camera.to_i32_round(), viewport, zoom)
-                .overlaps(rect)
+            xcywm::canvas::visible_canvas_rect(camera.to_i32_round(), viewport, zoom).overlaps(rect)
         })
     }
 

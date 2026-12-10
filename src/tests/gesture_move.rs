@@ -5,7 +5,6 @@
 //! (`try_start_gesture_move`, `build_touch_move_grab`, `touch_suspended_hit`)
 //! rather than a hand-installed grab, so the pickers are under test too.
 
-use xcywm::config::Action;
 use smithay::backend::input::TouchSlot;
 use smithay::desktop::Window;
 use smithay::input::pointer::MotionEvent;
@@ -14,6 +13,7 @@ use smithay::input::touch::{
 };
 use smithay::output::Output;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER, Size};
+use xcywm::config::Action;
 
 use crate::decorations::DecorationHit;
 use crate::state::StageWindow;

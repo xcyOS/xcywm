@@ -24,9 +24,6 @@
 //! `decoration_under`, which skips pins and would answer for a canvas window
 //! drawn behind the one actually there.
 
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
-use xcywm::config::{BTN_LEFT, BTN_RIGHT, BindingContext};
-use xcywm::stage::PinnedSite;
 use smithay::desktop::Window;
 use smithay::input::keyboard::ModifiersState;
 use smithay::input::pointer::{CursorIcon, CursorImageStatus};
@@ -34,6 +31,9 @@ use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER};
 use smithay::wayland::compositor::get_parent;
 use wayland_client::protocol::wl_surface::WlSurface;
+use xcywm::canvas::{CanvasPos, canvas_to_screen};
+use xcywm::config::{BTN_LEFT, BTN_RIGHT, BindingContext};
+use xcywm::stage::PinnedSite;
 
 use crate::decorations::DecorationHit;
 use crate::input::PinnedChrome;

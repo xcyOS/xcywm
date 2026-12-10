@@ -32,7 +32,7 @@ use smithay::{
 
 use smithay::wayland::seat::WaylandFocus;
 
-use crate::state::{XcyWm, StageWindow};
+use crate::state::{StageWindow, XcyWm};
 use xcywm::protocols::output_power::OutputPowerHandler;
 
 /// Milliseconds on the clock libinput stamps its events with, for the motions

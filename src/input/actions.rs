@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::ffi::{OsStr, OsString};
 use std::os::unix::fs::PermissionsExt;
 
-use crate::state::{XcyWm, HomeReturn, NavZoom, RevealPan, StageWindow};
+use crate::state::{HomeReturn, NavZoom, RevealPan, StageWindow, XcyWm};
 use xcywm::canvas::{self};
 use xcywm::config::{Action, Direction, LayoutSwitch, Modifiers, SendEvents, TrackpadState};
 use xcywm::window_ext::WindowExt;
@@ -521,11 +521,8 @@ impl XcyWm {
                     // StageWindow's Hash/Eq are pointer identity — stable despite
                     // interior mutability. Same allow as cluster_snapshot.rs.
                     #[allow(clippy::mutable_key_type)]
-                    let cluster = xcywm::layout::cluster::cluster_of(
-                        &focused,
-                        &rects,
-                        self.config.snap_gap,
-                    );
+                    let cluster =
+                        xcywm::layout::cluster::cluster_of(&focused, &rects, self.config.snap_gap);
                     // Suspended stand-ins in the cluster are fit alongside the
                     // live members.
                     let members = self

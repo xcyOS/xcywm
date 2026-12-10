@@ -11,7 +11,7 @@ use smithay::wayland::xdg_activation::XdgActivationToken;
 use xcywm::desktop_entry::DesktopEntryCache;
 use xcywm::window_ext::WindowExt;
 
-use crate::state::{XcyWm, SuspendedId};
+use crate::state::{SuspendedId, XcyWm};
 
 /// How long the identity fallback (Signal B) keeps matching a token-less new
 /// window to a pending relaunch. Kept tight — token-ignoring clients map

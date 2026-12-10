@@ -3,11 +3,11 @@
 //! through the test-only [`XcyWm::insert_suspended_for_test`] hook —
 //! production never builds a suspended element in this chunk.
 
+use smithay::input::keyboard::ModifiersState;
+use smithay::utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Size};
 use xcywm::canvas::Chrome;
 use xcywm::config::{BTN_LEFT, Config};
 use xcywm::layout::snap::SnapState;
-use smithay::input::keyboard::ModifiersState;
-use smithay::utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Size};
 
 use crate::decorations::DecorationHit;
 use crate::input::DecoTarget;

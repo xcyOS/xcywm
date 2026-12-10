@@ -13,7 +13,7 @@ use smithay::reexports::calloop::{Interest, LoopHandle, Mode, PostAction};
 use smithay::utils::{Logical, Point, Rectangle, Size};
 use smithay::wayland::seat::WaylandFocus;
 
-use crate::state::{XcyWm, NavZoom, RelaunchCommand, RevealPan, StageWindow, SuspendedId};
+use crate::state::{NavZoom, RelaunchCommand, RevealPan, StageWindow, SuspendedId, XcyWm};
 use xcywm::config::{Config, ContextBindings, ModKey};
 use xcywm::window_ext::WindowExt;
 
@@ -605,10 +605,7 @@ fn not_on_screen_yet(state: &XcyWm, window: &smithay::desktop::Window) -> bool {
 /// `None` selector resolves to the gated-focused suspended window. Id matches
 /// the stage `ElementId` (the IPC handle, stable across suspend/relaunch);
 /// AppId is a case-insensitive substring match on the original app_id.
-fn suspended_by_selector(
-    state: &XcyWm,
-    selector: Option<&WindowSelector>,
-) -> Option<SuspendedId> {
+fn suspended_by_selector(state: &XcyWm, selector: Option<&WindowSelector>) -> Option<SuspendedId> {
     match selector {
         None => state.gated_suspended_focus(),
         Some(WindowSelector::Id(n)) => state
@@ -850,11 +847,7 @@ fn cmd_move(window: Option<WindowSelector>, to: Option<(i32, i32)>, state: &mut 
     }
 }
 
-fn cmd_resize(
-    window: Option<WindowSelector>,
-    to: Option<(i32, i32)>,
-    state: &mut XcyWm,
-) -> Reply {
+fn cmd_resize(window: Option<WindowSelector>, to: Option<(i32, i32)>, state: &mut XcyWm) -> Reply {
     let element = element_by_selector(state, window.as_ref())?;
 
     // Fullscreen-aware because the read arm below answers before the canvas

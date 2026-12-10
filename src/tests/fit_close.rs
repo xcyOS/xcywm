@@ -4,12 +4,12 @@
 //! leaves it, since the stand-in keeps the fitted spot, and a close that pushed
 //! nothing moves nothing: closes don't tidy gaps.
 
-use xcywm::config::Action;
-use xcywm::desktop_entry::DesktopEntryCache;
 use smithay::desktop::Window;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER};
 use wayland_client::protocol::wl_surface::WlSurface;
+use xcywm::config::Action;
+use xcywm::desktop_entry::DesktopEntryCache;
 
 use crate::state::StageWindow;
 

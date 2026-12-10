@@ -741,9 +741,8 @@ mod tests {
         let other_loc = Point::from((1920, 300));
         let other_size = Size::from((1280, 600));
 
-        let edges = |y| {
-            XcyWm::shared_edges_at(loc, size, Point::from((1919.0, y)), other_loc, other_size)
-        };
+        let edges =
+            |y| XcyWm::shared_edges_at(loc, size, Point::from((1919.0, y)), other_loc, other_size);
         assert_eq!(edges(299.999), 0);
         assert_eq!(edges(300.0), XcyWm::EDGE_RIGHT);
         assert_eq!(edges(899.999), XcyWm::EDGE_RIGHT);

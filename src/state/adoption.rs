@@ -13,7 +13,7 @@ use xcywm::window_ext::WindowExt;
 
 use crate::decorations::DecorationKey;
 use crate::state::map_pending::may_focus_on_map;
-use crate::state::{XcyWm, RelaunchCommand, StageWindow, SuspendedId};
+use crate::state::{RelaunchCommand, StageWindow, SuspendedId, XcyWm};
 use crate::surface_tree::focus_belongs_to_toplevel;
 
 /// Which path stashed a deferred adopt, which decides how much of the carve-out

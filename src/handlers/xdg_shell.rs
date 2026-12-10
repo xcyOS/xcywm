@@ -1,10 +1,9 @@
 use crate::grabs::{MoveGrab, ResizeGrab};
 use crate::state::{
-    XcyWm, FocusTarget, MapPending, NavZoom, PopupGrabState, StageWindow, output_logical_size,
+    FocusTarget, MapPending, NavZoom, PopupGrabState, StageWindow, XcyWm, output_logical_size,
     output_state,
 };
 use crate::surface_tree::focus_belongs_to_toplevel;
-use xcywm::window_ext::WindowExt;
 use smithay::{
     desktop::{
         PopupKeyboardGrab, PopupKind, PopupPointerGrab, PopupUngrabStrategy, Window,
@@ -29,6 +28,7 @@ use smithay::{
         },
     },
 };
+use xcywm::window_ext::WindowExt;
 
 impl XdgShellHandler for XcyWm {
     fn xdg_shell_state(&mut self) -> &mut XdgShellState {

@@ -37,8 +37,8 @@ use xcywm::window_ext::WindowExt;
 
 use super::persistence::viewport_moved;
 use super::{
-    AUTO_PLACE_CLUSTER_THRESHOLD, XcyWm, RelaunchCommand, StageWindow, SuspendedId,
-    SuspendedWindow, output_state,
+    AUTO_PLACE_CLUSTER_THRESHOLD, RelaunchCommand, StageWindow, SuspendedId, SuspendedWindow,
+    XcyWm, output_state,
 };
 
 /// How long a move/resize coalesces before the durable write lands.

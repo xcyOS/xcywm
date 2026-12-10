@@ -10,8 +10,8 @@ use super::{
 use crate::ipc::dispatch;
 use crate::ipc::protocol::{Request, Response, WindowSelector};
 use crate::state::FocusTarget;
-use xcywm::window_ext::WindowExt;
 use smithay::utils::SERIAL_COUNTER;
+use xcywm::window_ext::WindowExt;
 
 fn read_opacity(f: &mut Fixture, window: Option<WindowSelector>) -> f64 {
     match dispatch(

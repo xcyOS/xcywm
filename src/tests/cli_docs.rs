@@ -119,10 +119,7 @@ const EXAMPLES: &[(&str, &[&str])] = &[
             "xcywm msg screenshot region \"$(slurp)\" --from-screen",
         ],
     ),
-    (
-        "xcywm msg debug-counters",
-        &["xcywm msg debug-counters"],
-    ),
+    ("xcywm msg debug-counters", &["xcywm msg debug-counters"]),
 ];
 
 /// Every example is checked against the real command tree. Renaming a command

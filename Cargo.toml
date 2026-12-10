@@ -4,8 +4,8 @@ version = "0.22.1"
 edition = "2024"
 rust-version = "1.88"
 license = "GPL-3.0-or-later"
-authors = ["Klim Kostiuk <2601074@gmail.com>"]
-description = "A trackpad-first infinite canvas Wayland compositor"
+authors = ["Klim Kostiuk <2601074@gmail.com>", "the xcyOS Project"]
+description = "The infinite-canvas Wayland compositor of xcyOS (a fork of driftwm)"
 repository = "https://github.com/xcycx/xcywm"
 
 [dependencies]

@@ -6,7 +6,7 @@ use std::collections::HashSet;
 
 use smithay::utils::{Logical, Point};
 
-use super::{XcyWm, MinimalPan, NavZoom, StageWindow};
+use super::{MinimalPan, NavZoom, StageWindow, XcyWm};
 use xcywm::config::Direction;
 use xcywm::layout::snap::{self, SnapRect, StopQuery};
 

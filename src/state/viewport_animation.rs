@@ -16,13 +16,13 @@ use smithay::input::pointer::CursorImageStatus;
 use smithay::reexports::calloop::timer::{TimeoutAction, Timer};
 use smithay::utils::{Logical, Point};
 
-use xcywm::canvas::{self, CanvasPos};
 use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
+use xcywm::canvas::{self, CanvasPos};
 
 use smithay::output::Output;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 
-use super::{XcyWm, FocusTarget, output_state};
+use super::{FocusTarget, XcyWm, output_state};
 use crate::input::constraint::{ConstraintKind, deactivate_constraint, find_constraint};
 
 /// How long after the last pan event momentum auto-launches, covering touchpads

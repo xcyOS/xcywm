@@ -1,13 +1,13 @@
 //! Exact configure sequences as the client sees them — the desync class where
 //! a toolkit acks one configure while the compositor already believes another.
 
-use xcywm::canvas::Chrome;
-use xcywm::config::{Action, BTN_LEFT, Config, DecorationMode, Direction};
 use smithay::input::pointer::MotionEvent;
 use smithay::reexports::wayland_server::Resource;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER, Size};
 use smithay::wayland::shell::wlr_layer::Layer;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_shell_v1;
+use xcywm::canvas::Chrome;
+use xcywm::config::{Action, BTN_LEFT, Config, DecorationMode, Direction};
 
 use crate::ipc::protocol::{Request, Response, WindowSelector};
 use crate::state::StageWindow;

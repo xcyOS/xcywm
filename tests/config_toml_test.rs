@@ -1,9 +1,9 @@
+use smithay::backend::input::AxisSource;
+use smithay::input::keyboard::{Keysym, ModifiersState, keysyms};
 use xcywm::config::{
     Action, BTN_RIGHT, BackgroundKind, BindingContext, Config, ContinuousAction,
     GestureConfigEntry, GestureTrigger, Modifiers, MouseAction, RestoreWindows, ThresholdAction,
 };
-use smithay::backend::input::AxisSource;
-use smithay::input::keyboard::{Keysym, ModifiersState, keysyms};
 
 // ── Modifier helpers ─────────────────────────────────────────────────────
 

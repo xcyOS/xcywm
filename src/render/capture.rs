@@ -64,8 +64,8 @@ pub fn render_screencopy(
     output: &Output,
     elements: &[OutputRenderElements],
 ) {
-    use xcywm::protocols::screencopy::ScreencopyBuffer;
     use smithay::backend::renderer::{ExportMem, Renderer};
+    use xcywm::protocols::screencopy::ScreencopyBuffer;
 
     let timestamp = crate::state::monotonic_now();
     let min_interval = capture_min_interval(state.config.backend.max_capture_fps);
@@ -541,8 +541,7 @@ pub fn render_capture_frames(
 
             let frame_data = capture
                 .frame
-                .data::<std::sync::Mutex<xcywm::protocols::image_copy_capture::CaptureFrameData>>(
-                );
+                .data::<std::sync::Mutex<xcywm::protocols::image_copy_capture::CaptureFrameData>>();
             if let Some(fd) = frame_data {
                 let fd = fd.lock().unwrap();
                 state.image_copy_capture_state.frame_done(&fd.session);
@@ -563,12 +562,12 @@ pub fn render_capture_frames(
 /// the cursor position against the captured window's geometry, which isn't
 /// wired in yet. Per-window screencast clients typically don't request it.
 pub fn render_toplevel_captures(state: &mut crate::state::XcyWm, renderer: &mut GlesRenderer) {
-    use xcywm::protocols::image_copy_capture::PendingCaptureKind;
     use smithay::backend::renderer::element::Kind;
     use smithay::backend::renderer::element::surface::WaylandSurfaceRenderElement;
     use smithay::backend::renderer::element::surface::render_elements_from_surface_tree;
     use smithay::backend::renderer::{ExportMem, Renderer};
     use smithay::utils::Point;
+    use xcywm::protocols::image_copy_capture::PendingCaptureKind;
 
     let timestamp = crate::state::monotonic_now();
     let min_interval = capture_min_interval(state.config.backend.max_capture_fps);
@@ -746,8 +745,7 @@ pub fn render_toplevel_captures(state: &mut crate::state::XcyWm, renderer: &mut 
 
             let frame_data = capture
                 .frame
-                .data::<std::sync::Mutex<xcywm::protocols::image_copy_capture::CaptureFrameData>>(
-                );
+                .data::<std::sync::Mutex<xcywm::protocols::image_copy_capture::CaptureFrameData>>();
             if let Some(fd) = frame_data {
                 let fd = fd.lock().unwrap();
                 state.image_copy_capture_state.frame_done(&fd.session);

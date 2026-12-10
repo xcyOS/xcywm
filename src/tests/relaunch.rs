@@ -10,11 +10,11 @@
 
 use std::time::{Duration, Instant};
 
-use xcywm::config::{Action, Config};
-use xcywm::desktop_entry::DesktopEntryCache;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::utils::{Point, Size};
 use wayland_client::protocol::wl_surface::WlSurface as ClientSurface;
+use xcywm::config::{Action, Config};
+use xcywm::desktop_entry::DesktopEntryCache;
 
 use xcywm::window_ext::WindowExt;
 
@@ -2519,8 +2519,7 @@ fn a_hidden_adopt_is_no_cluster_citizen_until_it_is_revealed() {
 
     let clustered = |f: &mut Fixture, w: &StageWindow| {
         let rects = f.state().all_windows_with_snap_rects();
-        xcywm::layout::cluster::cluster_of(&nb_elem, &rects, f.state().config.snap_gap)
-            .contains(w)
+        xcywm::layout::cluster::cluster_of(&nb_elem, &rects, f.state().config.snap_gap).contains(w)
     };
     assert!(
         !clustered(&mut f, &hidden_elem),

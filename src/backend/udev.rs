@@ -1631,8 +1631,7 @@ fn create_surface(
 /// foreign-toplevel `output_leave`, …) before calling this — see the ordering
 /// note in `teardown_output`.
 fn remove_output_global(data: &mut XcyWm, global: GlobalId) {
-    data.display_handle
-        .disable_global::<XcyWm>(global.clone());
+    data.display_handle.disable_global::<XcyWm>(global.clone());
     let dh = data.display_handle.clone();
     let timer = Timer::from_duration(Duration::from_secs(10));
     if let Err(e) = data

@@ -78,11 +78,7 @@ impl Fixture {
     /// alone doesn't make the server fd readable, so without this flush the
     /// client deadlocks after its first commit). Wall-clock timing is fine here:
     /// this harness is slow-gated.
-    pub fn wait_until(
-        &mut self,
-        timeout: Duration,
-        mut predicate: impl FnMut(&mut XcyWm) -> bool,
-    ) {
+    pub fn wait_until(&mut self, timeout: Duration, mut predicate: impl FnMut(&mut XcyWm) -> bool) {
         let deadline = Instant::now() + timeout;
         loop {
             self.dispatch();

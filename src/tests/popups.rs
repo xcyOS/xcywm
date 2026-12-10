@@ -2,7 +2,6 @@
 //! client: mapping/tracking, parent teardown, grab-serial handling, client
 //! crash reaping, and the serial gate on activation.
 
-use xcywm::config::BindingContext;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::utils::{Logical, Point};
 use wayland_client::protocol::wl_surface::WlSurface;
@@ -10,6 +9,7 @@ use wayland_protocols::xdg::shell::client::xdg_positioner::{
     Anchor, ConstraintAdjustment, Gravity,
 };
 use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
+use xcywm::config::BindingContext;
 
 use crate::decorations::DecorationHit;
 use crate::input::PinnedChrome;

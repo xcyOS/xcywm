@@ -3,8 +3,8 @@
 //! or a navigation — disarms that return and keeps the zoomed-out zoom
 //! instead of restoring the saved one.
 
-use xcywm::config::{Action, Direction};
 use smithay::utils::{Logical, Point};
+use xcywm::config::{Action, Direction};
 
 use crate::state::StageWindow;
 

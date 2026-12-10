@@ -1,3 +1,5 @@
+use smithay::backend::input::AxisSource;
+use smithay::input::keyboard::{Keysym, ModifiersState, keysyms};
 use xcywm::config::{
     Action, BTN_BACK, BTN_EXTRA, BTN_FORWARD, BTN_LEFT, BTN_RIGHT, BTN_SIDE, BackgroundKind,
     BindingContext, Config, ContinuousAction, Direction, GestureConfigEntry, LayoutSwitch, ModKey,
@@ -5,8 +7,6 @@ use xcywm::config::{
     parse_gesture_binding, parse_gesture_config_entry, parse_gesture_trigger, parse_key_combo,
     parse_mouse_action, parse_mouse_binding,
 };
-use smithay::backend::input::AxisSource;
-use smithay::input::keyboard::{Keysym, ModifiersState, keysyms};
 
 // ── Modifier helpers ─────────────────────────────────────────────────────
 

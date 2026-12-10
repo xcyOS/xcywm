@@ -1,5 +1,5 @@
-use xcywm::config::{Action, Config, Direction};
 use smithay::input::keyboard::{Keysym, ModifiersState, keysyms};
+use xcywm::config::{Action, Config, Direction};
 
 // ── Modifier helpers ─────────────────────────────────────────────────────
 

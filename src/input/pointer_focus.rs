@@ -19,7 +19,7 @@ use super::hit_test::{DecoTarget, HitKind, PinnedChrome};
 use super::window_origin_for_surface;
 use super::zero_relative_motion_armed;
 use crate::decorations::{DecorationHit, DecorationKey};
-use crate::state::{XcyWm, FocusTarget, PointerOver, StageWindow};
+use crate::state::{FocusTarget, PointerOver, StageWindow, XcyWm};
 
 /// What holds the pointer grab, as far as focus delivery is concerned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

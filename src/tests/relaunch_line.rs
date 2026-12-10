@@ -8,8 +8,8 @@
 
 use std::rc::Rc;
 
-use xcywm::config::Config;
 use smithay::utils::{Logical, Point, Rectangle, Size};
+use xcywm::config::Config;
 
 use super::{Fixture, gl};
 use crate::decorations::DecorationHit;

@@ -24,7 +24,7 @@ use xcywm::config::{Action, BTN_LEFT, Direction};
 use crate::input::PointerGrabKind;
 use crate::ipc::dispatch;
 use crate::ipc::protocol::{Request, Response, WindowSelector};
-use crate::state::{XcyWm, StageWindow};
+use crate::state::{StageWindow, XcyWm};
 
 use super::client::ClientId;
 use super::input_backend::{

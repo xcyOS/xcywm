@@ -16,7 +16,7 @@ use xcywm::desktop_entry::{AppIdentity, DesktopEntryCache};
 use xcywm::window_ext::WindowExt;
 
 use crate::decorations::DecorationKey;
-use crate::state::{XcyWm, RelaunchCommand, StageWindow, SuspendedId, SuspendedWindow};
+use crate::state::{RelaunchCommand, StageWindow, SuspendedId, SuspendedWindow, XcyWm};
 use crate::surface_tree::focus_belongs_to_toplevel;
 
 /// A close whose `toplevel_destroyed` should convert into a suspended window,

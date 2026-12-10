@@ -13,7 +13,7 @@ use smithay::reexports::wayland_server::Resource;
 use smithay::utils::{Logical, Point, Size};
 use smithay::wayland::seat::WaylandFocus;
 
-use super::{XcyWm, PendingRecenter, StageWindow};
+use super::{PendingRecenter, StageWindow, XcyWm};
 
 impl XcyWm {
     /// Discard a recenter this window still owes from a fullscreen/fit/fill

@@ -12,7 +12,7 @@ use xcywm::stage::StageElement;
 #[cfg(test)]
 use super::OutputState;
 use super::{
-    CameraSeed, XcyWm, SessionLock, StageWindow, canvas_render_loc, init_output_state,
+    CameraSeed, SessionLock, StageWindow, XcyWm, canvas_render_loc, init_output_state,
     output_logical_size, output_state,
 };
 

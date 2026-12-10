@@ -8,7 +8,7 @@
 
 use xcywm::window_ext::WindowExt;
 
-use super::{XcyWm, StageWindow};
+use super::{StageWindow, XcyWm};
 
 impl XcyWm {
     /// Replicates `Space`'s activate semantics: xdg Activated set on `target`,

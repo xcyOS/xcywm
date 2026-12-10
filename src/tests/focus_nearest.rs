@@ -7,9 +7,9 @@
 //! centers. `center-nearest` itself parks unconditionally — it is the
 //! walk-through for a non-center `focus_placement`.
 
-use xcywm::config::{Action, BTN_LEFT, Direction};
 use smithay::desktop::Window;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER, Size};
+use xcywm::config::{Action, BTN_LEFT, Direction};
 
 use crate::state::{FocusIntent, StageWindow};
 

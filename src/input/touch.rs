@@ -7,11 +7,9 @@ use crate::decorations::DecorationHit;
 use crate::grabs::{MoveGrab, ResizeGrab, TouchGestureGrab, edge_from_origin};
 use crate::input::{DecoTarget, PinnedChrome};
 use crate::state::{
-    ClusterMember, XcyWm, FocusTarget, NavZoom, PointerOver, StageWindow, SuspendedWindow,
+    ClusterMember, FocusTarget, NavZoom, PointerOver, StageWindow, SuspendedWindow, XcyWm,
     output_state,
 };
-use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
-use xcywm::window_ext::WindowExt;
 use smithay::{
     backend::input::{Device, Event, InputBackend, TouchEvent, TouchSlot},
     desktop::Window,
@@ -34,6 +32,8 @@ use smithay::{
     utils::{IsAlive, Logical, Point, SERIAL_COUNTER, Serial},
     wayland::{compositor::get_parent, seat::WaylandFocus},
 };
+use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
+use xcywm::window_ext::WindowExt;
 
 /// How long touch events are withheld from the app after each finger lands,
 /// giving the next finger of a forming multi-finger gesture time to register

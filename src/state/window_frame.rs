@@ -19,7 +19,7 @@ use xcywm::window_ext::{WindowExt, decoration_mode_to_wire};
 
 use crate::grabs::ResizeState;
 
-use super::{XcyWm, StageWindow};
+use super::{StageWindow, XcyWm};
 
 /// See [`XcyWm::decoration_undo_plan`].
 pub(crate) struct DecorationUndo {
@@ -30,10 +30,7 @@ pub(crate) struct DecorationUndo {
 }
 
 /// Mutate the window's stored rule in place, creating it if the window has none.
-fn update_applied_rule(
-    surface: &WlSurface,
-    f: impl FnOnce(&mut xcywm::config::AppliedWindowRule),
-) {
+fn update_applied_rule(surface: &WlSurface, f: impl FnOnce(&mut xcywm::config::AppliedWindowRule)) {
     smithay::wayland::compositor::with_states(surface, |states| {
         states.data_map.insert_if_missing_threadsafe(|| {
             std::sync::Mutex::new(xcywm::config::AppliedWindowRule::default())
@@ -250,8 +247,7 @@ impl XcyWm {
             decoration,
             &self.config.decorations.default_mode,
         );
-        let border =
-            xcywm::config::effective_border_width(applied, mode, &self.config.decorations);
+        let border = xcywm::config::effective_border_width(applied, mode, &self.config.decorations);
         super::fit::snap_rect_at(content.loc, content.size, bar, border)
     }
 
@@ -266,8 +262,7 @@ impl XcyWm {
         {
             return DecorationMode::Server;
         }
-        match self.mapping_decoration_mode(window, xcywm::config::applied_rule(surface).as_ref())
-        {
+        match self.mapping_decoration_mode(window, xcywm::config::applied_rule(surface).as_ref()) {
             // No bar on screen: the frame is a minimal one, whatever it is called.
             DecorationMode::Server => DecorationMode::Minimal,
             m => m,

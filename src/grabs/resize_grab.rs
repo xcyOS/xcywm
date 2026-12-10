@@ -18,7 +18,7 @@ use smithay::{
 
 use smithay::input::pointer::CursorImageStatus;
 
-use crate::state::{ClusterMember, ClusterResizeSnapshot, XcyWm, StageWindow, output_state};
+use crate::state::{ClusterMember, ClusterResizeSnapshot, StageWindow, XcyWm, output_state};
 use xcywm::canvas::{self, CanvasPos, Chrome, canvas_to_screen};
 use xcywm::layout::snap::{SnapState, snap_resize_edges};
 
@@ -758,12 +758,7 @@ impl TouchGrab<XcyWm> for ResizeGrab {
         handle.down(data, None, event);
     }
 
-    fn up(
-        &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
-        event: &UpEvent,
-    ) {
+    fn up(&mut self, data: &mut XcyWm, handle: &mut TouchInnerHandle<'_, XcyWm>, event: &UpEvent) {
         handle.up(data, event);
         self.touch_slots = self.touch_slots.saturating_sub(1);
         // Keep the grab alive until every finger lifts so stray fingers don't

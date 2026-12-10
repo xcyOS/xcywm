@@ -36,7 +36,7 @@ use crate::ipc::protocol::{
     CanvasLayerInfo, OutputFullscreen, OutputPinned, WindowInfo, WindowMode,
 };
 
-use super::{CameraSeed, XcyWm, StageWindow, output_logical_size, output_state};
+use super::{CameraSeed, StageWindow, XcyWm, output_logical_size, output_state};
 
 /// Change-detection baseline for the state file, and when the throttle last
 /// let a write through.
@@ -326,8 +326,7 @@ impl XcyWm {
             .filter_map(|(idx, cl)| {
                 let pos = cl.position?;
                 let chrome = self.canvas_layer_chrome(idx);
-                let (rx, ry) =
-                    xcywm::canvas::content_to_rule(pos, cl.surface.bbox().size, chrome);
+                let (rx, ry) = xcywm::canvas::content_to_rule(pos, cl.surface.bbox().size, chrome);
                 let size = chrome.frame_size(cl.surface.bbox().size);
                 Some(CanvasLayerInfo {
                     app_id: cl.namespace.clone(),

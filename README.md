@@ -1,13 +1,12 @@
-<h1 align="center"><img alt="xcywm" src="assets/logo.jpg" width="500"></h1>
-<p align="center">A trackpad-first infinite canvas Wayland compositor.</p>
-<p align="center">
-    <a href="https://github.com/xcycx/xcywm/blob/main/LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
-    <a href="https://github.com/xcycx/xcywm/releases"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/xcycx/xcywm?logo=github"></a>
-    <a href="https://repology.org/project/xcywm/versions"><img alt="Packaging status" src="https://img.shields.io/repology/repositories/xcywm"></a>
-</p>
-<p align="center"><sub>Primary repository: <a href="https://github.com/xcycx/xcywm">GitHub</a> · Mirror: <a href="https://github.com/xcycx/xcywm">Codeberg</a></sub></p>
+<h1 align="center">xcywm</h1>
+<p align="center">The infinite-canvas Wayland compositor of <a href="https://github.com/xcycx/xcyOS">xcyOS</a>.</p>
+<p align="center"><a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a></p>
 
-https://github.com/user-attachments/assets/155511a6-0a6e-4681-9061-21be1e93e02a
+> [!NOTE]
+> xcywm is a fork of [driftwm](https://github.com/malbiruk/driftwm) by Klim Kostiuk, renamed and reworked as
+> the default compositor of xcyOS, paired with [xcyshell](https://github.com/xcycx/xcyshell). All credit for the
+> compositor it grew from goes to driftwm and its contributors; see [NOTICE](NOTICE). Please report xcywm bugs
+> here, not upstream.
 
 Traditional window managers arrange windows to fit your screen. Stacking compositors do so by piling windows on top of each other; tiling compositors do so by squeezing them to fit and utilizing workspaces.
 
@@ -259,165 +258,8 @@ See [docs/session.md](docs/session.md).
 
 ## Install
 
-### Arch Linux (AUR)
-
-```bash
-yay -S xcywm
-```
-
-or for latest main:
-
-```bash
-yay -S xcywm-git
-```
-
-### NixOS / Nix
-
-A `flake.nix` is included. To build:
-
-```bash
-nix build
-```
-
-`nix build`, `nix run` and `nix develop` use the nixpkgs pinned in xcywm's `flake.lock`. A build from an older nixpkgs than your NixOS system's can fail to load the system's Mesa driver (`version 'GLIBC_2.xx' not found`), so on NixOS install xcywm through one of the modules below, and add `--override-input nixpkgs nixpkgs` to these commands to build from the `nixpkgs` in your flake registry (on a flake-based system, the system's own).
-
-For development (provides native deps, cargo, rustc and rustfmt):
-
-```bash
-nix develop
-cargo build
-cargo run
-```
-
-#### NixOS Module
-
-To enable `xcywm` on NixOS, you can import and use the provided NixOS module in your configuration.
-
-Using Flakes:
-
-```nix
-# flake.nix
-{
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    xcywm = {
-      url = "github:xcycx/xcywm";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
-  outputs = { self, nixpkgs, xcywm, ... }: {
-    nixosConfigurations.myHost = nixpkgs.lib.nixosSystem {
-      modules = [
-        xcywm.nixosModules.default
-        ./configuration.nix
-      ];
-    };
-  };
-}
-```
-
-Then, enable it in your configuration:
-
-```nix
-# configuration.nix
-{
-  programs.xcywm.enable = true;
-}
-```
-
-Without flakes, import the flake's output directly:
-
-```nix
-let
-  xcywm-flake = builtins.getFlake "github:xcycx/xcywm";
-in
-{
-  imports = [ xcywm-flake.nixosModules.default ];
-  programs.xcywm.enable = true;
-}
-```
-
-`programs.xcywm.package` selects the package providing the compositor binary.
-By default it is built from source against your system's nixpkgs (NixOS 26.05 or newer),
-so it shares glibc with your Mesa driver and rebuilds when that nixpkgs changes.
-If `hardware.graphics.package` comes from another nixpkgs, build xcywm from that one
-too, in a module where the `xcywm` input is in scope:
-
-```nix
-programs.xcywm.package = pkgs-unstable.callPackage "${xcywm}/nix/package.nix" { };
-```
-
-`xcywm.packages.<system>.default` uses xcywm's own `flake.lock` unless your
-`xcywm` input follows your `nixpkgs`.
-
-XWayland via `xwayland-satellite` is on by default; set
-`programs.xwayland.enable = false;` to disable it.
-
-#### Home Manager Module
-
-To enable `xcywm` using [Home Manager](https://github.com/nix-community/home-manager), you can import and use the provided Home Manager module in your configuration.
-
-Using Flakes:
-
-```nix
-# flake.nix
-{
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    xcywm = {
-      url = "github:xcycx/xcywm";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
-  outputs = { self, nixpkgs, home-manager, xcywm, ... }: {
-    homeConfigurations.myHost = home-manager.lib.homeManagerConfiguration {
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      modules = [
-        xcywm.homeModules.default
-        ./configuration.nix
-      ];
-    };
-  };
-}
-```
-
-Then, enable it in your configuration:
-
-```nix
-{
-  wayland.windowManager.xcywm.enable = true;
-}
-```
-
-Without flakes, import the flake's output directly:
-
-```nix
-let
-  xcywm-flake = builtins.getFlake "github:xcycx/xcywm";
-in
-{
-  imports = [ xcywm-flake.homeModules.default ];
-  wayland.windowManager.xcywm.enable = true;
-}
-```
-
-`wayland.windowManager.xcywm.package` selects the package providing the compositor binary.
-By default it is built from source against your Home Manager nixpkgs (26.05 or newer).
-With standalone Home Manager on NixOS, keep that nixpkgs at or ahead of the system's,
-whose Mesa driver xcywm loads. On other distros, set `targets.genericLinux.enable = true;`
-and run the `sudo` command Home Manager prints, so the Mesa driver comes from that nixpkgs too.
-
-XWayland via `xwayland-satellite` is on by default; set
-`wayland.windowManager.xcywm.settings.xwayland.enabled = false;` to disable it
-(and `wayland.windowManager.xcywm.xwaylandSatellitePackage = null;` to skip installing the package).
-
-The TOML-based configuration is available through `wayland.windowManager.xcywm.settings`.
+On xcyOS, xcywm is the default desktop and is already installed (`xbps-install xcywm` adds it to a system
+that started with another desktop). On other systems, build it from source.
 
 ### Build from source
 
@@ -581,38 +423,13 @@ supports the `wlr-layer-shell` protocol), just without compositor-specific featu
 - **wlr-randr / wdisplays** — Output configuration
 - **COSMIC Settings** — Wi-Fi, Bluetooth, sound (or **nm-applet** + **blueman** + **pavucontrol**)
 
-## Community
+## Upstream and credits
 
-- [xcywm-desktop](https://github.com/C10udburst/xcywm-desktop) — A layer for displaying `~/Desktop` contents on canvas as draggable icons.
-- [Driftmap](https://github.com/rywby-dot/xcywm-minimap) — interactive overlay minimap for xcywm
-- [xcywm-settings](https://github.com/wwmaxik/xcywm-settings) — Iced GUI config editor
-- [DriftGlide](https://github.com/wwmaxik/driftglide) — Gesture navigation bar & Circle to Search with Gemini Vision
-- [xcywm-noctalia](https://github.com/youssefvdel/xcywm-noctalia) — noctalia shell fork adapted for xcywm
-- [Just Enough Shell](https://github.com/ORFLEM/just_enough_shell) — minimal QuickShell desktop shell, xcywm-focused
-- [Gallery](https://github.com/xcycx/xcywm/discussions/143) — community shaders & rices, share your own
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-TL;DR: open an issue before writing non-trivial code, keep PRs small and focused.
-
-## Merch
-
-If you want to support the project (or just want a shirt), this is the way.
-
-<p align="left"><img src="assets/tshirt.png" width="400"></p>
-
-XL (other sizes on request)
-
-40 USD
-
-Ships worldwide from Tbilisi.
-
-Order via [Telegram](https://t.me/fiyefiyefiye), [Instagram](https://instagram.com/flwrs_in_ur_eyes), or email [2601074@gmail.com](mailto:2601074@gmail.com).
-
-Revenue goes to me as xcywm's primary maintainer.
+- [driftwm](https://github.com/malbiruk/driftwm) by Klim Kostiuk and contributors: the compositor xcywm is forked from (GPL-3.0-or-later).
+- [smithay](https://github.com/Smithay/smithay), and ideas from [vxwm](https://codeberg.org/wh1tepearl/vxwm) and [niri](https://github.com/YaLTeR/niri), as upstream credits them.
+- Support the original author: see the [driftwm README](https://github.com/malbiruk/driftwm#readme).
 
 ## License
 
-GPL-3.0-or-later
+GPL-3.0-or-later, as upstream. The original copyright stays with Klim Kostiuk; changes made for xcyOS are
+copyright the xcyOS Project. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

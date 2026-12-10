@@ -122,14 +122,14 @@ use fixture::Fixture;
 
 use std::time::Duration;
 
-use xcywm::config::Config;
-use xcywm::window_ext::WindowExt;
 use smithay::desktop::Window;
 use smithay::input::pointer::MotionEvent;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER};
 use smithay::wayland::seat::WaylandFocus;
 use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
+use xcywm::config::Config;
+use xcywm::window_ext::WindowExt;
 
 const TICK: Duration = Duration::from_millis(16);
 const MAX_TICKS: usize = 600;
@@ -625,9 +625,9 @@ fn fit_and_frame(
 /// debug-asserts, so a test must not read the inventory (a `state` IPC request
 /// or `window_inventory()`) between seeding and the clearing entry point.
 fn seed_fit_and_fill(f: &mut Fixture, window: &Window) {
+    use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
     use xcywm::layout::snap::SnapRect;
     use xcywm::stage::FillSaved;
-    use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 
     let loc = f.state().stage.position_of(window).expect("staged");
     let size = window.geometry().size;

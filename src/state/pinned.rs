@@ -11,7 +11,7 @@ use smithay::output::Output;
 use smithay::utils::{Logical, Point, Rectangle, Size};
 
 use super::window_animation::{AnimSpace, ContentPolicy, GeometryRole};
-use super::{XcyWm, StageWindow, output_logical_size, output_state};
+use super::{StageWindow, XcyWm, output_logical_size, output_state};
 
 impl XcyWm {
     /// Pin `window` at the on-screen rect it is drawn at right now, on the
@@ -48,12 +48,8 @@ impl XcyWm {
             let os = output_state(&output);
             (os.camera, os.zoom)
         };
-        let screen = xcywm::canvas::canvas_to_screen(
-            xcywm::canvas::CanvasPos(loc.to_f64()),
-            camera,
-            zoom,
-        )
-        .0;
+        let screen =
+            xcywm::canvas::canvas_to_screen(xcywm::canvas::CanvasPos(loc.to_f64()), camera, zoom).0;
         let screen_pos = Point::from((screen.x.round() as i32, screen.y.round() as i32));
         // Pinned windows are out of the focus cycle.
         self.stage.drop_from_focus_history(window);
