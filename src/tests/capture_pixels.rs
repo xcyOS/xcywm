@@ -385,7 +385,7 @@ fn a_wlr_frame_reports_damage_only_when_copied_with_damage() {
 }
 
 /// A recorder lines its audio up against the frame's stamp, so both protocols
-/// stamp on `CLOCK_MONOTONIC`, the clock driftwm advertises.
+/// stamp on `CLOCK_MONOTONIC`, the clock xcywm advertises.
 #[test]
 #[ignore = "needs Mesa surfaceless EGL; run with --include-ignored"]
 fn a_captured_frame_is_stamped_on_the_monotonic_clock() {

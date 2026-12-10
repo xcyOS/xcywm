@@ -22,8 +22,8 @@ jobs:
 
       - name: Mirror to Codeberg
         run: |
-          git clone --mirror https://github.com/malbiruk/driftwm.git repo
+          git clone --mirror https://github.com/xcycx/xcywm.git repo
           cd repo
           # Strip GitHub-only refs (PR heads/merges) before pushing — Codeberg rejects them as hidden refs.
           git for-each-ref --format='delete %(refname)' refs/pull/ | git update-ref --stdin
-          git push --mirror git@codeberg.org:malbiruk/driftwm.git
+          git push --mirror git@codeberg.org:xcycx/xcywm.git

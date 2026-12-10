@@ -1,5 +1,5 @@
 {
-  description = "driftwm — a trackpad-first infinite canvas Wayland compositor";
+  description = "xcywm — a trackpad-first infinite canvas Wayland compositor";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -33,19 +33,19 @@
         let pkgs = pkgsFor system;
         in {
           default = pkgs.callPackage ./nix/test.nix {
-            driftwm-module = self.nixosModules.default;
+            xcywm-module = self.nixosModules.default;
           };
         });
 
-      nixosModules.driftwm = { config, lib, pkgs, ... }: {
+      nixosModules.xcywm = { config, lib, pkgs, ... }: {
         imports = [ ./nix/nixos-module.nix ];
-        # System nixpkgs, so driftwm shares glibc with the Mesa driver it loads.
-        programs.driftwm.package = lib.mkDefault (pkgs.callPackage ./nix/package.nix { });
+        # System nixpkgs, so xcywm shares glibc with the Mesa driver it loads.
+        programs.xcywm.package = lib.mkDefault (pkgs.callPackage ./nix/package.nix { });
       };
 
-      nixosModules.default = self.nixosModules.driftwm;
+      nixosModules.default = self.nixosModules.xcywm;
 
-      homeModules.driftwm =
+      homeModules.xcywm =
         {
           config,
           lib,
@@ -54,12 +54,12 @@
         }:
         {
           imports = [ ./nix/home-module.nix ];
-          # Home Manager's nixpkgs, not driftwm's pin; it must not lag the system's Mesa.
-          wayland.windowManager.driftwm.package =
+          # Home Manager's nixpkgs, not xcywm's pin; it must not lag the system's Mesa.
+          wayland.windowManager.xcywm.package =
             lib.mkDefault (pkgs.callPackage ./nix/package.nix { });
         };
 
-      homeModules.default = self.homeModules.driftwm;
+      homeModules.default = self.homeModules.xcywm;
 
       homeManagerModules = self.homeModules;
     };

@@ -4,7 +4,7 @@
 # A load runs in two phases: `LOAD --setup [--hw]` puts its scene in place
 # and returns once the view is at rest, then `LOAD SECONDS [--hw]` runs the
 # timed loop over it. Each phase is one `rig sh` running one function inside
-# the session, where a `driftwm msg` costs milliseconds instead of an ssh or
+# the session, where a `xcywm msg` costs milliseconds instead of an ssh or
 # a sudo: a loop on the host could not keep the camera moving, and its
 # jitter would read as the compositor's. The functions named s_* are the
 # ones that run there. They see no variable of the host's, so every value
@@ -258,7 +258,7 @@ s_need() {
 }
 
 s_state() {
-    driftwm msg --json state
+    xcywm msg --json state
 }
 
 s_view_now() {
@@ -321,7 +321,7 @@ s_place() {
             [[ -n $index ]] || continue
             index=$((10#$index))
             ((index <= count)) && [[ -z ${moved[index]-} ]] || continue
-            if driftwm msg move --id "$id" -- "${xy[2 * index - 2]}" "${xy[2 * index - 1]}" >/dev/null 2>&1; then
+            if xcywm msg move --id "$id" -- "${xy[2 * index - 2]}" "${xy[2 * index - 1]}" >/dev/null 2>&1; then
                 moved[index]=1
                 placed=$((placed + 1))
             fi
@@ -369,9 +369,9 @@ s_rest() {
 # something besides this, and the scene it shows is not the one asked for.
 s_view() {
     local zoom view
-    driftwm msg camera -- "$1" "$2" >/dev/null
+    xcywm msg camera -- "$1" "$2" >/dev/null
     s_rest
-    zoom=$(driftwm msg zoom "$3")
+    zoom=$(xcywm msg zoom "$3")
     s_rest
     view=$(s_state | jq -r --argjson x "$1" --argjson y "$2" --argjson z "$zoom" '.Ok.State
         | "camera (\(.camera[0]), \(.camera[1])) zoom \(.zoom)"
@@ -428,7 +428,7 @@ s_fly() {
     local -a xy=("$@")
     next=$(s_now)
     while ((next < end)); do
-        driftwm msg camera -- "${xy[i]}" "${xy[i + 1]}" >/dev/null
+        xcywm msg camera -- "${xy[i]}" "${xy[i + 1]}" >/dev/null
         sent=$((sent + 1))
         i=$(((i + 2) % ${#xy[@]}))
         next=$((next + period))
@@ -568,7 +568,7 @@ s_cost_begin() {
     local gpu
     local -a batteries
     S_COST_PID= S_COST_SAMPLER= S_COST_FILE=
-    S_COST_PID=$(pgrep -o -x -u "$(id -u)" driftwm) || { S_COST_PID=; return 0; }
+    S_COST_PID=$(pgrep -o -x -u "$(id -u)" xcywm) || { S_COST_PID=; return 0; }
     S_COST_HZ=$(getconf CLK_TCK 2>/dev/null) || S_COST_HZ=100
     gpu=$(s_cost_gpu) || gpu=
     mapfile -t batteries < <(s_cost_batteries || true)
@@ -603,7 +603,7 @@ s_cost_end() {
     fi
     s_cost_drop
     trap - EXIT
-    pid=$(pgrep -o -x -u "$(id -u)" driftwm) || pid=
+    pid=$(pgrep -o -x -u "$(id -u)" xcywm) || pid=
     if [[ -z ${S_COST_PID-} || $pid != "$S_COST_PID" ]]; then
         if [[ -z ${S_COST_PID-} ]]; then
             echo "cost: no compositor was running at the start, no numbers"

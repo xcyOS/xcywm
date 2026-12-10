@@ -4,8 +4,8 @@ pub mod layer_shell;
 pub mod xdg_shell;
 
 use crate::decorations::DecorationKey;
-use crate::state::{DriftWm, FocusIntent, FocusTarget};
-use driftwm::window_ext::WindowExt;
+use crate::state::{XcyWm, FocusIntent, FocusTarget};
+use xcywm::window_ext::WindowExt;
 use smithay::wayland::seat::WaylandFocus;
 use smithay::{
     backend::renderer::ImportDma,
@@ -54,9 +54,9 @@ use smithay::{
     },
 };
 
-smithay::delegate_dispatch2!(DriftWm);
+smithay::delegate_dispatch2!(XcyWm);
 
-impl SeatHandler for DriftWm {
+impl SeatHandler for XcyWm {
     type KeyboardFocus = FocusTarget;
     type PointerFocus = FocusTarget;
     type TouchFocus = FocusTarget;
@@ -132,17 +132,17 @@ impl SeatHandler for DriftWm {
     }
 }
 
-impl SelectionHandler for DriftWm {
+impl SelectionHandler for XcyWm {
     type SelectionUserData = ();
 }
 
-impl DataDeviceHandler for DriftWm {
+impl DataDeviceHandler for XcyWm {
     fn data_device_state(&mut self) -> &mut DataDeviceState {
         &mut self.data_device_state
     }
 }
 
-impl WaylandDndGrabHandler for DriftWm {
+impl WaylandDndGrabHandler for XcyWm {
     fn dnd_requested<S: dnd::Source>(
         &mut self,
         source: S,
@@ -194,7 +194,7 @@ impl WaylandDndGrabHandler for DriftWm {
         });
     }
 }
-impl dnd::DndGrabHandler for DriftWm {
+impl dnd::DndGrabHandler for XcyWm {
     fn dropped(
         &mut self,
         _target: Option<dnd::DndTarget<'_, Self>>,
@@ -210,9 +210,9 @@ impl dnd::DndGrabHandler for DriftWm {
     }
 }
 
-impl OutputHandler for DriftWm {}
+impl OutputHandler for XcyWm {}
 
-impl TabletSeatHandler for DriftWm {
+impl TabletSeatHandler for XcyWm {
     type ToolFocus = FocusTarget;
 
     fn tablet_tool_image(
@@ -230,7 +230,7 @@ impl TabletSeatHandler for DriftWm {
     }
 }
 
-impl DmabufHandler for DriftWm {
+impl DmabufHandler for XcyWm {
     fn dmabuf_state(&mut self) -> &mut DmabufState {
         &mut self.dmabuf_state
     }
@@ -246,14 +246,14 @@ impl DmabufHandler for DriftWm {
             return;
         };
         if backend.renderer().import_dmabuf(&dmabuf, None).is_ok() {
-            let _ = notifier.successful::<DriftWm>();
+            let _ = notifier.successful::<XcyWm>();
         } else {
             notifier.failed();
         }
     }
 }
 
-impl FractionalScaleHandler for DriftWm {
+impl FractionalScaleHandler for XcyWm {
     fn new_fractional_scale(&mut self, surface: WlSurface) {
         let scale = self
             .active_output()
@@ -301,7 +301,7 @@ fn prune_activation_tokens(state: &mut XdgActivationState) {
     }
 }
 
-impl XdgActivationHandler for DriftWm {
+impl XdgActivationHandler for XcyWm {
     fn activation_state(&mut self) -> &mut XdgActivationState {
         &mut self.xdg_activation_state
     }
@@ -405,25 +405,25 @@ impl XdgActivationHandler for DriftWm {
     }
 }
 
-impl PrimarySelectionHandler for DriftWm {
+impl PrimarySelectionHandler for XcyWm {
     fn primary_selection_state(&mut self) -> &mut PrimarySelectionState {
         &mut self.primary_selection_state
     }
 }
 
-impl DataControlHandler for DriftWm {
+impl DataControlHandler for XcyWm {
     fn data_control_state(&mut self) -> &mut DataControlState {
         &mut self.data_control_state
     }
 }
 
-impl ExtDataControlHandler for DriftWm {
+impl ExtDataControlHandler for XcyWm {
     fn data_control_state(&mut self) -> &mut ExtDataControlState {
         &mut self.ext_data_control_state
     }
 }
 
-impl PointerConstraintsHandler for DriftWm {
+impl PointerConstraintsHandler for XcyWm {
     fn new_constraint(&mut self, surface: &WlSurface, pointer: &PointerHandle<Self>) {
         // Constraints arm against pointer focus, so a re-created oneshot
         // constraint needs it current — but only when it is actually stale. The
@@ -481,7 +481,7 @@ impl PointerConstraintsHandler for DriftWm {
     }
 }
 
-impl KeyboardShortcutsInhibitHandler for DriftWm {
+impl KeyboardShortcutsInhibitHandler for XcyWm {
     fn keyboard_shortcuts_inhibit_state(
         &mut self,
     ) -> &mut smithay::wayland::keyboard_shortcuts_inhibit::KeyboardShortcutsInhibitState {
@@ -507,7 +507,7 @@ impl KeyboardShortcutsInhibitHandler for DriftWm {
     fn inhibitor_destroyed(&mut self, _inhibitor: KeyboardShortcutsInhibitor) {}
 }
 
-impl SecurityContextHandler for DriftWm {
+impl SecurityContextHandler for XcyWm {
     fn context_created(&mut self, source: SecurityContextListenerSource, context: SecurityContext) {
         let result = self
             .loop_handle
@@ -529,10 +529,10 @@ impl SecurityContextHandler for DriftWm {
 
 // Replaces smithay's virtual-keyboard delegate so OSK key presses run through
 // compositor bindings first (see `protocols::virtual_keyboard`).
-impl driftwm::protocols::virtual_keyboard::VirtualKeyboardBindingHandler for DriftWm {
+impl xcywm::protocols::virtual_keyboard::VirtualKeyboardBindingHandler for XcyWm {
     fn virtual_keyboard_bindings(
         &mut self,
-    ) -> &mut driftwm::protocols::virtual_keyboard::VirtualKeyboardBindings {
+    ) -> &mut xcywm::protocols::virtual_keyboard::VirtualKeyboardBindings {
         &mut self.virtual_kb_bindings
     }
 
@@ -567,7 +567,7 @@ impl driftwm::protocols::virtual_keyboard::VirtualKeyboardBindingHandler for Dri
     }
 }
 
-impl InputMethodHandler for DriftWm {
+impl InputMethodHandler for XcyWm {
     fn new_popup(&mut self, surface: PopupSurface) {
         if let Err(err) = self
             .popups
@@ -598,7 +598,7 @@ impl InputMethodHandler for DriftWm {
     }
 }
 
-impl IdleInhibitHandler for DriftWm {
+impl IdleInhibitHandler for XcyWm {
     fn inhibit(&mut self, surface: WlSurface) {
         self.idle_inhibiting_surfaces.insert(surface);
     }
@@ -607,7 +607,7 @@ impl IdleInhibitHandler for DriftWm {
     }
 }
 
-impl DriftWm {
+impl XcyWm {
     /// Drop dead inhibitors and tell idle-notifier whether any *visible*
     /// inhibitor surface is scanning out. Hidden inhibitors don't count —
     /// otherwise a backgrounded browser tab would keep the screen awake.
@@ -628,7 +628,7 @@ impl DriftWm {
 
 use smithay::wayland::idle_notify::{IdleNotifierHandler, IdleNotifierState};
 
-impl IdleNotifierHandler for DriftWm {
+impl IdleNotifierHandler for XcyWm {
     fn idle_notifier_state(&mut self) -> &mut IdleNotifierState<Self> {
         &mut self.idle_notifier_state
     }
@@ -636,7 +636,7 @@ impl IdleNotifierHandler for DriftWm {
 
 use smithay::wayland::xdg_foreign::{XdgForeignHandler, XdgForeignState};
 
-impl XdgForeignHandler for DriftWm {
+impl XdgForeignHandler for XcyWm {
     fn xdg_foreign_state(&mut self) -> &mut XdgForeignState {
         &mut self.xdg_foreign_state
     }
@@ -644,7 +644,7 @@ impl XdgForeignHandler for DriftWm {
 
 use smithay::wayland::shell::xdg::dialog::XdgDialogHandler;
 
-impl XdgDialogHandler for DriftWm {
+impl XdgDialogHandler for XcyWm {
     fn dialog_hint_changed(
         &mut self,
         toplevel: ToplevelSurface,
@@ -683,9 +683,9 @@ impl XdgDialogHandler for DriftWm {
 use smithay::wayland::shell::xdg::ToplevelSurface;
 use smithay::wayland::shell::xdg::decoration::XdgDecorationHandler;
 
-use driftwm::window_ext::{decoration_mode_to_kde, decoration_mode_to_wire};
+use xcywm::window_ext::{decoration_mode_to_kde, decoration_mode_to_wire};
 
-impl XdgDecorationHandler for DriftWm {
+impl XdgDecorationHandler for XcyWm {
     fn new_decoration(&mut self, toplevel: ToplevelSurface) {
         // Advertise the global default mode. Per-window rules override this in the
         // commit handler once app_id is known.
@@ -716,24 +716,24 @@ impl XdgDecorationHandler for DriftWm {
             toplevel.send_configure();
         }
 
-        // Decide whether this client gets a driftwm title bar:
+        // Decide whether this client gets a xcywm title bar:
         //   - Explicit rule decoration → only `Server` gets a bar.
         //   - No explicit rule → defer to default_mode, but fall back to
         //     creating a bar when default is `Client` and the client itself
         //     asked for SSD (Alacritty / no-CSD apps need *some* chrome).
         let wl_surface = toplevel.wl_surface().clone();
-        let applied = driftwm::config::applied_rule(&wl_surface);
+        let applied = xcywm::config::applied_rule(&wl_surface);
         let rule_explicit = applied
             .as_ref()
             .and_then(|a| a.decoration.as_ref())
             .cloned();
         let create_titlebar = match rule_explicit {
-            Some(driftwm::config::DecorationMode::Server) => true,
+            Some(xcywm::config::DecorationMode::Server) => true,
             Some(_) => false,
             None => matches!(
                 (&mode, &self.config.decorations.default_mode),
-                (Mode::ServerSide, driftwm::config::DecorationMode::Client)
-                    | (_, driftwm::config::DecorationMode::Server)
+                (Mode::ServerSide, xcywm::config::DecorationMode::Client)
+                    | (_, xcywm::config::DecorationMode::Server)
             ),
         };
 
@@ -784,7 +784,7 @@ impl XdgDecorationHandler for DriftWm {
 use smithay::reexports::wayland_protocols_misc::server_decoration::server::org_kde_kwin_server_decoration::OrgKdeKwinServerDecoration;
 use smithay::wayland::shell::kde::decoration::{KdeDecorationHandler, KdeDecorationState};
 
-impl KdeDecorationHandler for DriftWm {
+impl KdeDecorationHandler for XcyWm {
     fn kde_decoration_state(&self) -> &KdeDecorationState {
         &self.kde_decoration_state
     }
@@ -795,9 +795,9 @@ impl KdeDecorationHandler for DriftWm {
     }
 }
 
-use driftwm::protocols::foreign_toplevel::{ForeignToplevelHandler, ForeignToplevelManagerState};
+use xcywm::protocols::foreign_toplevel::{ForeignToplevelHandler, ForeignToplevelManagerState};
 
-impl ForeignToplevelHandler for DriftWm {
+impl ForeignToplevelHandler for XcyWm {
     fn foreign_toplevel_manager_state(&mut self) -> &mut ForeignToplevelManagerState {
         &mut self.foreign_toplevel_state
     }
@@ -864,11 +864,11 @@ impl ForeignToplevelHandler for DriftWm {
     }
 }
 
-driftwm::delegate_foreign_toplevel!(DriftWm);
+xcywm::delegate_foreign_toplevel!(XcyWm);
 
-use driftwm::protocols::ext_workspace::{ExtWorkspaceHandler, ExtWorkspaceManagerState};
+use xcywm::protocols::ext_workspace::{ExtWorkspaceHandler, ExtWorkspaceManagerState};
 
-impl ExtWorkspaceHandler for DriftWm {
+impl ExtWorkspaceHandler for XcyWm {
     fn ext_workspace_state(&mut self) -> &mut ExtWorkspaceManagerState {
         &mut self.ext_workspace_state
     }
@@ -885,7 +885,7 @@ impl ExtWorkspaceHandler for DriftWm {
     }
 
     fn workspace_activate(&mut self, name: String) {
-        self.execute_action(&driftwm::config::Action::GoToBookmark(name));
+        self.execute_action(&xcywm::config::Action::GoToBookmark(name));
     }
 
     fn workspace_create(&mut self, name: String) {
@@ -895,7 +895,7 @@ impl ExtWorkspaceHandler for DriftWm {
         }
         // Capture the focused viewport center under this name — set-bookmark
         // semantics (overwrites an existing bookmark; registry keys are unique).
-        self.execute_action(&driftwm::config::Action::SetBookmark(name));
+        self.execute_action(&xcywm::config::Action::SetBookmark(name));
         // The registry change reaches clients only through the per-frame
         // refresh, so poke a render (nothing else self-schedules one at idle).
         self.mark_all_dirty();
@@ -909,9 +909,9 @@ impl ExtWorkspaceHandler for DriftWm {
     }
 }
 
-driftwm::delegate_ext_workspace!(DriftWm);
+xcywm::delegate_ext_workspace!(XcyWm);
 
-impl smithay::wayland::foreign_toplevel_list::ForeignToplevelListHandler for DriftWm {
+impl smithay::wayland::foreign_toplevel_list::ForeignToplevelListHandler for XcyWm {
     fn foreign_toplevel_list_state(
         &mut self,
     ) -> &mut smithay::wayland::foreign_toplevel_list::ForeignToplevelListState {
@@ -919,9 +919,9 @@ impl smithay::wayland::foreign_toplevel_list::ForeignToplevelListHandler for Dri
     }
 }
 
-use driftwm::protocols::screencopy::{Screencopy, ScreencopyHandler, ScreencopyManagerState};
+use xcywm::protocols::screencopy::{Screencopy, ScreencopyHandler, ScreencopyManagerState};
 
-impl ScreencopyHandler for DriftWm {
+impl ScreencopyHandler for XcyWm {
     fn frame(&mut self, screencopy: Screencopy) {
         // A plain `copy` (e.g. grim) wants the current frame now, so kick a
         // redraw: render_if_needed bails when redraws_needed is empty, and an
@@ -941,11 +941,11 @@ impl ScreencopyHandler for DriftWm {
     }
 }
 
-driftwm::delegate_screencopy!(DriftWm);
+xcywm::delegate_screencopy!(XcyWm);
 
-use driftwm::protocols::output_power::{OutputPowerHandler, OutputPowerState};
+use xcywm::protocols::output_power::{OutputPowerHandler, OutputPowerState};
 
-impl OutputPowerHandler for DriftWm {
+impl OutputPowerHandler for XcyWm {
     fn output_power_state(&mut self) -> &mut OutputPowerState {
         &mut self.output_power_state
     }
@@ -989,7 +989,7 @@ impl OutputPowerHandler for DriftWm {
     }
 }
 
-driftwm::delegate_output_power!(DriftWm);
+xcywm::delegate_output_power!(XcyWm);
 
 use smithay::wayland::foreign_toplevel_list::ForeignToplevelHandle;
 use smithay::wayland::image_capture_source::{
@@ -997,11 +997,11 @@ use smithay::wayland::image_capture_source::{
     OutputCaptureSourceState, ToplevelCaptureSourceHandler, ToplevelCaptureSourceState,
 };
 
-impl ImageCaptureSourceHandler for DriftWm {
+impl ImageCaptureSourceHandler for XcyWm {
     fn source_destroyed(&mut self, _source: ImageCaptureSource) {}
 }
 
-impl OutputCaptureSourceHandler for DriftWm {
+impl OutputCaptureSourceHandler for XcyWm {
     fn output_capture_source_state(&mut self) -> &mut OutputCaptureSourceState {
         &mut self.output_capture_source_state
     }
@@ -1012,12 +1012,12 @@ impl OutputCaptureSourceHandler for DriftWm {
         output: &smithay::output::Output,
     ) {
         source.user_data().insert_if_missing(|| {
-            driftwm::protocols::image_capture_source::SourceKind::Output(output.clone())
+            xcywm::protocols::image_capture_source::SourceKind::Output(output.clone())
         });
     }
 }
 
-impl ToplevelCaptureSourceHandler for DriftWm {
+impl ToplevelCaptureSourceHandler for XcyWm {
     fn toplevel_capture_source_state(&mut self) -> &mut ToplevelCaptureSourceState {
         &mut self.toplevel_capture_source_state
     }
@@ -1027,7 +1027,7 @@ impl ToplevelCaptureSourceHandler for DriftWm {
         source: ImageCaptureSource,
         toplevel: ForeignToplevelHandle,
     ) {
-        let kind = match driftwm::protocols::foreign_toplevel::surface_for_ext_handle(&toplevel) {
+        let kind = match xcywm::protocols::foreign_toplevel::surface_for_ext_handle(&toplevel) {
             Some(surface) => {
                 let initial_size = self
                     .stage
@@ -1038,28 +1038,28 @@ impl ToplevelCaptureSourceHandler for DriftWm {
                         smithay::utils::Size::from((geo.w.max(1), geo.h.max(1)))
                     })
                     .unwrap_or_else(|| (1, 1).into());
-                driftwm::protocols::image_capture_source::SourceKind::Toplevel {
+                xcywm::protocols::image_capture_source::SourceKind::Toplevel {
                     surface,
                     initial_size,
                 }
             }
-            None => driftwm::protocols::image_capture_source::SourceKind::Destroyed,
+            None => xcywm::protocols::image_capture_source::SourceKind::Destroyed,
         };
         source.user_data().insert_if_missing(|| kind);
     }
 }
 
-use driftwm::protocols::image_copy_capture::{
+use xcywm::protocols::image_copy_capture::{
     ImageCopyCaptureHandler, ImageCopyCaptureState, PendingCapture,
 };
 
-impl ImageCopyCaptureHandler for DriftWm {
+impl ImageCopyCaptureHandler for XcyWm {
     fn image_copy_capture_state(&mut self) -> &mut ImageCopyCaptureState {
         &mut self.image_copy_capture_state
     }
 
     fn capture_frame(&mut self, capture: PendingCapture) {
-        use driftwm::protocols::image_copy_capture::PendingCaptureKind;
+        use xcywm::protocols::image_copy_capture::PendingCaptureKind;
         // Kick a redraw so an idle-system capture is fulfilled promptly instead
         // of stalling until unrelated damage. Toplevel captures drain on any
         // output's render path, so the active output suffices.
@@ -1081,13 +1081,13 @@ impl ImageCopyCaptureHandler for DriftWm {
     }
 }
 
-driftwm::delegate_image_copy_capture!(DriftWm);
+xcywm::delegate_image_copy_capture!(XcyWm);
 
-use driftwm::protocols::output_management::{
+use xcywm::protocols::output_management::{
     OutputManagementHandler, OutputManagementState, RequestedHeadConfig,
 };
 
-impl OutputManagementHandler for DriftWm {
+impl OutputManagementHandler for XcyWm {
     fn output_management_state(&mut self) -> &mut OutputManagementState {
         &mut self.output_management_state
     }
@@ -1208,7 +1208,7 @@ impl OutputManagementHandler for DriftWm {
     }
 }
 
-driftwm::delegate_output_management!(DriftWm);
+xcywm::delegate_output_management!(XcyWm);
 
 use crate::state::SessionLock;
 use smithay::wayland::session_lock::{
@@ -1222,7 +1222,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// state shape alone — `ext_session_lock_surface_v1` has no destroy seam a
 /// handler could hook.
 pub(crate) struct LockRoleMarker {
-    /// driftwm answered this role's creation with a configure. Rules out a role
+    /// xcywm answered this role's creation with a configure. Rules out a role
     /// `new_surface` returned early on: that one stays live and unconfigured
     /// forever, and must keep getting smithay's real error on a live proxy.
     pub configured: AtomicBool,
@@ -1232,7 +1232,7 @@ pub(crate) struct LockRoleMarker {
     pub orphaned: AtomicBool,
 }
 
-impl SessionLockHandler for DriftWm {
+impl SessionLockHandler for XcyWm {
     fn lock_state(&mut self) -> &mut SessionLockManagerState {
         &mut self.session_lock_manager_state
     }
@@ -1427,8 +1427,8 @@ impl SessionLockHandler for DriftWm {
         // still parks them mid-lock — the gate there stops the pointer hand-off,
         // not the camera move. The cursor still lands where it appears on
         // screen, since `unlock` reads the camera as it is then.
-        let screen_pos = driftwm::canvas::canvas_to_screen(
-            driftwm::canvas::CanvasPos(pointer.current_location()),
+        let screen_pos = xcywm::canvas::canvas_to_screen(
+            xcywm::canvas::CanvasPos(pointer.current_location()),
             self.camera(),
             self.zoom(),
         )
@@ -1474,8 +1474,8 @@ impl SessionLockHandler for DriftWm {
         // Undo the canvas→screen conversion `lock` established, before anything
         // hit-tests with the stored location again.
         let pointer = self.seat.get_pointer().unwrap();
-        let canvas_pos = driftwm::canvas::screen_to_canvas(
-            driftwm::canvas::ScreenPos(pointer.current_location()),
+        let canvas_pos = xcywm::canvas::screen_to_canvas(
+            xcywm::canvas::ScreenPos(pointer.current_location()),
             self.camera(),
             self.zoom(),
         )
@@ -1556,9 +1556,9 @@ impl SessionLockHandler for DriftWm {
     }
 }
 
-use driftwm::protocols::gamma_control::{GammaControlHandler, GammaControlManagerState};
+use xcywm::protocols::gamma_control::{GammaControlHandler, GammaControlManagerState};
 
-impl GammaControlHandler for DriftWm {
+impl GammaControlHandler for XcyWm {
     fn gamma_control_manager_state(&mut self) -> &mut GammaControlManagerState {
         &mut self.gamma_control_manager_state
     }
@@ -1576,4 +1576,4 @@ impl GammaControlHandler for DriftWm {
     }
 }
 
-driftwm::delegate_gamma_control!(DriftWm);
+xcywm::delegate_gamma_control!(XcyWm);

@@ -66,7 +66,7 @@ print(json.dumps(out))
 # CPU share of one core, and voluntary wakeups per second of the main thread
 # and of all threads, of the session's compositor over a span.
 IDLE = r"""
-pid=$(pgrep -o -x -u "$(id -u)" driftwm) || exit 1
+pid=$(pgrep -o -x -u "$(id -u)" xcywm) || exit 1
 hz=$(getconf CLK_TCK)
 cpu() { awk '{print $14 + $15}' /proc/$pid/stat; }
 main() { awk '/^voluntary_ctxt_switches/{print $2}' /proc/$pid/status; }
@@ -110,7 +110,7 @@ def move(rig, name, distance, shots):
     target = (start[0] + distance, start[1])
     directory = f"{SHOTS}/{name}"
     rig.sh(f"rm -rf {directory}")
-    trace = rig.trace(TRACE_SECONDS, launch=f"driftwm msg camera -- {target[0]:g} {target[1]:g}",
+    trace = rig.trace(TRACE_SECONDS, launch=f"xcywm msg camera -- {target[0]:g} {target[1]:g}",
                       grab=(name, directory) if shots else None, flips=not shots)
     cameras = [(t, output_camera(s, name)) for t, s in trace.states()]
     moving = [t for t, camera in cameras if camera != start]

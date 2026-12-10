@@ -50,8 +50,8 @@ use crate::backend::cvt;
 use crate::backend::gamma::{GammaProps, set_gamma_for_crtc_legacy};
 use crate::input::{PointerDevices, PointerMotionKind, pointer_motion_kind};
 use crate::render::OutputRenderElements;
-use crate::state::DriftWm;
-use driftwm::config::OutputMode as ConfigOutputMode;
+use crate::state::XcyWm;
+use xcywm::config::OutputMode as ConfigOutputMode;
 
 const SUPPORTED_COLOR_FORMATS: &[Fourcc] = &[
     Fourcc::Xrgb8888,
@@ -100,9 +100,9 @@ struct SurfaceData {
 }
 
 /// Opaque handle to udev backend device data. Returned by init_udev,
-/// stored on `DriftWm::udev_device` (single owner). Rc-cloneable so the
+/// stored on `XcyWm::udev_device` (single owner). Rc-cloneable so the
 /// render loop and gamma-control handler can each grab an independent
-/// `RefCell` borrow without re-routing through DriftWm.
+/// `RefCell` borrow without re-routing through XcyWm.
 #[derive(Clone)]
 pub(crate) struct UdevDevice(Rc<RefCell<DeviceData>>);
 
@@ -172,7 +172,7 @@ impl UdevDevice {
 /// Reads the `UdevDevice` from `data.udev_device` (single owner). Cheap
 /// `Rc` clone so we hold an independent `RefCell` borrow without conflicting
 /// with mutations on `data`.
-pub(crate) fn render_if_needed(data: &mut DriftWm) {
+pub(crate) fn render_if_needed(data: &mut XcyWm) {
     // Fast path: nothing needs attention — skip all work when idle
     // A lock frame composes no background, so its chunks never resolve under it.
     let any_chunked_pending = !data.session_lock.renders_lock_frame()
@@ -222,7 +222,7 @@ pub(crate) fn render_if_needed(data: &mut DriftWm) {
                 .max(Duration::from_millis(1));
             if data
                 .loop_handle
-                .insert_source(Timer::from_duration(wait), |_, _, data: &mut DriftWm| {
+                .insert_source(Timer::from_duration(wait), |_, _, data: &mut XcyWm| {
                     data.render.background_tick_armed = false;
                     render_if_needed(data);
                     TimeoutAction::Drop
@@ -334,7 +334,7 @@ pub(crate) fn render_if_needed(data: &mut DriftWm) {
         }
         // Broadcast mode events for client-initiated changes (already sent
         // inline) plus anything else that drifted; idempotent.
-        driftwm::protocols::output_power::OutputPowerState::refresh(data);
+        xcywm::protocols::output_power::OutputPowerState::refresh(data);
     }
 
     // Mark outputs dirty for per-output animations.
@@ -403,7 +403,7 @@ pub(crate) fn render_if_needed(data: &mut DriftWm) {
     if data.output_config_dirty {
         data.output_config_dirty = false;
         let head_state = collect_output_state_from_surfaces(&dev.surfaces, &dev.drm);
-        driftwm::protocols::output_management::notify_changes::<DriftWm>(
+        xcywm::protocols::output_management::notify_changes::<XcyWm>(
             &mut data.output_management_state,
             head_state,
         );
@@ -510,7 +510,7 @@ impl<S: EventSource<Ret = ()>> EventSource for LibinputBatches<S> {
 /// Keeps `input_devices` and the pointer-device counts in step with libinput.
 /// Lives here rather than in the generic device-added path: the nested backend
 /// posts a virtual pointer there that cannot be told relative from absolute.
-fn track_libinput_device(data: &mut DriftWm, event: &mut InputEvent<LibinputInputBackend>) {
+fn track_libinput_device(data: &mut XcyWm, event: &mut InputEvent<LibinputInputBackend>) {
     match event {
         InputEvent::DeviceAdded { device } => {
             data.configure_libinput_device(device);
@@ -586,8 +586,8 @@ fn take_startup_devices(libinput: &mut Libinput) -> Vec<InputEvent<LibinputInput
 }
 
 pub fn init_udev(
-    event_loop: &mut EventLoop<'static, DriftWm>,
-    data: &mut DriftWm,
+    event_loop: &mut EventLoop<'static, XcyWm>,
+    data: &mut XcyWm,
 ) -> Result<UdevDevice, Box<dyn std::error::Error>> {
     // 1. Create libseat session
     let (mut session, session_notifier) = LibSeatSession::new()
@@ -780,7 +780,7 @@ pub fn init_udev(
         .expect("failed to build dmabuf feedback");
     let dmabuf_global = data
         .dmabuf_state
-        .create_global_with_default_feedback::<DriftWm>(&data.display_handle, &default_feedback);
+        .create_global_with_default_feedback::<XcyWm>(&data.display_handle, &default_feedback);
     data.dmabuf_global = Some(dmabuf_global);
 
     // 5. Set up libinput
@@ -879,7 +879,7 @@ pub fn init_udev(
     let device_for_drm = Rc::clone(&device);
     event_loop
         .handle()
-        .insert_source(drm_notifier, move |event, meta, data: &mut DriftWm| {
+        .insert_source(drm_notifier, move |event, meta, data: &mut XcyWm| {
             let mut dev = device_for_drm.borrow_mut();
             match event {
                 DrmEvent::VBlank(crtc) => {
@@ -925,7 +925,7 @@ pub fn init_udev(
     let device_for_session = Rc::clone(&device);
     event_loop
         .handle()
-        .insert_source(session_notifier, move |event, _, data: &mut DriftWm| {
+        .insert_source(session_notifier, move |event, _, data: &mut XcyWm| {
             let mut dev = device_for_session.borrow_mut();
             match event {
                 SessionEvent::PauseSession => {
@@ -969,7 +969,7 @@ pub fn init_udev(
                     // re-request off after idle if still applicable.
                     data.dpms_off_outputs.clear();
                     data.pending_dpms.clear();
-                    driftwm::protocols::output_power::OutputPowerState::refresh(data);
+                    xcywm::protocols::output_power::OutputPowerState::refresh(data);
                     let DeviceData {
                         drm,
                         surfaces,
@@ -1055,7 +1055,7 @@ pub fn init_udev(
     let device_for_hotplug = Rc::clone(&device);
     let udev_dispatcher = Dispatcher::new(
         udev_backend,
-        move |event: UdevEvent, _, data: &mut DriftWm| {
+        move |event: UdevEvent, _, data: &mut XcyWm| {
             let mut dev = device_for_hotplug.borrow_mut();
             match event {
                 UdevEvent::Changed { device_id } => {
@@ -1094,7 +1094,7 @@ pub fn init_udev(
         }
         // 13. Notify output management clients of initial state
         let head_state = collect_output_state_from_surfaces(&dev.surfaces, &dev.drm);
-        driftwm::protocols::output_management::notify_changes::<DriftWm>(
+        xcywm::protocols::output_management::notify_changes::<XcyWm>(
             &mut data.output_management_state,
             head_state,
         );
@@ -1108,7 +1108,7 @@ pub fn init_udev(
 /// list lacks it), tears down the ones that left, then tells output-management
 /// clients. Takes the device, not its `RefCell`: both callers already hold the
 /// borrow, and a second would panic.
-fn rescan_connectors(dev: &mut DeviceData, data: &mut DriftWm) {
+fn rescan_connectors(dev: &mut DeviceData, data: &mut XcyWm) {
     let DeviceData {
         ref mut drm_scanner,
         ref mut drm,
@@ -1206,7 +1206,7 @@ fn rescan_connectors(dev: &mut DeviceData, data: &mut DriftWm) {
     }
     // Notify output management clients after hotplug changes
     let head_state = collect_output_state_from_surfaces(surfaces, drm);
-    driftwm::protocols::output_management::notify_changes::<DriftWm>(
+    xcywm::protocols::output_management::notify_changes::<XcyWm>(
         &mut data.output_management_state,
         head_state,
     );
@@ -1438,7 +1438,7 @@ fn create_surface(
     connector: &connector::Info,
     crtc: crtc::Handle,
     dh: &smithay::reexports::wayland_server::DisplayHandle,
-    state: &mut DriftWm,
+    state: &mut XcyWm,
 ) -> Option<SurfaceData> {
     let connector_name = format!(
         "{}-{}",
@@ -1528,7 +1528,7 @@ fn create_surface(
         .and_then(|c| c.transform)
         .unwrap_or(Transform::Normal);
     // Mode/scale/transform are set here; the layout position and per-output
-    // viewport state are owned by DriftWm::output_connected, called after this
+    // viewport state are owned by XcyWm::output_connected, called after this
     // returns.
     output.change_current_state(Some(output_mode), Some(transform), Some(scale), None);
     output.set_preferred(output_mode);
@@ -1599,7 +1599,7 @@ fn create_surface(
     // Created only after every fallible step: a late failure returns no
     // `SurfaceData`, so no teardown would ever disable the global, and clients
     // would see a phantom monitor until restart, one more per retry scan.
-    let global = output.create_global::<DriftWm>(dh);
+    let global = output.create_global::<XcyWm>(dh);
     let mut surface = SurfaceData {
         compositor,
         output,
@@ -1630,15 +1630,15 @@ fn create_surface(
 /// Callers must send every event referencing this output (`wl_surface.leave`,
 /// foreign-toplevel `output_leave`, …) before calling this — see the ordering
 /// note in `teardown_output`.
-fn remove_output_global(data: &mut DriftWm, global: GlobalId) {
+fn remove_output_global(data: &mut XcyWm, global: GlobalId) {
     data.display_handle
-        .disable_global::<DriftWm>(global.clone());
+        .disable_global::<XcyWm>(global.clone());
     let dh = data.display_handle.clone();
     let timer = Timer::from_duration(Duration::from_secs(10));
     if let Err(e) = data
         .loop_handle
-        .insert_source(timer, move |_, _, _: &mut DriftWm| {
-            dh.remove_global::<DriftWm>(global.clone());
+        .insert_source(timer, move |_, _, _: &mut XcyWm| {
+            dh.remove_global::<XcyWm>(global.clone());
             TimeoutAction::Drop
         })
     {
@@ -1649,11 +1649,11 @@ fn remove_output_global(data: &mut DriftWm, global: GlobalId) {
 /// Drop everything bound to a disconnected output.
 ///
 /// The backend-independent policy (client leaves, capture/grab/fullscreen
-/// cleanup, placeholder-vs-drop split) lives in [`DriftWm::output_disconnected`].
+/// cleanup, placeholder-vs-drop split) lives in [`XcyWm::output_disconnected`].
 /// Here we own the two udev-side pieces: the `wl_output` global teardown, run
 /// *after* the policy so every client-facing leave is sent while the global is
 /// still valid, and the `active_outputs` removal, symmetric with its insert.
-fn teardown_output(data: &mut DriftWm, surface: SurfaceData, is_last: bool) {
+fn teardown_output(data: &mut XcyWm, surface: SurfaceData, is_last: bool) {
     let SurfaceData { output, global, .. } = surface;
 
     data.output_disconnected(&output, is_last);
@@ -1709,7 +1709,7 @@ static UNKNOWN_FENCE_SEEN: Once = Once::new();
 /// Only bounds the wait it can see: when the renderer can't export a fence at
 /// all, smithay falls back to `glFinish` inside `render_frame`, which has
 /// already returned by the time this runs.
-fn wait_for_fence(data: &mut DriftWm, crtc: crtc::Handle, sync: &SyncPoint, output: &Output) {
+fn wait_for_fence(data: &mut XcyWm, crtc: crtc::Handle, sync: &SyncPoint, output: &Output) {
     let Some(fence) = sync.get::<EGLFence>() else {
         // A sync point with no fence waits on nothing, but one holding a kind we
         // can't downcast to still has to be awaited: skipping it would tear with
@@ -1776,7 +1776,7 @@ fn report_fence_failure(output: &Output, what: &str, first: bool) {
 
 /// Render a single frame and queue it to the DRM compositor.
 fn render_frame(
-    data: &mut DriftWm,
+    data: &mut XcyWm,
     compositor: &mut GbmDrmCompositor,
     output: &Output,
     crtc: crtc::Handle,
@@ -2087,7 +2087,7 @@ fn deliver_presentation(
 /// composites again (the estimated-VBlank timer only supplies the wake-up; its
 /// callback does nothing but drop its own token). Scoped to the awaiting case;
 /// outside it only a rejected flip is retried, once per CRTC until a flip lands.
-fn retry_dropped_lock_frame(data: &mut DriftWm, output: &Output) {
+fn retry_dropped_lock_frame(data: &mut XcyWm, output: &Output) {
     if data.is_awaiting_lock_frame(output) {
         data.redraws_needed.insert(output.clone());
     }
@@ -2115,14 +2115,14 @@ where
 
 /// Wake the VBlank-driven loop at ~one refresh period when queue_frame returned
 /// EmptyFrame, so ongoing animations keep ticking. Idempotent per CRTC.
-fn queue_estimated_vblank_timer(data: &mut DriftWm, output: &Output, crtc: crtc::Handle) {
+fn queue_estimated_vblank_timer(data: &mut XcyWm, output: &Output, crtc: crtc::Handle) {
     if data.estimated_vblank_timers.contains_key(&crtc) {
         return;
     }
     let timer = Timer::from_duration(crate::state::output_refresh_interval(output));
     match data
         .loop_handle
-        .insert_source(timer, move |_, _, data: &mut DriftWm| {
+        .insert_source(timer, move |_, _, data: &mut XcyWm| {
             data.estimated_vblank_timers.remove(&crtc);
             TimeoutAction::Drop
         }) {
@@ -2133,7 +2133,7 @@ fn queue_estimated_vblank_timer(data: &mut DriftWm, output: &Output, crtc: crtc:
     }
 }
 
-use driftwm::protocols::output_management::{ModeInfo, OutputHeadState};
+use xcywm::protocols::output_management::{ModeInfo, OutputHeadState};
 
 /// Drain `data.pending_mode_changes`, applying each via `DrmCompositor::use_mode`.
 /// Safe with a page flip in flight: `use_mode` only validates (TEST_ONLY commit)
@@ -2141,7 +2141,7 @@ use driftwm::protocols::output_management::{ModeInfo, OutputHeadState};
 fn apply_pending_mode_changes(
     drm: &DrmDevice,
     surfaces: &mut HashMap<crtc::Handle, SurfaceData>,
-    data: &mut DriftWm,
+    data: &mut XcyWm,
 ) {
     use smithay::reexports::drm::control::Device as ControlDevice;
 

@@ -6,20 +6,20 @@
 }:
 
 let
-  cfg = config.wayland.windowManager.driftwm;
+  cfg = config.wayland.windowManager.xcywm;
   tomlFormat = pkgs.formats.toml { };
 in
 
 {
   meta.maintainers = [ ];
 
-  options.wayland.windowManager.driftwm = {
-    enable = lib.mkEnableOption "driftwm, a trackpad-first infinite canvas Wayland compositor";
+  options.wayland.windowManager.xcywm = {
+    enable = lib.mkEnableOption "xcywm, a trackpad-first infinite canvas Wayland compositor";
 
-    package = lib.mkPackageOption pkgs "driftwm" {
+    package = lib.mkPackageOption pkgs "xcywm" {
       nullable = true;
       extraDescription = ''
-        Set to `null` to not add any driftwm package to your path.
+        Set to `null` to not add any xcywm package to your path.
       '';
     };
 
@@ -27,8 +27,8 @@ in
       enable = lib.mkEnableOption "systemd" // {
         default = true;
         description = ''
-          Whether to install driftwm's systemd units from the {option}`package`,
-          that are used by {command}`driftwm-session`.
+          Whether to install xcywm's systemd units from the {option}`package`,
+          that are used by {command}`xcywm-session`.
         '';
       };
 
@@ -38,7 +38,7 @@ in
         default = [ ];
         description = ''
           Environment variables to be imported in the systemd & D-Bus user
-          environment. Not used by driftwm, as {command}`driftwm-session`
+          environment. Not used by xcywm, as {command}`xcywm-session`
           already imports the whole login environment.
         '';
       };
@@ -47,10 +47,10 @@ in
     xwaylandSatellitePackage = lib.mkPackageOption pkgs "xwayland-satellite" {
       nullable = true;
       extraDescription = ''
-        With `xwayland-satellite` in the {env}`$PATH`, driftwm starts XWayland
+        With `xwayland-satellite` in the {env}`$PATH`, xcywm starts XWayland
         at startup. Set to `null` to skip installing it; to disable XWayland in
-        driftwm, set `wayland.windowManager.driftwm.settings.xwayland.enabled = false`.
-        See <https://malbiruk.github.io/driftwm/config.html#xwayland>.
+        xcywm, set `wayland.windowManager.xcywm.settings.xwayland.enabled = false`.
+        See <https://malbiruk.github.io/xcywm/config.html#xwayland>.
       '';
     };
 
@@ -62,8 +62,8 @@ in
       ];
       defaultText = lib.literalExpression "[ pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-wlr ]";
       description = ''
-        Extra portal implementations to use with driftwm.
-        driftwm ships a portal configuration ({file}`driftwm-portals.conf`) that
+        Extra portal implementations to use with xcywm.
+        xcywm ships a portal configuration ({file}`xcywm-portals.conf`) that
         uses {pkg}`xdg-desktop-portal-gtk` as default and {pkg}`xdg-desktop-portal-wlr`
         for screencasting and screenshots. Set to `[ ]` to not install any portal packages.
       '';
@@ -72,7 +72,7 @@ in
     checkConfig = lib.mkOption {
       type = lib.types.bool;
       default = cfg.package != null;
-      defaultText = lib.literalExpression "wayland.windowManager.driftwm.package != null";
+      defaultText = lib.literalExpression "wayland.windowManager.xcywm.package != null";
       description = "If enabled and package is not null, validates the generated config file.";
     };
 
@@ -80,8 +80,8 @@ in
       type = tomlFormat.type;
       default = { };
       description = ''
-        Configuration added to {file}`$XDG_CONFIG_HOME/driftwm/config.toml`.
-        See <https://github.com/malbiruk/driftwm/blob/main/config.reference.toml>
+        Configuration added to {file}`$XDG_CONFIG_HOME/xcywm/config.toml`.
+        See <https://github.com/xcycx/xcywm/blob/main/config.reference.toml>
         for the full list of options.
       '';
       example = lib.literalExpression ''
@@ -103,14 +103,14 @@ in
 
   config = lib.mkIf cfg.enable {
     assertions = [
-      (lib.hm.assertions.assertPlatform "wayland.windowManager.driftwm" pkgs lib.platforms.linux)
+      (lib.hm.assertions.assertPlatform "wayland.windowManager.xcywm" pkgs lib.platforms.linux)
       {
         assertion = cfg.systemd.enable -> cfg.package != null;
-        message = "wayland.windowManager.driftwm.systemd.enable requires a non-null package";
+        message = "wayland.windowManager.xcywm.systemd.enable requires a non-null package";
       }
       {
         assertion = cfg.checkConfig -> cfg.package != null;
-        message = "wayland.windowManager.driftwm.checkConfig requires a non-null package";
+        message = "wayland.windowManager.xcywm.checkConfig requires a non-null package";
       }
     ];
 
@@ -121,7 +121,7 @@ in
 
     systemd.user.packages = lib.optional cfg.systemd.enable cfg.package;
 
-    # Keyring for managing secrets, declared in driftwm-portals.conf
+    # Keyring for managing secrets, declared in xcywm-portals.conf
     services.gnome-keyring.enable = lib.mkDefault true;
 
     # XDG Desktop Portals integration
@@ -131,12 +131,12 @@ in
       configPackages = lib.optional (cfg.package != null) cfg.package;
     };
 
-    xdg.configFile."driftwm/config.toml" = lib.mkIf (cfg.settings != { }) {
+    xdg.configFile."xcywm/config.toml" = lib.mkIf (cfg.settings != { }) {
       source =
         let
-          configFile = tomlFormat.generate "driftwm-config.toml" cfg.settings;
+          configFile = tomlFormat.generate "xcywm-config.toml" cfg.settings;
         in
-        pkgs.runCommand "driftwm-config.toml"
+        pkgs.runCommand "xcywm-config.toml"
           {
             nativeBuildInputs = lib.optional cfg.checkConfig cfg.package;
           }

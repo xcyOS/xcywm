@@ -12,11 +12,11 @@ use smithay::utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Size};
 use smithay::wayland::compositor::{BufferAssignment, SurfaceAttributes, with_states};
 use smithay::wayland::seat::WaylandFocus;
 
-use driftwm::desktop_entry::{AppIdentity, DesktopEntryCache};
-use driftwm::window_ext::WindowExt;
+use xcywm::desktop_entry::{AppIdentity, DesktopEntryCache};
+use xcywm::window_ext::WindowExt;
 
 use crate::decorations::DecorationKey;
-use crate::state::{DriftWm, RelaunchCommand, StageWindow, SuspendedId, SuspendedWindow};
+use crate::state::{XcyWm, RelaunchCommand, StageWindow, SuspendedId, SuspendedWindow};
 use crate::surface_tree::focus_belongs_to_toplevel;
 
 /// A close whose `toplevel_destroyed` should convert into a suspended window,
@@ -51,7 +51,7 @@ pub struct UnmapSnapshot {
 /// survivor: the mark lapses and a later close behaves per `suspend_on_close`.
 const MARK_TTL: Duration = Duration::from_secs(10);
 
-impl DriftWm {
+impl XcyWm {
     /// The pre-fullscreen restore rect (saved location + size) of the focused
     /// window, if it is fullscreen. Captured by the action dispatcher *before*
     /// the fullscreen-exit prelude, because the client keeps reporting the
@@ -156,8 +156,8 @@ impl DriftWm {
             let os = crate::state::output_state(&output);
             (os.camera, os.zoom)
         };
-        let canvas = driftwm::canvas::screen_to_canvas(
-            driftwm::canvas::ScreenPos(site.screen_pos.to_f64()),
+        let canvas = xcywm::canvas::screen_to_canvas(
+            xcywm::canvas::ScreenPos(site.screen_pos.to_f64()),
             camera,
             zoom,
         )
@@ -508,7 +508,7 @@ impl DriftWm {
             sid,
             body.size,
             conv.identity,
-            driftwm::session::Origin::Explicit,
+            xcywm::session::Origin::Explicit,
             conv.csd,
         ));
         *suspended.relaunch_command.borrow_mut() = RelaunchCommand::get(window);
@@ -569,7 +569,7 @@ impl DriftWm {
         let slot_for_handler = slot.clone();
         let inserted =
             self.loop_handle
-                .insert_source(ready_source, move |_, _, data: &mut DriftWm| {
+                .insert_source(ready_source, move |_, _, data: &mut XcyWm| {
                     // Keep a synchronously-built cache if a suspend already forced
                     // one before the warm landed.
                     if let Some(cache) = slot_for_handler.lock().unwrap().take()
@@ -583,7 +583,7 @@ impl DriftWm {
             return;
         }
         let spawned = std::thread::Builder::new()
-            .name("driftwm-desktop-entry-warm".into())
+            .name("xcywm-desktop-entry-warm".into())
             .spawn(move || {
                 *slot.lock().unwrap() = Some(DesktopEntryCache::from_env());
                 ready_ping.ping();

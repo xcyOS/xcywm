@@ -10,7 +10,7 @@ use smithay::output::Output;
 use smithay::utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Size};
 
 use crate::state::{NavZoom, StageWindow};
-use driftwm::config::{Action, Direction};
+use xcywm::config::{Action, Direction};
 
 use super::{
     Fixture, TICK, adopt_last_configure, config, last_configured, map_top_panel, map_window,

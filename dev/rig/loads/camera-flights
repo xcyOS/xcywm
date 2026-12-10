@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Camera flights and zooms over a canvas of a dozen windows, driven through
-# `driftwm msg` inside the session. Usage: camera-flights --setup [--hw],
+# `xcywm msg` inside the session. Usage: camera-flights --setup [--hw],
 # then camera-flights SECONDS [--hw] (rig profile runs both; --hw drives
 # the real-hardware target). RIG_LOAD_WINDOWS (12) sets the windows.
 # rig-hw: yes
@@ -23,15 +23,15 @@ s_flights() {
     while (($(s_now) < end)); do
         for ((i = 0; i < ${#xy[@]}; i += 2)); do
             (($(s_now) < end)) || break
-            driftwm msg camera -- "${xy[i]}" "${xy[i + 1]}" >/dev/null
+            xcywm msg camera -- "${xy[i]}" "${xy[i + 1]}" >/dev/null
             flights=$((flights + 1))
             sleep 0.6
         done
-        driftwm msg zoom 0.4 >/dev/null
+        xcywm msg zoom 0.4 >/dev/null
         sleep 0.8
-        driftwm msg action zoom-to-fit >/dev/null
+        xcywm msg action zoom-to-fit >/dev/null
         sleep 0.8
-        driftwm msg zoom 1 >/dev/null
+        xcywm msg zoom 1 >/dev/null
         sleep 0.8
         rounds=$((rounds + 1))
     done

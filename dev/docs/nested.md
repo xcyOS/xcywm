@@ -1,6 +1,6 @@
 # The nested driver
 
-`dev/scripts/nested` starts driftwm with the winit backend as a window inside
+`dev/scripts/nested` starts xcywm with the winit backend as a window inside
 the Wayland session you are in, and drives it over its IPC socket: it opens
 terminals with a chosen app_id, runs actions, reads the camera, zoom and
 windows, and takes canvas screenshots. It is the quick step between the
@@ -14,8 +14,8 @@ those, use the rig.
 
 - A running Wayland session (`WAYLAND_DISPLAY` set).
 - `jq`, and `foot` or `alacritty` (`NESTED_TERM` picks one).
-- A build of this tree: `cargo build --bin driftwm`. The script runs
-  `target/debug/driftwm` of its checkout; `NESTED_BIN` names another binary.
+- A build of this tree: `cargo build --bin xcywm`. The script runs
+  `target/debug/xcywm` of its checkout; `NESTED_BIN` names another binary.
 
 ## Commands
 
@@ -30,28 +30,28 @@ dev/scripts/nested settle                # the same, once it holds still
 dev/scripts/nested act fill-window       # any config action
 dev/scripts/nested setview -700 -450 0.6 # zoom, then camera
 dev/scripts/nested focus 0
-dev/scripts/nested shot /tmp/canvas.png  # driftwm msg screenshot
-dev/scripts/nested msg state --json      # any driftwm msg command, not settled
+dev/scripts/nested shot /tmp/canvas.png  # xcywm msg screenshot
+dev/scripts/nested msg state --json      # any xcywm msg command, not settled
 dev/scripts/nested down                  # stop it and the clients it started
 ```
 
 Positions and the camera are canvas coordinates, Y up, as in
 [the IPC docs](../../docs/ipc.md). One instance runs per user; its files live
-in `$XDG_RUNTIME_DIR/driftwm-nested/` until `down`. Its config holds only
+in `$XDG_RUNTIME_DIR/xcywm-nested/` until `down`. Its config holds only
 `autostart = []`, so neither your config nor its autostart reaches it. Stop
-it with `down`, not `pkill`: a `pkill` pattern also matches a driftwm desktop.
+it with `down`, not `pkill`: a `pkill` pattern also matches a xcywm desktop.
 
 ## The pin
 
-An unpinned `driftwm msg` targets `$WAYLAND_DISPLAY`: in a terminal on your
+An unpinned `xcywm msg` targets `$WAYLAND_DISPLAY`: in a terminal on your
 desktop, that is your own session. Every command the script sends exports
-`DRIFTWM_SOCKET` for the nested instance, and refuses when the instance is
-gone or is the session you are in. A `driftwm msg` typed by hand needs the
+`XCYWM_SOCKET` for the nested instance, and refuses when the instance is
+gone or is the session you are in. A `xcywm msg` typed by hand needs the
 same pin:
 
 ```sh
-D=$(cat "$XDG_RUNTIME_DIR/driftwm-nested/display")
-DRIFTWM_SOCKET=$XDG_RUNTIME_DIR/driftwm/ipc-$D.sock driftwm msg state
+D=$(cat "$XDG_RUNTIME_DIR/xcywm-nested/display")
+XCYWM_SOCKET=$XDG_RUNTIME_DIR/xcywm/ipc-$D.sock xcywm msg state
 ```
 
 ## Gotchas

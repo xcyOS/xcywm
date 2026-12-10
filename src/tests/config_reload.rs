@@ -247,7 +247,7 @@ fn reload_rejects_an_infinite_output_scale_and_the_pointer_still_moves() {
 
 #[test]
 fn a_zoom_in_after_reloading_a_zero_zoom_step_keeps_the_view_finite() {
-    use driftwm::config::Action;
+    use xcywm::config::Action;
     use smithay::utils::Point;
     let mut f = Fixture::with_config(config(""));
     f.add_output(1, (1920, 1080));

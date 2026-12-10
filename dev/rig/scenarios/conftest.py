@@ -1,6 +1,6 @@
 """Fixtures for the rig scenarios.
 
-The scenarios run on the host and reach driftwm only through `dev/rig/rig`,
+The scenarios run on the host and reach xcywm only through `dev/rig/rig`,
 which runs everything inside the rig VM: nothing here starts a compositor,
 a client or an input device locally. With no rig VM up every scenario
 skips, so a bare `pytest` is harmless. dev/docs/rig.md has the how-to.
@@ -31,7 +31,7 @@ RIG = Path(__file__).resolve().parent.parent / "rig"
 REPO = RIG.parent.parent.parent
 SCENARIO_SECONDS = 180
 HEADS_MAX = 2
-CONFIG = "~/.config/driftwm/config.toml"
+CONFIG = "~/.config/xcywm/config.toml"
 NO_INPUT = ("no injected input on real hardware: an injected device reaches "
             "whichever session is on screen")
 NO_HEADS = "no virtual heads on real hardware: the displays are the machine's own"
@@ -49,7 +49,7 @@ BASE_CONFIG = {
     "input": {
         "trackpad": {"tap_to_click": False, "disable_while_typing": False},
         # input.py names each output's touchscreen after the output.
-        "touch": {"devices": [{"name": f"driftwm-rig-touch-Virtual-{i}",
+        "touch": {"devices": [{"name": f"xcywm-rig-touch-Virtual-{i}",
                                "map_to_output": f"Virtual-{i}"} for i in (1, 2)]},
     },
 }
@@ -327,7 +327,7 @@ class Rig:
         return self.wait_for(outputs, f"{count} outputs", timeout, error=WaitTimeout)
 
     def msg(self, *args):
-        """`driftwm msg --json ARGS` in the guest: the reply's Ok payload."""
+        """`xcywm msg --json ARGS` in the guest: the reply's Ok payload."""
         reply = json.loads(self.run("msg", "--json", *map(str, args)).stdout)
         if "Ok" not in reply:
             raise RuntimeError(f"msg {args}: {reply}")
@@ -516,8 +516,8 @@ class Rig:
             self.reload(config)
             return
         text = to_toml(config)
-        checked = self.sh(f"mkdir -p ~/.config/driftwm && cat > {CONFIG} && "
-                          f"driftwm --check-config --config {CONFIG} 2>&1", stdin=text)
+        checked = self.sh(f"mkdir -p ~/.config/xcywm && cat > {CONFIG} && "
+                          f"xcywm --check-config --config {CONFIG} 2>&1", stdin=text)
         # A warning drops the binding it names without failing the check.
         if not checked.strip().endswith("Config OK"):
             raise RuntimeError(f"config not clean:\n{checked}\n{text}")
@@ -550,8 +550,8 @@ class Rig:
         # A unique first line, so the text always changes.
         text = f"# rig {time.time_ns()}\n" + to_toml(config)
         new = CONFIG + ".rig-new"
-        checked = self.sh(f"mkdir -p ~/.config/driftwm && cat > {new} && "
-                          f"{{ driftwm --check-config --config {new} 2>&1 || true; }}", stdin=text)
+        checked = self.sh(f"mkdir -p ~/.config/xcywm && cat > {new} && "
+                          f"{{ xcywm --check-config --config {new} 2>&1 || true; }}", stdin=text)
         # A warning drops the binding it names without failing the check.
         if not checked.strip().endswith("Config OK"):
             self.sh(f"rm -f {new}", check=False)

@@ -1,17 +1,17 @@
 { config
 , lib
 , pkgs
-, driftwm-module
+, xcywm-module
 , ...
 }:
 
 pkgs.testers.runNixOSTest {
-  name = "driftwm-test";
+  name = "xcywm-test";
 
   nodes.machine = { config, pkgs, ... }: {
-    imports = [ driftwm-module ];
+    imports = [ xcywm-module ];
 
-    programs.driftwm.enable = true;
+    programs.xcywm.enable = true;
 
     # Set up a test user
     users.users.alice = {
@@ -36,13 +36,13 @@ pkgs.testers.runNixOSTest {
     # Wait for the system to boot to multi-user target
     machine.wait_for_unit("multi-user.target")
 
-    # Verify that the driftwm binary is present and runnable
-    print(machine.succeed("driftwm --version"))
+    # Verify that the xcywm binary is present and runnable
+    print(machine.succeed("xcywm --version"))
 
     # Verify that the package's systemd user units are installed; only the
-    # package ships driftwm-shutdown.target, the module itself adds a drop-in
-    # driftwm.service. Retried because the autologin user manager starts late,
+    # package ships xcywm-shutdown.target, the module itself adds a drop-in
+    # xcywm.service. Retried because the autologin user manager starts late,
     # and `su -` doesn't set up the environment the user bus needs.
-    machine.wait_until_succeeds("su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 systemctl --user list-unit-files | grep driftwm-shutdown.target'")
+    machine.wait_until_succeeds("su - alice -c 'XDG_RUNTIME_DIR=/run/user/1000 systemctl --user list-unit-files | grep xcywm-shutdown.target'")
   '';
 }

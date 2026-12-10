@@ -47,7 +47,7 @@ here. Line numbers drift; re-verify on pickup. Profiling tooling:
 
 ## Virtual keyboard
 
-The vendored protocol goes away once driftwm bumps past Smithay's virtual
+The vendored protocol goes away once xcywm bumps past Smithay's virtual
 keyboard rework (upstream PR 2159, handler-based, routed through
 `process_input_event`): both vendoring reasons — the un-wrappable blanket
 dispatch, and compositor bindings from a virtual key — disappear. Port the
@@ -83,7 +83,7 @@ Everything below is worth doing only if that bump is far off.
   not prove it.
 - **Upstream: `Keymap::new_from_fd` mmaps `size` bytes with no fstat or cap**, so
   a client-supplied `size` past the backing file SIGBUSes the compositor on the
-  first read. driftwm reads instead of mapping; worth an upstream issue since it
+  first read. xcywm reads instead of mapping; worth an upstream issue since it
   survives the rework.
 
 ## Touch and tablet
@@ -118,7 +118,7 @@ Everything below is worth doing only if that bump is far off.
   item faded). A touch drag is refused that way when a finger already rests on
   another client, so the grab holds that finger's serial, and a second finger
   drags in the app; and when the request arrives after the last finger's lift
-  has ended the grab. The denial calls no handler, so driftwm cannot answer it;
+  has ended the grab. The denial calls no handler, so xcywm cannot answer it;
   smithay should cancel the source.
 - **Upstream: a drag with no data source sends another client motion, drop and
   leave without enter.** `DnDGrab::update_focus` (`input/dnd/grab.rs`) records
@@ -182,7 +182,7 @@ shipped. What remains is opportunistic — do only if a profile flags it.
   gate's DPMS-off check.
 - **Animations sampled at `Instant::now()`** rather than predicted presentation
   time — a small judder source.
-- **VRR.** driftwm has none; `src/protocols/output_management.rs` carries a
+- **VRR.** xcywm has none; `src/protocols/output_management.rs` carries a
   stub. On-demand VRR by window visibility is a gaming pass that comes after
   the feature itself.
 

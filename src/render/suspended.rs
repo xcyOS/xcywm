@@ -16,7 +16,7 @@ use smithay::backend::renderer::element::memory::{
 use smithay::backend::renderer::gles::GlesRenderer;
 use smithay::utils::{Logical, Physical, Point, Rectangle, Scale, Size, Transform};
 
-use driftwm::config::DecorationConfig;
+use xcywm::config::DecorationConfig;
 
 use crate::decorations::{DecorationKey, WindowDecoration};
 use crate::render::PixelSnapRescaleElement;
@@ -67,7 +67,7 @@ fn text_line(
     let buf_w = text_w;
     let buf_h = buffer_h(font_px);
     let mut pixels = vec![0u8; (buf_w * buf_h * 4) as usize];
-    driftwm::text::rasterize_into(
+    xcywm::text::rasterize_into(
         &mut pixels,
         buf_w,
         buf_h,
@@ -121,7 +121,7 @@ pub(crate) fn ensure_label(
     let font_px = (config.font_size as f32 * PT_TO_PX * scale as f32).max(1.0);
     let avail = (body.w - 2 * LABEL_SIDE_PAD).max(1) * scale;
     let (fitted, text_w) =
-        driftwm::text::fit_text(&text, &config.font, font_px, config.font_weight, avail);
+        xcywm::text::fit_text(&text, &config.font, font_px, config.font_weight, avail);
 
     let mut chrome = s.chrome.borrow_mut();
     chrome.relaunch_line = None;
@@ -158,7 +158,7 @@ pub(crate) fn ensure_label(
                 .take(avail as usize)
                 .map(|c| if c.is_control() { ' ' } else { c })
                 .collect();
-            driftwm::text::fit_text(&text, &config.font, line_px, config.font_weight, avail)
+            xcywm::text::fit_text(&text, &config.font, line_px, config.font_weight, avail)
         })
         .filter(|(fitted, w)| !fitted.is_empty() && *w > 0);
     if let Some((fitted, w)) = line {
@@ -240,7 +240,7 @@ pub(super) fn push_suspended_element(
         size,
         decoration_scale,
         launching,
-        driftwm::text::fonts_ready(),
+        xcywm::text::fonts_ready(),
         config,
     );
     {

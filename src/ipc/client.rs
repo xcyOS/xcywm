@@ -1,4 +1,4 @@
-//! The `driftwm msg` client: connect to the running compositor's IPC socket,
+//! The `xcywm msg` client: connect to the running compositor's IPC socket,
 //! send one request, print the reply. Runs in the same binary but never starts
 //! a compositor.
 
@@ -12,7 +12,7 @@ use super::protocol::{
     WindowSelector, socket_path,
 };
 
-/// `driftwm msg <...>` subcommands. Variants with optional positionals read when
+/// `xcywm msg <...>` subcommands. Variants with optional positionals read when
 /// omitted and write when given.
 #[derive(clap::Subcommand, Debug)]
 pub enum Msg {
@@ -135,7 +135,7 @@ pub enum Msg {
     ///
     /// The same conversion as the `suspend-window` action: the client goes away
     /// and a compositor-drawn stand-in holds its place, to be brought back with
-    /// `relaunch`, `Enter`, or a click. A window driftwm cannot relaunch is
+    /// `relaunch`, `Enter`, or a click. A window xcywm cannot relaunch is
     /// closed instead.
     ///
     /// `--json` reply: `{"Ok":"Ok"}`.
@@ -298,7 +298,7 @@ pub enum Msg {
         /// Pixels per canvas unit — higher captures more detail than the screen shows, independent of zoom.
         #[arg(long, default_value_t = 1.0, global = true)]
         scale: f64,
-        /// Output PNG path, or `-` for stdout (default: `./driftwm-screenshot-<time>.png`).
+        /// Output PNG path, or `-` for stdout (default: `./xcywm-screenshot-<time>.png`).
         #[arg(short, long, global = true)]
         output: Option<String>,
     },
@@ -314,7 +314,7 @@ pub enum Msg {
     DebugCounters,
 }
 
-/// What `driftwm msg screenshot` captures.
+/// What `xcywm msg screenshot` captures.
 #[derive(clap::Subcommand, Debug)]
 pub enum ShotTarget {
     /// The focused window, or one by `app_id` substring or `--id`.
@@ -371,14 +371,14 @@ pub fn run(msg: &Msg, json: bool) -> Result<(), Box<dyn std::error::Error>> {
         _ => None,
     };
 
-    // A client launched inside a driftwm session inherits its WAYLAND_DISPLAY, so
-    // the derived path targets that instance. DRIFTWM_SOCKET is an explicit
+    // A client launched inside a xcywm session inherits its WAYLAND_DISPLAY, so
+    // the derived path targets that instance. XCYWM_SOCKET is an explicit
     // override (the server never reads it, so there's no nested-bind footgun).
-    let path = match std::env::var_os("DRIFTWM_SOCKET") {
+    let path = match std::env::var_os("XCYWM_SOCKET") {
         Some(p) => PathBuf::from(p),
         None => {
             let display = std::env::var("WAYLAND_DISPLAY")
-                .map_err(|_| "WAYLAND_DISPLAY is not set — are you in a driftwm session?")?;
+                .map_err(|_| "WAYLAND_DISPLAY is not set — are you in a xcywm session?")?;
             socket_path(&display)?
         }
     };
@@ -635,7 +635,7 @@ fn resolve_output_path(output: &Option<String>) -> Result<String, String> {
     let raw = match output.as_deref() {
         Some("-") => return Ok(String::new()),
         Some(p) => PathBuf::from(p),
-        None => PathBuf::from(format!("driftwm-screenshot-{secs}.png")),
+        None => PathBuf::from(format!("xcywm-screenshot-{secs}.png")),
     };
     let abs = if raw.is_absolute() {
         raw
@@ -648,7 +648,7 @@ fn resolve_output_path(output: &Option<String>) -> Result<String, String> {
 }
 
 /// The file `screenshot -o -` has the compositor write before it is relayed to
-/// stdout: created new under `$XDG_RUNTIME_DIR/driftwm/`, a directory only this
+/// stdout: created new under `$XDG_RUNTIME_DIR/xcywm/`, a directory only this
 /// user can enter, so no one else can plant or read it, and removed when this
 /// drops.
 struct StdoutCapture {
@@ -660,7 +660,7 @@ impl StdoutCapture {
         let runtime = std::env::var_os("XDG_RUNTIME_DIR")
             .filter(|dir| !dir.is_empty())
             .ok_or("XDG_RUNTIME_DIR is not set, so there is nowhere private to capture to")?;
-        let dir = Path::new(&runtime).join("driftwm");
+        let dir = Path::new(&runtime).join("xcywm");
         std::fs::create_dir_all(&dir)
             .map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
         Self::reserve_in(&dir).map_err(|e| format!("cannot reserve a capture file: {e}"))
@@ -867,7 +867,7 @@ mod tests {
     #[test]
     fn a_stdout_capture_file_is_private_and_goes_with_its_guard() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("driftwm-capture-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("xcywm-capture-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let capture = StdoutCapture::reserve_in(&dir).unwrap();
         let path = capture.path.clone();
@@ -975,7 +975,7 @@ mod tests {
         );
     }
 
-    /// A `driftwm msg` command line, parsed the way `main` parses it.
+    /// A `xcywm msg` command line, parsed the way `main` parses it.
     fn parse_msg(line: &str) -> Result<Msg, clap::Error> {
         use clap::Parser;
         match crate::Cli::try_parse_from(line.split_whitespace())?.command {
@@ -987,7 +987,7 @@ mod tests {
     #[test]
     fn relaunch_command_maps_the_label_with_the_command() {
         let msg =
-            parse_msg("driftwm msg relaunch-command --id 5 --label notes -- kitty nvim notes.md")
+            parse_msg("xcywm msg relaunch-command --id 5 --label notes -- kitty nvim notes.md")
                 .unwrap();
         assert_eq!(
             to_request(&msg).unwrap(),
@@ -1004,8 +1004,8 @@ mod tests {
     #[test]
     fn relaunch_command_refuses_a_label_without_a_command() {
         for line in [
-            "driftwm msg relaunch-command --id 5 --label notes",
-            "driftwm msg relaunch-command --id 5 --label notes --clear",
+            "xcywm msg relaunch-command --id 5 --label notes",
+            "xcywm msg relaunch-command --id 5 --label notes --clear",
         ] {
             assert!(parse_msg(line).is_err(), "`{line}` is refused");
         }

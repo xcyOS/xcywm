@@ -5,14 +5,14 @@
 }:
 
 let
-  cfg = config.programs.driftwm;
+  cfg = config.programs.xcywm;
 in
 
 {
-  options.programs.driftwm = {
-    enable = lib.mkEnableOption "driftwm, a trackpad-first infinite canvas Wayland compositor";
+  options.programs.xcywm = {
+    enable = lib.mkEnableOption "xcywm, a trackpad-first infinite canvas Wayland compositor";
 
-    package = lib.mkPackageOption pkgs "driftwm" { };
+    package = lib.mkPackageOption pkgs "xcywm" { };
   };
 
   config = lib.mkIf cfg.enable {
@@ -32,14 +32,14 @@ in
     # XWayland support via xwayland-satellite
     programs.xwayland.enable = lib.mkDefault true;
 
-    # Keyring for managing secrets, declared in driftwm-portals.conf
+    # Keyring for managing secrets, declared in xcywm-portals.conf
     services.gnome.gnome-keyring.enable = lib.mkDefault true;
 
-    # Expose systemd user units provided by driftwm package
+    # Expose systemd user units provided by xcywm package
     systemd.packages = [ cfg.package ];
 
-    # Stop driftwm service from clobbering the imported session PATH
-    systemd.user.services.driftwm = {
+    # Stop xcywm service from clobbering the imported session PATH
+    systemd.user.services.xcywm = {
       restartIfChanged = false;
       enableDefaultPath = false;
     };

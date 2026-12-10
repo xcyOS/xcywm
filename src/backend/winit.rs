@@ -14,13 +14,13 @@ use std::time::Duration;
 
 use crate::backend::Backend;
 use crate::render::build_cursor_elements;
-use crate::state::DriftWm;
+use crate::state::XcyWm;
 
 /// Initialize the winit backend: create a window, set up the output, and
 /// start the render loop timer.
 pub fn init_winit(
-    event_loop: &mut EventLoop<'static, DriftWm>,
-    data: &mut DriftWm,
+    event_loop: &mut EventLoop<'static, XcyWm>,
+    data: &mut XcyWm,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let (backend, mut winit_evt) = winit::init::<GlesRenderer>()?;
     let size = backend.window_size();
@@ -32,7 +32,7 @@ pub fn init_winit(
         PhysicalProperties {
             size: (0, 0).into(), // unknown physical size
             subpixel: Subpixel::Unknown,
-            make: "driftwm".to_string(),
+            make: "xcywm".to_string(),
             model: "winit".to_string(),
             serial_number: "0".to_string(),
         },
@@ -45,13 +45,13 @@ pub fn init_winit(
     output.set_preferred(mode);
 
     // Advertise the output as a wl_output global so clients can see it
-    output.create_global::<crate::state::DriftWm>(&data.display_handle);
+    output.create_global::<crate::state::XcyWm>(&data.display_handle);
 
     // Create DMA-BUF global — advertise GPU buffer formats to clients
     let formats = data.backend.as_mut().unwrap().renderer().dmabuf_formats();
     let dmabuf_global = data
         .dmabuf_state
-        .create_global::<crate::state::DriftWm>(&data.display_handle, formats);
+        .create_global::<crate::state::XcyWm>(&data.display_handle, formats);
     data.dmabuf_global = Some(dmabuf_global);
 
     {
@@ -78,14 +78,14 @@ pub fn init_winit(
 
     // Notify output management clients about the winit output
     {
-        use driftwm::protocols::output_management::{ModeInfo, OutputHeadState};
+        use xcywm::protocols::output_management::{ModeInfo, OutputHeadState};
         let mut heads = std::collections::HashMap::new();
         heads.insert(
             "winit".to_string(),
             OutputHeadState {
                 name: "winit".to_string(),
-                description: "driftwm winit virtual output".to_string(),
-                make: "driftwm".to_string(),
+                description: "xcywm winit virtual output".to_string(),
+                make: "xcywm".to_string(),
                 model: "winit".to_string(),
                 serial_number: String::new(),
                 physical_size: (0, 0),
@@ -101,7 +101,7 @@ pub fn init_winit(
                 scale: 1.0,
             },
         );
-        driftwm::protocols::output_management::notify_changes::<crate::state::DriftWm>(
+        xcywm::protocols::output_management::notify_changes::<crate::state::XcyWm>(
             &mut data.output_management_state,
             heads,
         );

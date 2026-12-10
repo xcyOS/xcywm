@@ -40,7 +40,7 @@ let
   ];
 in
 rustPlatform.buildRustPackage {
-  pname = "driftwm";
+  pname = "xcywm";
   version = (builtins.fromTOML (builtins.readFile ../Cargo.toml)).package.version;
 
   src = lib.cleanSourceWith {
@@ -63,25 +63,25 @@ rustPlatform.buildRustPackage {
 
   # Make sure the binary can find shared libraries at runtime
   postFixup = ''
-    patchelf --add-rpath "${lib.makeLibraryPath runtimeLibs}" $out/bin/driftwm
+    patchelf --add-rpath "${lib.makeLibraryPath runtimeLibs}" $out/bin/xcywm
   '';
 
   postInstall = ''
-    install -Dm755 resources/driftwm-session $out/bin/driftwm-session
-    install -Dm644 resources/driftwm.desktop $out/share/wayland-sessions/driftwm.desktop
-    install -Dm644 resources/driftwm-portals.conf $out/share/xdg-desktop-portal/driftwm-portals.conf
-    install -Dm644 resources/driftwm.service $out/lib/systemd/user/driftwm.service
-    install -Dm644 resources/driftwm-shutdown.target $out/lib/systemd/user/driftwm-shutdown.target
-    install -Dm644 config.reference.toml $out/etc/driftwm/config.reference.toml
-    (cd extras/wallpapers; for f in *.glsl */*.glsl; do install -Dm644 "$f" "$out/share/driftwm/wallpapers/$f"; done)
+    install -Dm755 resources/xcywm-session $out/bin/xcywm-session
+    install -Dm644 resources/xcywm.desktop $out/share/wayland-sessions/xcywm.desktop
+    install -Dm644 resources/xcywm-portals.conf $out/share/xdg-desktop-portal/xcywm-portals.conf
+    install -Dm644 resources/xcywm.service $out/lib/systemd/user/xcywm.service
+    install -Dm644 resources/xcywm-shutdown.target $out/lib/systemd/user/xcywm-shutdown.target
+    install -Dm644 config.reference.toml $out/etc/xcywm/config.reference.toml
+    (cd extras/wallpapers; for f in *.glsl */*.glsl; do install -Dm644 "$f" "$out/share/xcywm/wallpapers/$f"; done)
 
-    substituteInPlace $out/share/wayland-sessions/driftwm.desktop --replace-fail "Exec=driftwm-session" "Exec=$out/bin/driftwm-session"
+    substituteInPlace $out/share/wayland-sessions/xcywm.desktop --replace-fail "Exec=xcywm-session" "Exec=$out/bin/xcywm-session"
 
-    substituteInPlace $out/lib/systemd/user/driftwm.service --replace-fail "ExecStart=driftwm" "ExecStart=$out/bin/driftwm"
+    substituteInPlace $out/lib/systemd/user/xcywm.service --replace-fail "ExecStart=xcywm" "ExecStart=$out/bin/xcywm"
   '';
 
   passthru = {
-    providedSessions = [ "driftwm" ];
+    providedSessions = [ "xcywm" ];
     inherit runtimeLibs;
   };
 
@@ -89,6 +89,6 @@ rustPlatform.buildRustPackage {
     description = "A trackpad-first infinite canvas Wayland compositor";
     license = licenses.gpl3Plus;
     platforms = [ "x86_64-linux" "aarch64-linux" ];
-    mainProgram = "driftwm";
+    mainProgram = "xcywm";
   };
 }

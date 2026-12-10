@@ -40,7 +40,7 @@ jobs:
             IdentityFile /root/.ssh/aur
             IdentitiesOnly yes
           EOF
-          git config --global user.name "driftwm-release-bot"
+          git config --global user.name "xcywm-release-bot"
           git config --global user.email "2601074@gmail.com"
           useradd -m builder
           cat >> /etc/makepkg.conf <<'EOF'
@@ -51,12 +51,12 @@ jobs:
           LOGDEST=/tmp
           EOF
 
-      - name: Publish driftwm
+      - name: Publish xcywm
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          git clone ssh://aur@aur.archlinux.org/driftwm.git driftwm
-          cd driftwm
+          git clone ssh://aur@aur.archlinux.org/xcywm.git xcywm
+          cd xcywm
 
           sed -i -E "s|^pkgver=.*|pkgver=$VERSION|" PKGBUILD
           sed -i -E "s|^pkgrel=.*|pkgrel=1|" PKGBUILD
@@ -64,27 +64,27 @@ jobs:
           runuser -u builder -- makepkg --printsrcinfo > .SRCINFO
 
           if [ -z "$(git status --porcelain)" ]; then
-            echo "driftwm: no changes"
+            echo "xcywm: no changes"
           else
             git add PKGBUILD .SRCINFO
             git commit -m "Update to v$VERSION"
             git push
           fi
 
-      - name: Publish driftwm-git
+      - name: Publish xcywm-git
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           TAG="v$VERSION"
-          SHORT_SHA=$(git ls-remote https://github.com/malbiruk/driftwm.git "$TAG" "$TAG^{}" | tail -1 | cut -c1-7)
+          SHORT_SHA=$(git ls-remote https://github.com/xcycx/xcywm.git "$TAG" "$TAG^{}" | tail -1 | cut -c1-7)
           if [ -z "$SHORT_SHA" ]; then
             echo "Could not resolve commit SHA for $TAG" >&2
             exit 1
           fi
           GIT_PKGVER="$VERSION.r0.g$SHORT_SHA"
 
-          git clone ssh://aur@aur.archlinux.org/driftwm-git.git driftwm-git
-          cd driftwm-git
+          git clone ssh://aur@aur.archlinux.org/xcywm-git.git xcywm-git
+          cd xcywm-git
 
           sed -i -E "s|^pkgver=.*|pkgver=$GIT_PKGVER|" PKGBUILD
           sed -i -E "s|^pkgrel=.*|pkgrel=1|" PKGBUILD
@@ -92,7 +92,7 @@ jobs:
           runuser -u builder -- makepkg --printsrcinfo > .SRCINFO
 
           if [ -z "$(git status --porcelain)" ]; then
-            echo "driftwm-git: no changes"
+            echo "xcywm-git: no changes"
           else
             git add PKGBUILD .SRCINFO
             git commit -m "Update to v$VERSION"

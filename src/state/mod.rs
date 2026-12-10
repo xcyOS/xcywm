@@ -1,9 +1,9 @@
-//! The [`DriftWm`] struct — every field of compositor state — together with the
+//! The [`XcyWm`] struct — every field of compositor state — together with the
 //! ancillary types those fields are built from and the whole-state routines
-//! that have to enumerate them ([`DriftWm::debug_counters`],
-//! [`DriftWm::verify_stage_invariants`]).
+//! that have to enumerate them ([`XcyWm::debug_counters`],
+//! [`XcyWm::verify_stage_invariants`]).
 //!
-//! Behaviour does not belong here. An `impl DriftWm` method goes beside the
+//! Behaviour does not belong here. An `impl XcyWm` method goes beside the
 //! subsystem it serves — `output.rs`, `keyboard_focus.rs`, `redraw.rs`,
 //! `window_lifecycle.rs`, … — leaving this file the state declarations and the
 //! routines that must name every field. Nothing said so before, and the file
@@ -109,7 +109,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
 
-use driftwm::protocols::virtual_keyboard::VirtualKeyboardManagerState;
+use xcywm::protocols::virtual_keyboard::VirtualKeyboardManagerState;
 use smithay::backend::renderer::damage::OutputDamageTracker;
 use smithay::backend::renderer::gles::GlesTexture;
 use smithay::reexports::wayland_protocols::ext::session_lock::v1::server::ext_session_lock_v1::ExtSessionLockV1;
@@ -144,8 +144,8 @@ use crate::backend::Backend;
 use crate::input::gestures::GestureState;
 use crate::input::keyboard::TapTracker;
 use crate::input::{PointerDevices, PointerMotionKind};
-use driftwm::canvas::{MomentumState, ViewVelocity};
-use driftwm::config::{Action, Config, Direction, HotCorner, MouseAction};
+use xcywm::canvas::{MomentumState, ViewVelocity};
+use xcywm::config::{Action, Config, Direction, HotCorner, MouseAction};
 
 /// Min visible fraction an element needs before auto-placement will anchor a
 /// new window to its cluster — of the focused window, and of every candidate
@@ -395,7 +395,7 @@ pub(crate) fn log_err(context: &str, result: Result<impl Sized, impl std::fmt::D
     }
 }
 
-/// The open-file limit driftwm started with, kept by [`raise_nofile_limit`]
+/// The open-file limit xcywm started with, kept by [`raise_nofile_limit`]
 /// for children to get back; zero until then.
 static ORIGINAL_NOFILE_CUR: AtomicU64 = AtomicU64::new(0);
 static ORIGINAL_NOFILE_MAX: AtomicU64 = AtomicU64::new(0);
@@ -462,7 +462,7 @@ pub(crate) fn prepare_child() -> std::io::Result<()> {
     Ok(())
 }
 
-/// The current time on `CLOCK_MONOTONIC`, the clock driftwm advertises for
+/// The current time on `CLOCK_MONOTONIC`, the clock xcywm advertises for
 /// presentation times. A capture client lines its audio up against these stamps.
 pub fn monotonic_now() -> std::time::Duration {
     smithay::utils::Clock::<smithay::utils::Monotonic>::new()
@@ -473,7 +473,7 @@ pub fn monotonic_now() -> std::time::Duration {
 /// Spawn a shell command, reset by [`prepare_child`].
 ///
 /// `env` is layered on top of inherited env (toolkit defaults + user `[env]` +
-/// XCURSOR_*); driftwm never mutates its own process env at runtime, so this
+/// XCURSOR_*); xcywm never mutates its own process env at runtime, so this
 /// is the only way config-defined env vars reach children.
 pub fn spawn_command(cmd: &str, env: &HashMap<String, String>) {
     use std::os::unix::process::CommandExt;
@@ -506,7 +506,7 @@ pub struct FullscreenReturn {
     /// If the window was screen-pinned when it entered fullscreen, its pin
     /// site, re-inserted on exit so fullscreen is a transparent round-trip
     /// (pinned → fullscreen → pinned) rather than a permanent unpin.
-    pub pinned: Option<driftwm::stage::PinnedSite>,
+    pub pinned: Option<xcywm::stage::PinnedSite>,
 }
 
 pub struct PendingRecenter {
@@ -575,7 +575,7 @@ pub struct PendingView {
 
 /// Per-output viewport state, stored on each `Output` via `UserDataMap`
 /// (wrapped in `Mutex` since `UserDataMap` requires `Sync`). !Send fields
-/// and non-Copy ownership types (fullscreen, lock_surface) stay on DriftWm.
+/// and non-Copy ownership types (fullscreen, lock_surface) stay on XcyWm.
 #[derive(Clone)]
 pub struct OutputState {
     pub camera: Point<f64, Logical>,
@@ -748,7 +748,7 @@ pub fn output_viewport_rect(output: &Output) -> Rectangle<i32, Logical> {
 /// keyboard would stay pinned to `root` while navigation moves the camera.
 pub struct PopupGrabState {
     pub root: WlSurface,
-    pub grab: PopupGrab<DriftWm>,
+    pub grab: PopupGrab<XcyWm>,
     /// False = pointer-only grab, for a root that takes no keyboard focus. Gates
     /// the focus-change teardown: focus can never reach such a root, so tearing
     /// down there would just dismiss the popup.
@@ -757,7 +757,7 @@ pub struct PopupGrabState {
 
 /// One `wl_pointer.motion` as the client received it: the focus target, the
 /// surface origin it was measured against, and the resulting surface-local
-/// point. See [`DriftWm::last_pointer_delivery`].
+/// point. See [`XcyWm::last_pointer_delivery`].
 pub type PointerDelivery = (FocusTarget, Point<f64, Logical>, Point<f64, Logical>);
 
 /// What the last pointer hit test landed on, as far as routing cares.
@@ -786,17 +786,17 @@ impl PointerOver {
 }
 
 /// Central compositor state.
-pub struct DriftWm {
+pub struct XcyWm {
     pub start_time: Instant,
     pub display_handle: DisplayHandle,
-    pub loop_handle: LoopHandle<'static, DriftWm>,
+    pub loop_handle: LoopHandle<'static, XcyWm>,
     pub loop_signal: LoopSignal,
 
     /// Sole source of truth for the window list, z-order, positions, focus
     /// history / MRU cycle, fullscreen membership, and fit state. Mutate
     /// through [`Self::map_window`] / [`Self::raise_window`] /
     /// [`Self::unmap_window`] and the stage-backed methods.
-    pub stage: driftwm::stage::Stage<StageWindow>,
+    pub stage: xcywm::stage::Stage<StageWindow>,
     /// Output registry only (`map_output` / `outputs` / `output_geometry`);
     /// holds no window elements. Per-window output membership
     /// (`wl_surface.enter`/`leave`) is driven by [`Self::refresh_window_outputs`],
@@ -809,10 +809,10 @@ pub struct DriftWm {
     pub shm_state: ShmState,
     #[allow(dead_code)]
     pub output_manager_state: OutputManagerState,
-    pub seat_state: SeatState<DriftWm>,
+    pub seat_state: SeatState<XcyWm>,
     pub data_device_state: DataDeviceState,
 
-    pub seat: Seat<DriftWm>,
+    pub seat: Seat<XcyWm>,
 
     pub cursor: CursorState,
     pub dnd_icon: Option<DndIcon>,
@@ -855,7 +855,7 @@ pub struct DriftWm {
     /// The old content of a resized window, fading out over the new content for
     /// the length of its geometry leg.
     pub(crate) resize_crossfades:
-        HashMap<driftwm::stage::ElementId, crate::render::ResizeCrossfade>,
+        HashMap<xcywm::stage::ElementId, crate::render::ResizeCrossfade>,
 
     pub dmabuf_state: DmabufState,
     pub dmabuf_global: Option<DmabufGlobal>,
@@ -883,7 +883,7 @@ pub struct DriftWm {
     pub virtual_keyboard_state: VirtualKeyboardManagerState,
     /// Per-virtual-keyboard xkb mirror for resolving compositor bindings on
     /// OSK input (see `protocols::virtual_keyboard`).
-    pub virtual_kb_bindings: driftwm::protocols::virtual_keyboard::VirtualKeyboardBindings,
+    pub virtual_kb_bindings: xcywm::protocols::virtual_keyboard::VirtualKeyboardBindings,
     #[allow(dead_code)]
     pub security_context_state: SecurityContextState,
     #[allow(dead_code)]
@@ -892,19 +892,19 @@ pub struct DriftWm {
     /// scanning out count, so a hidden browser tab playing video can't keep
     /// the screen awake.
     pub idle_inhibiting_surfaces: HashSet<WlSurface>,
-    pub idle_notifier_state: IdleNotifierState<DriftWm>,
+    pub idle_notifier_state: IdleNotifierState<XcyWm>,
     #[allow(dead_code)]
     pub presentation_state: PresentationState,
     #[allow(dead_code)]
     pub decoration_state: XdgDecorationState,
     pub layer_shell_state: WlrLayerShellState,
-    pub foreign_toplevel_state: driftwm::protocols::foreign_toplevel::ForeignToplevelManagerState,
+    pub foreign_toplevel_state: xcywm::protocols::foreign_toplevel::ForeignToplevelManagerState,
     pub foreign_toplevel_list_state:
         smithay::wayland::foreign_toplevel_list::ForeignToplevelListState,
-    pub ext_workspace_state: driftwm::protocols::ext_workspace::ExtWorkspaceManagerState,
-    pub screencopy_state: driftwm::protocols::screencopy::ScreencopyManagerState,
-    pub output_management_state: driftwm::protocols::output_management::OutputManagementState,
-    pub output_power_state: driftwm::protocols::output_power::OutputPowerState,
+    pub ext_workspace_state: xcywm::protocols::ext_workspace::ExtWorkspaceManagerState,
+    pub screencopy_state: xcywm::protocols::screencopy::ScreencopyManagerState,
+    pub output_management_state: xcywm::protocols::output_management::OutputManagementState,
+    pub output_power_state: xcywm::protocols::output_power::OutputPowerState,
     pub kde_decoration_state: KdeDecorationState,
     /// Outputs currently in DPMS off; render loop skips these.
     pub dpms_off_outputs: HashSet<Output>,
@@ -912,22 +912,22 @@ pub struct DriftWm {
     /// can't touch DrmCompositor from wayland dispatch (it lives behind
     /// Rc<RefCell<>> in calloop closures).
     pub pending_dpms: HashMap<Output, bool>,
-    pub pending_screencopies: Vec<driftwm::protocols::screencopy::Screencopy>,
+    pub pending_screencopies: Vec<xcywm::protocols::screencopy::Screencopy>,
     #[allow(dead_code)]
     pub image_capture_source_state: smithay::wayland::image_capture_source::ImageCaptureSourceState,
     pub output_capture_source_state:
         smithay::wayland::image_capture_source::OutputCaptureSourceState,
     pub toplevel_capture_source_state:
         smithay::wayland::image_capture_source::ToplevelCaptureSourceState,
-    pub image_copy_capture_state: driftwm::protocols::image_copy_capture::ImageCopyCaptureState,
-    pub pending_captures: Vec<driftwm::protocols::image_copy_capture::PendingCapture>,
+    pub image_copy_capture_state: xcywm::protocols::image_copy_capture::ImageCopyCaptureState,
+    pub pending_captures: Vec<xcywm::protocols::image_copy_capture::PendingCapture>,
     pub xdg_foreign_state: XdgForeignState,
     #[allow(dead_code)]
     pub background_effect_state: BackgroundEffectState,
     pub session_lock_manager_state: SessionLockManagerState,
     #[allow(dead_code)]
     pub tablet_state: smithay::wayland::tablet_manager::TabletManagerState,
-    pub gamma_control_manager_state: driftwm::protocols::gamma_control::GammaControlManagerState,
+    pub gamma_control_manager_state: xcywm::protocols::gamma_control::GammaControlManagerState,
     pub session_lock: SessionLock,
     pub lock_surfaces: HashMap<Output, LockSurface>,
 
@@ -970,7 +970,7 @@ pub struct DriftWm {
     /// shrink/reposition their buffer during destroy.
     pub stable_snap_rects: HashMap<
         smithay::reexports::wayland_server::backend::ObjectId,
-        driftwm::layout::snap::SnapRect,
+        xcywm::layout::snap::SnapRect,
     >,
     /// Adopted windows still owing the stable snap rect their adopt would have
     /// written, holding the size the adopt configured. Seeding at adopt time
@@ -1014,7 +1014,7 @@ pub struct DriftWm {
     /// Resolved desktop-entry database for identity + relaunch. Warmed on a
     /// background thread at startup (delivered by ping); a suspend before the
     /// warm lands builds it synchronously. `None` until either populates it.
-    pub desktop_entry_cache: Option<driftwm::desktop_entry::DesktopEntryCache>,
+    pub desktop_entry_cache: Option<xcywm::desktop_entry::DesktopEntryCache>,
     /// Monotonic source of per-process suspended-window ids. Durable session
     /// keys are layered on top later (session restore).
     pub next_suspended_id: u64,
@@ -1026,10 +1026,10 @@ pub struct DriftWm {
     /// Adoptions a live interactive grab held back, in deferral order. The
     /// window keeps whatever placement it was given and moves into the
     /// stand-in's slot once the grab lets go; see
-    /// [`DriftWm::flush_deferred_adoptions`] for what lands and what doesn't.
+    /// [`XcyWm::flush_deferred_adoptions`] for what lands and what doesn't.
     /// A first-commit entry does more than postpone: it is also what keeps its
     /// window off the screen and out of every canvas relation for the duration
-    /// ([`DriftWm::reveal_deferred_adopt`] hands all of that back), so an entry
+    /// ([`XcyWm::reveal_deferred_adopt`] hands all of that back), so an entry
     /// that outlives its purpose is an invisible window.
     pub(crate) deferred_adoptions: Vec<DeferredAdopt>,
     /// Durable session store (session restore): the `session.json` path, dirty
@@ -1067,7 +1067,7 @@ pub struct DriftWm {
     /// this is the only thing left that can hand it over once the grab lets go.
     pub(crate) deferred_views: HashMap<String, PendingView>,
 
-    pub held_action: Option<(u32, driftwm::config::Action, Instant)>,
+    pub held_action: Option<(u32, xcywm::config::Action, Instant)>,
 
     /// Fractional wheel-notch credit for wheel-up/wheel-down bindings.
     /// High-resolution wheels emit sub-notch v120 deltas; they accumulate
@@ -1103,7 +1103,7 @@ pub struct DriftWm {
     pub tap: TapTracker,
     /// Action queued by a completed tap chord, run after the closure forwards
     /// the modifier events so the focused client still sees them.
-    pub pending_tap_action: Option<driftwm::config::Action>,
+    pub pending_tap_action: Option<xcywm::config::Action>,
 
     /// Keycodes whose press was intercepted by a binding. Their releases must
     /// also be intercepted, otherwise the focused client receives a "release
@@ -1137,11 +1137,11 @@ pub struct DriftWm {
     pub input_devices: Vec<smithay::reexports::input::Device>,
 
     /// Runtime trackpad send-events override set by
-    /// [`Action::SetTrackpad`](driftwm::config::Action::SetTrackpad). `None`
+    /// [`Action::SetTrackpad`](xcywm::config::Action::SetTrackpad). `None`
     /// follows `[input.trackpad]`. Config is a seed: reload clears this only
     /// when the resolved mode changed, so an unrelated edit can't silently
     /// re-enable a trackpad the user turned off.
-    pub trackpad_send_events: Option<driftwm::config::SendEvents>,
+    pub trackpad_send_events: Option<xcywm::config::SendEvents>,
 
     pub state_file: StateFileBaseline,
     /// Active XKB layout name (e.g. "English (US)"), updated on key events.
@@ -1187,10 +1187,10 @@ pub struct DriftWm {
     pub last_animation_tick: Instant,
     /// The last [`PointerDelivery`] put on the wire. `None` while the record
     /// can't be trusted — nothing under the cursor, or a grab that does
-    /// its own work in `motion` (every driftwm grab); smithay's click and popup
+    /// its own work in `motion` (every xcywm grab); smithay's click and popup
     /// grabs are recorded as what they forward. Written only by
-    /// [`DriftWm::dispatch_pointer_motion`], read by
-    /// [`DriftWm::refresh_pointer_focus`] to drop a re-seat the client would see
+    /// [`XcyWm::dispatch_pointer_motion`], read by
+    /// [`XcyWm::refresh_pointer_focus`] to drop a re-seat the client would see
     /// as a phantom mouse move.
     ///
     /// It also records motions a client the pen mutes never got. The re-seat
@@ -1205,21 +1205,21 @@ pub struct DriftWm {
     pub last_pointer_under: Option<(FocusTarget, Point<f64, Logical>)>,
     /// The kind of the last motion a pointer device reported, `None` before
     /// the first; gates the zero relative motion in
-    /// [`DriftWm::dispatch_compositor_pointer_motion`]. A pen leaves it alone:
+    /// [`XcyWm::dispatch_compositor_pointer_motion`]. A pen leaves it alone:
     /// a client that takes the tool gets no `wl_pointer` from the pen.
     pub last_device_motion: Option<PointerMotionKind>,
     /// The pointer devices in `input_devices` by kind, for the no-motion-yet
     /// decision. Kept by the udev backend only; the nested backend has none.
     pub pointer_devices: PointerDevices,
-    /// The surface whose constraint [`DriftWm::maybe_activate_pointer_constraint`]
+    /// The surface whose constraint [`XcyWm::maybe_activate_pointer_constraint`]
     /// last armed, for the pull to release. Recorded rather than found by
     /// walking up from focus: a destroyed subsurface is cut from its parent first.
     pub armed_constraint: Option<WlSurface>,
     /// The viewport `(camera, zoom)` sloppy focus was last evaluated at, on the
-    /// active output. Written by [`DriftWm::maybe_hover_focus`] on every path
+    /// active output. Written by [`XcyWm::maybe_hover_focus`] on every path
     /// through it, and by the pull while [`Self::hover_follows_camera`] holds
     /// it back or touch hides the cursor; read by
-    /// [`DriftWm::refresh_pointer_focus`] to tell a viewport that has moved —
+    /// [`XcyWm::refresh_pointer_focus`] to tell a viewport that has moved —
     /// the case where a different window slides under a cursor that never
     /// does — from a scene change that left the one under it alone.
     pub hover_viewport: Option<(Point<f64, Logical>, f64)>,
@@ -1318,7 +1318,7 @@ pub struct DriftWm {
 
     /// Cursor edge-pan: when true, the viewport pans while the bare cursor
     /// touches a screen edge. Toggled by
-    /// [`Action::ToggleCursorPan`](driftwm::config::Action::ToggleCursorPan).
+    /// [`Action::ToggleCursorPan`](xcywm::config::Action::ToggleCursorPan).
     pub cursor_edge_pan: bool,
     pub touch_state: crate::input::touch::TouchState,
 }
@@ -1357,7 +1357,7 @@ pub(crate) fn client_is_unrestricted(client: &smithay::reexports::wayland_server
         .is_none_or(|d| !d.is_restricted)
 }
 
-impl DriftWm {
+impl XcyWm {
     /// Sizes of every unbounded, window/surface/client/output-name-keyed
     /// collection, keyed by field name. Exposed over IPC (`debug-counters`) and
     /// snapshotted by the test fixture at teardown, so a collection that grows

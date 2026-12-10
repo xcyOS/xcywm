@@ -11,12 +11,12 @@ use smithay::reexports::calloop::{
 };
 use smithay::reexports::wayland_server::backend::GlobalId;
 
-use driftwm::config::Config;
+use xcywm::config::Config;
 
 use super::client::{Client, ClientId};
 use super::headless;
 use super::server::Server;
-use crate::state::DriftWm;
+use crate::state::XcyWm;
 
 /// Drives the whole graph: an outer calloop loop that nests the server's loop
 /// and every client's loop by their epoll fds. Reading a nested loop's fd means
@@ -91,7 +91,7 @@ impl Fixture {
             .unwrap();
     }
 
-    pub fn state(&mut self) -> &mut DriftWm {
+    pub fn state(&mut self) -> &mut XcyWm {
         &mut self.state.server.state
     }
 
@@ -139,7 +139,7 @@ impl Fixture {
     }
 
     /// [`Fixture::add_output`] seeded the way the udev hotplug arm connects a
-    /// monitor, from [`DriftWm::saved_camera_state`] with no runtime state
+    /// monitor, from [`XcyWm::saved_camera_state`] with no runtime state
     /// file: the real one belongs to the session running the tests.
     pub fn hotplug_output(&mut self, n: u8, size: (u16, u16)) -> Output {
         let saved = self.state().saved_camera_state_over(HashMap::new());
@@ -166,9 +166,9 @@ impl Fixture {
         let dh = self.state().display_handle.clone();
         self.state().output_disconnected(output, is_last);
         let global = self.output_globals.remove(&output.name()).unwrap();
-        dh.disable_global::<DriftWm>(global.clone());
+        dh.disable_global::<XcyWm>(global.clone());
         self.pump(3);
-        dh.remove_global::<DriftWm>(global);
+        dh.remove_global::<XcyWm>(global);
         self.pump(3);
     }
 
@@ -272,7 +272,7 @@ impl Drop for Fixture {
             baseline,
             "fixture teardown left compositor state above baseline — a \
              window/surface/client-keyed collection leaked (see \
-             DriftWm::debug_counters); tear the scenario down cleanly or call \
+             XcyWm::debug_counters); tear the scenario down cleanly or call \
              skip_baseline_check"
         );
     }

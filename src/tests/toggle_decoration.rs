@@ -4,14 +4,14 @@
 //! `decoration` rule wears, so most scenarios compare against a reference
 //! window opened that way.
 
-use driftwm::config::{
+use xcywm::config::{
     Action, BTN_LEFT, DecorationMode, applied_rule, effective_corner_radius,
     effective_decoration_mode, effective_shadow_enabled,
 };
-use driftwm::desktop_entry::DesktopEntryCache;
-use driftwm::layout::snap::SnapRect;
-use driftwm::session::{self, SessionEntry};
-use driftwm::window_ext::WindowExt as _;
+use xcywm::desktop_entry::DesktopEntryCache;
+use xcywm::layout::snap::SnapRect;
+use xcywm::session::{self, SessionEntry};
+use xcywm::window_ext::WindowExt as _;
 use smithay::desktop::Window;
 use smithay::reexports::wayland_server::Resource as _;
 use smithay::reexports::wayland_protocols::xdg::decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode;
@@ -21,7 +21,7 @@ use wayland_client::protocol::wl_surface::WlSurface as ClientSurface;
 
 use crate::ipc::dispatch;
 use crate::ipc::protocol::{Request, Response};
-use crate::state::{DriftWm, StageWindow};
+use crate::state::{XcyWm, StageWindow};
 
 use super::client::ClientId;
 use super::input_backend::{
@@ -64,7 +64,7 @@ struct Look {
 }
 
 fn look(f: &mut Fixture, window: &Window) -> Look {
-    let state: &DriftWm = f.state();
+    let state: &XcyWm = f.state();
     let applied = applied_rule(&server_surface(window));
     let decorations = &state.config.decorations;
     let mode = effective_decoration_mode(
@@ -389,7 +389,7 @@ fn a_pinned_window_is_left_alone() {
 fn a_server_window_whose_app_turns_to_client_side_can_still_hide_its_bar() {
     let (mut f, _, window) = opened_with(&DecorationMode::Server);
     let toplevel = window.toplevel().unwrap().clone();
-    <DriftWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ClientSide);
+    <XcyWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ClientSide);
     let bar = f.state().config.decorations.title_bar_height;
     assert_eq!(
         f.state().window_ssd_bar(&window),
@@ -409,7 +409,7 @@ fn a_server_window_whose_app_turns_to_client_side_can_still_hide_its_bar() {
 fn a_minimal_window_whose_app_draws_its_own_bar_gets_no_second_one() {
     let (mut f, _, window) = opened_with(&DecorationMode::Minimal);
     let toplevel = window.toplevel().unwrap().clone();
-    <DriftWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ClientSide);
+    <XcyWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ClientSide);
 
     toggle(&mut f, &DecorationMode::Server);
 
@@ -422,7 +422,7 @@ fn a_minimal_window_whose_app_draws_its_own_bar_gets_no_second_one() {
 fn a_negotiated_bar_does_not_come_back_over_the_apps_own() {
     let (mut f, _, window) = window_under("");
     let toplevel = window.toplevel().unwrap().clone();
-    <DriftWm as XdgDecorationHandler>::request_mode(f.state(), toplevel.clone(), Mode::ServerSide);
+    <XcyWm as XdgDecorationHandler>::request_mode(f.state(), toplevel.clone(), Mode::ServerSide);
     let bar = f.state().config.decorations.title_bar_height;
     assert_eq!(
         f.state().window_ssd_bar(&window),
@@ -431,7 +431,7 @@ fn a_negotiated_bar_does_not_come_back_over_the_apps_own() {
     );
 
     toggle(&mut f, &DecorationMode::None);
-    <DriftWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ClientSide);
+    <XcyWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ClientSide);
     toggle(&mut f, &DecorationMode::None);
 
     assert_eq!(f.state().window_ssd_bar(&window), 0);
@@ -443,7 +443,7 @@ fn a_negotiated_bar_does_not_come_back_over_the_apps_own() {
 fn negotiated_server_side_under(default_mode: &str) -> (Fixture, Window, Look) {
     let (mut f, _, window) = window_under(&format!("default_mode = \"{default_mode}\"\n"));
     let toplevel = window.toplevel().unwrap().clone();
-    <DriftWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ServerSide);
+    <XcyWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ServerSide);
     let opened = look(&mut f, &window);
     (f, window, opened)
 }
@@ -565,7 +565,7 @@ fn assert_docked(f: &mut Fixture, primary: &Window, neighbour: &Window, when: &s
     let gap = f.state().config.snap_gap;
     let rects = f.state().all_windows_with_snap_rects();
     assert!(
-        driftwm::layout::cluster::cluster_of(&StageWindow::Client(primary.clone()), &rects, gap)
+        xcywm::layout::cluster::cluster_of(&StageWindow::Client(primary.clone()), &rects, gap)
             .contains(&StageWindow::Client(neighbour.clone())),
         "{when}: one cluster"
     );
@@ -1283,7 +1283,7 @@ fn n_docked_above_negotiated_p(toggled: bool) -> Stacked {
         .toplevel()
         .unwrap()
         .clone();
-    <DriftWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ServerSide);
+    <XcyWm as XdgDecorationHandler>::request_mode(f.state(), toplevel, Mode::ServerSide);
     n_docked_above(f, id, p_surface, toggled)
 }
 
@@ -1663,7 +1663,7 @@ fn session_after_closing_in_turn(mut s: Docked) -> Vec<SessionEntry> {
 fn saved_frame(entry: &SessionEntry) -> SnapRect {
     let [x, y] = entry.position;
     let [w, h] = entry.size;
-    let corner = driftwm::canvas::rule_to_internal(x, y, Size::from((w, h)));
+    let corner = xcywm::canvas::rule_to_internal(x, y, Size::from((w, h)));
     SnapRect {
         x_low: f64::from(corner.x),
         y_low: f64::from(corner.y),

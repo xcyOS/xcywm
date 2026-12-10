@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The driftwm VM rig: runs the compositor on its real udev, libinput and DRM
+# The xcywm VM rig: runs the compositor on its real udev, libinput and DRM
 # path inside a QEMU/KVM guest and drives it from here. dev/docs/rig.md has
 # the how-to and the rules.
 set -euo pipefail
@@ -14,9 +14,9 @@ IMAGE_URL=https://download.fedoraproject.org/pub/fedora/linux/releases/$FEDORA_R
 
 RIG=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
 REPO=$(cd "$RIG/../.." && pwd)
-STATE=${XDG_CACHE_HOME:-$HOME/.cache}/driftwm-rig
+STATE=${XDG_CACHE_HOME:-$HOME/.cache}/xcywm-rig
 RUN=$STATE/run
-NAME=driftwm-rig
+NAME=xcywm-rig
 CPUS=${RIG_CPUS:-4}
 MEMORY_MB=${RIG_MEMORY_MB:-4096}
 HEADS_MAX=2
@@ -52,7 +52,7 @@ usage: rig COMMAND [ARGS]
   doctor                     check KVM and every host tool
   provision                  download Fedora and bake the guest image (network)
   up [--heads N] [--bin PATH]
-                             boot the VM and start driftwm (direct mode)
+                             boot the VM and start xcywm (direct mode)
   status                     exit 0 when a rig VM is up, and describe it;
                              clears a run whose VM has gone
   restart [--login] [--keep-state]
@@ -62,21 +62,21 @@ usage: rig COMMAND [ARGS]
                              what the session saved
   sh CMD...                  run CMD in the guest as the session user
   sh --root CMD...           ... or as root
-  msg ARGS...                driftwm msg ARGS in the guest
+  msg ARGS...                xcywm msg ARGS in the guest
   input OPS... | input --serve
                              injected input in the guest (dev/rig/input.py)
   shot NAME [--head N]       screenshot from outside the guest (NAME.png or
                              NAME.ppm) into the artifacts directory
   record start NAME [--head N] | record stop
                              a video of a head, made in the guest
-  head I WxH|off             plug or unplug display I while driftwm runs
+  head I WxH|off             plug or unplug display I while xcywm runs
   logs [JOURNALCTL ARGS]     the compositor's journal in the guest
   test [--bin PATH] [PYTEST ARGS]
                              run dev/rig/scenarios; boots a VM when none is up
                              and stops only a VM it booted
   profile LOAD [--seconds N] [--bin PATH]
                              a Tracy capture of a profiled build (default
-                             target/release/driftwm) on the default config,
+                             target/release/xcywm) on the default config,
                              under a load named from dev/rig/loads/, and its
                              analysis; the load's setup phase, when it has
                              one, runs first, outside the capture
@@ -245,9 +245,9 @@ cmd_provision() {
             mv "$IMAGE.part" "$IMAGE"
         )
     fi
-    [[ -f $STATE/id_rig ]] || ssh-keygen -q -t ed25519 -N '' -C driftwm-rig -f "$STATE/id_rig" </dev/null
+    [[ -f $STATE/id_rig ]] || ssh-keygen -q -t ed25519 -N '' -C xcywm-rig -f "$STATE/id_rig" </dev/null
     if [[ ! -f $STATE/guest_host_ed25519 ]]; then
-        ssh-keygen -q -t ed25519 -N '' -C driftwm-rig-guest -f "$STATE/guest_host_ed25519" </dev/null
+        ssh-keygen -q -t ed25519 -N '' -C xcywm-rig-guest -f "$STATE/guest_host_ed25519" </dev/null
     fi
     echo "$NAME $(cut -d' ' -f1-2 "$STATE/guest_host_ed25519.pub")" >"$STATE/known_hosts"
 
@@ -296,8 +296,8 @@ cmd_provision() {
 }
 
 resolve_bin() {
-    local bin=${1:-$REPO/target/debug/driftwm}
-    [[ -f $bin && -x $bin ]] || die "no driftwm binary at $bin: build it (dev/docs/rig.md) or pass --bin"
+    local bin=${1:-$REPO/target/debug/xcywm}
+    [[ -f $bin && -x $bin ]] || die "no xcywm binary at $bin: build it (dev/docs/rig.md) or pass --bin"
     readlink -f "$bin"
 }
 
@@ -306,8 +306,8 @@ resolve_bin() {
 drop_bin() {
     local bin=$1 sha
     sha=$(sha256sum "$bin" | cut -d' ' -f1)
-    cp --reflink=auto "$bin" "$RUN/drop/driftwm.part"
-    mv -f "$RUN/drop/driftwm.part" "$RUN/drop/driftwm"
+    cp --reflink=auto "$bin" "$RUN/drop/xcywm.part"
+    mv -f "$RUN/drop/xcywm.part" "$RUN/drop/xcywm"
     helper 180 install-bin "$sha" </dev/null
 }
 
@@ -340,7 +340,7 @@ cmd_up() {
     free_port >"$RUN/tracy.port"
 
     # A private bus for qemu's D-Bus display, which is what lets `rig head`
-    # plug a second connector while driftwm runs.
+    # plug a second connector while xcywm runs.
     dbus-daemon --session --address="unix:path=$RUN/dbus.sock" --fork --print-pid \
         >"$RUN/dbus.pid" </dev/null 9>&-
 
@@ -383,7 +383,7 @@ cmd_up() {
         cmd_head "$i" 1920x1080
     done
     UP_DONE=1
-    say "driftwm answering after $(($(now_ms) - t0)) ms"
+    say "xcywm answering after $(($(now_ms) - t0)) ms"
 }
 
 cmd_status() {
@@ -418,7 +418,7 @@ cmd_sh() {
 
 cmd_msg() {
     need_vm
-    helper "${RIG_TIMEOUT:-60}" sh "driftwm msg $(printf '%q ' "$@")" </dev/null
+    helper "${RIG_TIMEOUT:-60}" sh "xcywm msg $(printf '%q ' "$@")" </dev/null
 }
 
 cmd_restart() {
@@ -618,13 +618,13 @@ cmd_profile() {
     tracy_tool csvexport >/dev/null || die "no tracy-csvexport: build it as dev/docs/profiling.md says"
     lock
     need_vm
-    bin=$(resolve_bin "${bin:-$REPO/target/release/driftwm}")
+    bin=$(resolve_bin "${bin:-$REPO/target/release/xcywm}")
     dir=$REPO/target/rig/profile-$(date +%Y%m%d-%H%M%S)-$(basename "$load")
     mkdir -p "$dir"
 
     drop_bin "$bin"
     # Defaults, whatever the last scenario left, so captures compare.
-    printf 'autostart = []\n' | helper 30 sh 'mkdir -p ~/.config/driftwm && cat > ~/.config/driftwm/config.toml'
+    printf 'autostart = []\n' | helper 30 sh 'mkdir -p ~/.config/xcywm && cat > ~/.config/xcywm/config.toml'
     helper 90 start direct </dev/null
     # qemu accepts the forwarded connection whether or not the guest listens,
     # and Tracy drops a connection made before its client is up.

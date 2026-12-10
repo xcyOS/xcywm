@@ -1,6 +1,6 @@
 //! In-process compositor test harness.
 //!
-//! A real [`DriftWm`](crate::state::DriftWm) runs on its own headless calloop
+//! A real [`XcyWm`](crate::state::XcyWm) runs on its own headless calloop
 //! loop with no backend (no renderer, no DRM, no sockets). Real wayland test
 //! clients connect over socket pairs, and an outer calloop loop nests both the
 //! server loop and every client loop by their epoll fds, so one
@@ -122,8 +122,8 @@ use fixture::Fixture;
 
 use std::time::Duration;
 
-use driftwm::config::Config;
-use driftwm::window_ext::WindowExt;
+use xcywm::config::Config;
+use xcywm::window_ext::WindowExt;
 use smithay::desktop::Window;
 use smithay::input::pointer::MotionEvent;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
@@ -548,7 +548,7 @@ fn server_surface(window: &Window) -> WlSurface {
 /// Canvas-space point that maps to output-relative screen position `screen`.
 fn to_canvas(f: &mut Fixture, screen: Point<f64, Logical>) -> Point<f64, Logical> {
     let (camera, zoom) = (f.state().camera(), f.state().zoom());
-    driftwm::canvas::screen_to_canvas(driftwm::canvas::ScreenPos(screen), camera, zoom).0
+    xcywm::canvas::screen_to_canvas(xcywm::canvas::ScreenPos(screen), camera, zoom).0
 }
 
 /// Register an SSD title bar for `window` alone, as the compositor does on the
@@ -625,8 +625,8 @@ fn fit_and_frame(
 /// debug-asserts, so a test must not read the inventory (a `state` IPC request
 /// or `window_inventory()`) between seeding and the clearing entry point.
 fn seed_fit_and_fill(f: &mut Fixture, window: &Window) {
-    use driftwm::layout::snap::SnapRect;
-    use driftwm::stage::FillSaved;
+    use xcywm::layout::snap::SnapRect;
+    use xcywm::stage::FillSaved;
     use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 
     let loc = f.state().stage.position_of(window).expect("staged");
@@ -671,7 +671,7 @@ impl PartialEq for Edges {
 }
 
 impl Edges {
-    fn of(r: &driftwm::layout::snap::SnapRect) -> Self {
+    fn of(r: &xcywm::layout::snap::SnapRect) -> Self {
         Self([r.x_low, r.y_low, r.x_high, r.y_high])
     }
 
@@ -835,7 +835,7 @@ fn install_client_resize_grab(
     let grab = ResizeGrab::new(
         GrabStartData {
             focus: None,
-            button: driftwm::config::BTN_LEFT,
+            button: xcywm::config::BTN_LEFT,
             location: start,
         },
         window.clone(),

@@ -41,7 +41,7 @@ fn simple() {
     );
 }
 
-/// No outputs: opening a window must not panic. Whatever driftwm configures
+/// No outputs: opening a window must not panic. Whatever xcywm configures
 /// with zero outputs is snapshotted as-is.
 #[test]
 fn no_output() {

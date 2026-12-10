@@ -9,7 +9,7 @@ SESSION_UID=$(id -u "$SESSION_USER")
 RUNTIME_DIR=/run/user/$SESSION_UID
 SHARE=/mnt/rig
 RIG_RUN=/run/rig
-BIN=/usr/local/bin/driftwm
+BIN=/usr/local/bin/xcywm
 RECORD_DIR=/tmp/rig-record
 
 mkdir -p "$RIG_RUN" /var/lib/rig
@@ -62,7 +62,7 @@ session_env() {
     SESSION_ENV=(HOME="$SESSION_HOME" USER="$SESSION_USER" LOGNAME="$SESSION_USER"
         SHELL=/bin/bash PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 TERM=xterm-256color
         XDG_RUNTIME_DIR="$RUNTIME_DIR" DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME_DIR/bus"
-        XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=driftwm)
+        XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=xcywm)
     [[ -n $display ]] && SESSION_ENV+=(WAYLAND_DISPLAY="$display")
     return 0
 }
@@ -91,14 +91,14 @@ probe() {
 wait_ready() {
     local deadline=$((SECONDS + ${1:-30}))
     while ((SECONDS < deadline)); do
-        if active_mode >/dev/null && probe 'driftwm msg state' >/dev/null 2>&1; then
+        if active_mode >/dev/null && probe 'xcywm msg state' >/dev/null 2>&1; then
             return 0
         fi
         sleep 0.1
     done
     systemctl --no-pager --lines=0 status rig-direct.service rig-login.service >&2 || true
-    journalctl -b --no-pager -t driftwm -t driftwm-session -n 30 >&2 || true
-    die "driftwm did not answer within ${1:-30} s"
+    journalctl -b --no-pager -t xcywm -t xcywm-session -n 30 >&2 || true
+    die "xcywm did not answer within ${1:-30} s"
 }
 
 wait_inactive() {
@@ -119,7 +119,7 @@ stop_session() {
         # when that ends; stopping the system unit alone would orphan the
         # compositor.
         if user_manager_up; then
-            systemctl --user -M "$SESSION_USER@" stop driftwm.service || true
+            systemctl --user -M "$SESSION_USER@" stop xcywm.service || true
         fi
         wait_inactive rig-login.service 30
     fi
@@ -130,27 +130,27 @@ stop_session() {
 }
 
 clean_state() {
-    rm -rf "$SESSION_HOME/.local/state/driftwm" "$RUNTIME_DIR/driftwm/state"
+    rm -rf "$SESSION_HOME/.local/state/xcywm" "$RUNTIME_DIR/xcywm/state"
 }
 
 cmd_setup() {
     install -m644 "$SHARE"/guest/*.service /etc/systemd/system/
     install -Dm755 "$SHARE/guest/rig-idle" /usr/local/libexec/rig-idle
     # The layout `make install` produces.
-    install -Dm755 /mnt/resources/driftwm-session /usr/local/bin/driftwm-session
-    install -Dm644 /mnt/resources/driftwm.desktop /usr/local/share/wayland-sessions/driftwm.desktop
-    install -Dm644 /mnt/resources/driftwm-portals.conf \
-        /usr/local/share/xdg-desktop-portal/driftwm-portals.conf
-    install -Dm644 /mnt/resources/driftwm.service /usr/local/lib/systemd/user/driftwm.service
-    install -Dm644 /mnt/resources/driftwm-shutdown.target \
-        /usr/local/lib/systemd/user/driftwm-shutdown.target
+    install -Dm755 /mnt/resources/xcywm-session /usr/local/bin/xcywm-session
+    install -Dm644 /mnt/resources/xcywm.desktop /usr/local/share/wayland-sessions/xcywm.desktop
+    install -Dm644 /mnt/resources/xcywm-portals.conf \
+        /usr/local/share/xdg-desktop-portal/xcywm-portals.conf
+    install -Dm644 /mnt/resources/xcywm.service /usr/local/lib/systemd/user/xcywm.service
+    install -Dm644 /mnt/resources/xcywm-shutdown.target \
+        /usr/local/lib/systemd/user/xcywm-shutdown.target
     restorecon -R /usr/local /etc/systemd/system 2>/dev/null || true
     systemctl daemon-reload
     if user_manager_up; then
         systemctl --user -M "$SESSION_USER@" daemon-reload
     fi
     install -d -o "$SESSION_USER" -g "$SESSION_USER" "$SESSION_HOME/.config" \
-        "$SESSION_HOME/.config/driftwm"
+        "$SESSION_HOME/.config/xcywm"
     modprobe uinput
     setfacl -m "u:$SESSION_USER:rw" /dev/uinput
     systemctl start rig-idle.service
@@ -158,13 +158,13 @@ cmd_setup() {
 
 cmd_install_bin() {
     local want=${1:?install-bin needs the sha256} got
-    install -m755 /mnt/drop/driftwm "$BIN.new"
+    install -m755 /mnt/drop/xcywm "$BIN.new"
     restorecon "$BIN.new" 2>/dev/null || true
     mv -f "$BIN.new" "$BIN"
     got=$(sha256sum "$BIN" | cut -d' ' -f1)
     [[ $got == "$want" ]] || die "copied binary hashes to $got, expected $want"
-    echo "$got" >/var/lib/rig/driftwm.sha256
-    logger -t rig "installed driftwm, sha256 $got"
+    echo "$got" >/var/lib/rig/xcywm.sha256
+    logger -t rig "installed xcywm, sha256 $got"
 }
 
 cmd_start() {
@@ -175,34 +175,34 @@ cmd_start() {
     ((keep)) || clean_state
     systemctl start "rig-$mode.service"
     wait_ready 30
-    cp /var/lib/rig/driftwm.sha256 "$RIG_RUN/session.sha256"
-    logger -t rig "started a $mode session on driftwm $(cat "$RIG_RUN/session.sha256")"
+    cp /var/lib/rig/xcywm.sha256 "$RIG_RUN/session.sha256"
+    logger -t rig "started a $mode session on xcywm $(cat "$RIG_RUN/session.sha256")"
 }
 
 # A real logout and login: the user unit stops, the wrapper runs its
 # shutdown target and exits, the user manager and $XDG_RUNTIME_DIR go with
-# the last session, then a new login starts. The disk keeps what driftwm
+# the last session, then a new login starts. The disk keeps what xcywm
 # saved, which is what session restore reads.
 cmd_relogin() {
     systemctl -q is-active rig-login.service || die "relogin needs a login session: rig restart --login"
-    systemctl --user -M "$SESSION_USER@" stop driftwm.service
+    systemctl --user -M "$SESSION_USER@" stop xcywm.service
     wait_inactive rig-login.service 30
     wait_inactive "user@$SESSION_UID.service" 60
     systemctl stop rig-clients.slice 2>/dev/null || true
     systemctl start rig-login.service
     wait_ready 30
-    cp /var/lib/rig/driftwm.sha256 "$RIG_RUN/session.sha256"
-    logger -t rig "logged in again on driftwm $(cat "$RIG_RUN/session.sha256")"
+    cp /var/lib/rig/xcywm.sha256 "$RIG_RUN/session.sha256"
+    logger -t rig "logged in again on xcywm $(cat "$RIG_RUN/session.sha256")"
 }
 
 # A one-pixel camera move and back: wf-recorder writes nothing until a frame
 # arrives, and after SIGINT it waits for one more before it finishes.
 nudge_frame() {
-    probe 'set -- $(driftwm msg --json state |
+    probe 'set -- $(xcywm msg --json state |
             python3 -c "import json, sys; print(*json.load(sys.stdin)[\"Ok\"][\"State\"][\"camera\"])")
-        driftwm msg camera -- "$(python3 -c "print($1 + 1)")" "$2" >/dev/null
+        xcywm msg camera -- "$(python3 -c "print($1 + 1)")" "$2" >/dev/null
         sleep 0.2
-        driftwm msg camera -- "$1" "$2" >/dev/null
+        xcywm msg camera -- "$1" "$2" >/dev/null
         sleep 0.2' || true
 }
 
@@ -249,7 +249,7 @@ cmd_record_stop() {
 cmd_status() {
     echo "session: $(active_mode || echo none)"
     echo "wayland display: $(wayland_display)"
-    echo "installed: $(cat /var/lib/rig/driftwm.sha256 2>/dev/null || echo none)"
+    echo "installed: $(cat /var/lib/rig/xcywm.sha256 2>/dev/null || echo none)"
     echo "session started from: $(cat "$RIG_RUN/session.sha256" 2>/dev/null || echo none)"
 }
 
@@ -269,7 +269,7 @@ main() {
         record-clean) rm -rf "$RECORD_DIR" ;;
         sh) as_session_user rig-clients.slice "${1:?sh needs a command}" ;;
         input) as_session_user rig-input.slice "exec python3 $SHARE/input.py $(printf '%q ' "$@")" ;;
-        logs) exec journalctl -b --no-pager -t driftwm -t driftwm-session -t rig "$@" ;;
+        logs) exec journalctl -b --no-pager -t xcywm -t xcywm-session -t rig "$@" ;;
         *) die "unknown command $command" ;;
     esac
 }

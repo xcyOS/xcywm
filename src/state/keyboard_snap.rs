@@ -6,11 +6,11 @@ use std::collections::HashSet;
 
 use smithay::utils::{Logical, Point};
 
-use super::{DriftWm, MinimalPan, NavZoom, StageWindow};
-use driftwm::config::Direction;
-use driftwm::layout::snap::{self, SnapRect, StopQuery};
+use super::{XcyWm, MinimalPan, NavZoom, StageWindow};
+use xcywm::config::Direction;
+use xcywm::layout::snap::{self, SnapRect, StopQuery};
 
-impl DriftWm {
+impl XcyWm {
     /// Move the focused canvas element along `dir` to the nearest stop past
     /// where it sits, and bring the camera along if that leaves the viewport.
     /// With no stop that way it nudges by `nudge_step` instead, the camera
@@ -124,7 +124,7 @@ impl DriftWm {
         });
         let active = self.active_output().filter(|output| {
             let (camera, zoom) = self.landing_view_on(output);
-            let view = driftwm::canvas::visible_canvas_rect(
+            let view = xcywm::canvas::visible_canvas_rect(
                 camera.to_i32_round(),
                 super::output_logical_size(output),
                 zoom,

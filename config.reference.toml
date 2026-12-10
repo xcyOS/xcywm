@@ -1,12 +1,12 @@
-# # driftwm configuration
+# # xcywm configuration
 
 # # Every built-in default, documented. A "# key = value" line is a default:
 # # uncomment it (drop the leading "# ") to change it. Lines starting "# #" are
 # # descriptions and examples, never active config.
 # #
-# # Copy this file to ~/.config/driftwm/config.toml and keep only the lines you
+# # Copy this file to ~/.config/xcywm/config.toml and keep only the lines you
 # # change; anything missing uses the default. For bindings, `= "none"` removes
-# # a default. Validate with: driftwm --check-config
+# # a default. Validate with: xcywm --check-config
 
 # ## General
 # # Window manager modifier: "super", "alt", or "mod3" (remap a key onto mod3
@@ -46,7 +46,7 @@
 # # Commands run at startup, each through sh -c.
 # autostart = []
 # #
-# # A systemd session (driftwm-session or a display manager) also starts XDG
+# # A systemd session (xcywm-session or a display manager) also starts XDG
 # # autostart entries. To skip one, copy its .desktop file into
 # # ~/.config/autostart and add Hidden=true. To skip them all (needs root, and
 # # applies to every user and desktop on the machine):
@@ -57,7 +57,7 @@
 # # autostart = ["waybar", "swaync"]
 
 [session]
-# # Your canvas, saved to ~/.local/state/driftwm/session.json. Suspended windows
+# # Your canvas, saved to ~/.local/state/xcywm/session.json. Suspended windows
 # # are always saved; these flags cover the rest. See docs/session.md.
 
 # # Suspend instead of close when the app closes a window (title bar ×, in-app
@@ -82,7 +82,7 @@
 
 [env]
 # # Environment variables set before any client starts; autostart and exec
-# # inherit them. They override driftwm's own toolkit defaults
+# # inherit them. They override xcywm's own toolkit defaults
 # # (MOZ_ENABLE_WAYLAND, QT_QPA_PLATFORM, SDL_VIDEODRIVER, GDK_BACKEND,
 # # ELECTRON_OZONE_PLATFORM_HINT).
 # # Example:
@@ -256,7 +256,7 @@
 # shadow = true                  # drop shadow; off while the window covers the
                                  # usable area
 
-# # driftwm's own title bars (server decorations). The font comes from
+# # xcywm's own title bars (server decorations). The font comes from
 # # fontconfig; install `adwaita-fonts` for the default look.
 # title_bar_height = 25          # title bar height in px
 # font = "Adwaita Sans"          # title text font family
@@ -267,13 +267,13 @@
 
 # # Decoration mode for windows without a rule:
 # #   "client"  — the app draws its own title bar (CSD)
-# #   "minimal" — no title bar; driftwm's shadow, corners and border
+# #   "minimal" — no title bar; xcywm's shadow, corners and border
 # #   "none"    — no chrome at all, per-window chrome rules included
-# # "server" (driftwm's title bar) is per window only, via [[window_rules]]:
+# # "server" (xcywm's title bar) is per window only, via [[window_rules]]:
 # # many toolkits draw their own anyway, which would double the title bar.
 # #
 # # GTK apps without a header bar hide their own title bar under "minimal" and
-# # "none". driftwm tells GTK the mode when the app starts, so a reload reaches
+# # "none". xcywm tells GTK the mode when the app starts, so a reload reaches
 # # only apps started after it; window rules can't change what GTK draws.
 # default_mode = "client"
 
@@ -312,7 +312,7 @@
 # type = "default"
 # # Example:
 # # type = "shader"  # procedural GLSL (scrolls with canvas)
-# # path = "/usr/local/share/driftwm/wallpapers/animated/fast_smoke.glsl"
+# # path = "/usr/local/share/xcywm/wallpapers/animated/fast_smoke.glsl"
 # #
 # # type = "tile"  # image tiled across the canvas
 # # path = "~/Pictures/Wallpapers/tile.png"
@@ -327,7 +327,7 @@
 # # A shader can also sample an image through `texture`. See docs/shaders.md.
 # # Example: shader sampling an image
 # # type = "shader"
-# # path = "/usr/local/share/driftwm/wallpapers/textured/ripple.glsl"
+# # path = "/usr/local/share/xcywm/wallpapers/textured/ripple.glsl"
 # # texture = "~/Pictures/Wallpapers/photo.jpg"
 
 # # Tile mode: mirror the image in a 2×2 reflected block, so an image that
@@ -466,7 +466,7 @@
 # "Print" = "spawn grim - | wl-copy"
 # "shift+Print" = "spawn grim -g \"$(slurp -d)\" - | wl-copy"
 # # Example: built-in window capture (isolated window + shadow) to clipboard
-# # "ctrl+Print" = "spawn driftwm msg screenshot window -o - | wl-copy"
+# # "ctrl+Print" = "spawn xcywm msg screenshot window -o - | wl-copy"
 # # Example: center-nearest, which parks the target even when it's on screen
 # # "mod+alt+shift+up" = "center-nearest up"
 # # Example: tap binding, a bare modifier chord fired on release
@@ -671,7 +671,7 @@
 [backend]
 # # Hardware workarounds, all off by default. Try them on flicker, crashes or
 # # rendering glitches, especially with NVIDIA's driver.
-# # NVIDIA users can also export these before starting driftwm:
+# # NVIDIA users can also export these before starting xcywm:
 # #   export SMITHAY_USE_LEGACY=1          # legacy DRM API instead of atomic modesetting
 # #   export __GL_GSYNC_ALLOWED=0
 # #   export __GL_VRR_ALLOWED=0
@@ -759,7 +759,7 @@
 # #   position   — [x, y] of the visual frame's center, Y-up: canvas coords, or
 # #                output-relative (origin at the output center) when
 # #                pinned_to_screen.
-# #   size       — [width, height] of the visual frame (content plus driftwm's
+# #   size       — [width, height] of the visual frame (content plus xcywm's
 # #                title bar and border) at open; you and the app can resize
 # #                it later (widget = true blocks resizing by hand).
 # #   fullscreen — true: open the window fullscreen.
@@ -789,7 +789,7 @@
 # #   decoration — overrides [decorations] default_mode (toggle-decoration
 # #                switches a live window between server, minimal and none):
 # #                "client"  — the app's own title bar
-# #                "server"  — driftwm's title bar
+# #                "server"  — xcywm's title bar
 # #                "minimal" — no title bar; shadow, corners and border apply
 # #                "none"    — no chrome, per-window chrome rules included
 # #   blur       — true: frost the backdrop behind the window (default: false).
@@ -806,7 +806,7 @@
 # #   shadow               — shadow on or off. Ignored for decoration = "none".
 # #   output     — output name (e.g. "DP-1") for the window's fullscreen and its
 # #                first screen pin; dragging or send-to-output moves it later.
-# #                Names are under `outputs.*` in `driftwm msg state`.
+# #                Names are under `outputs.*` in `xcywm msg state`.
 # #                (default: unset)
 # #   pass_keys  — compositor keybindings to forward to the app:
 # #                  pass_keys = true — forward ALL keys (game-friendly)
@@ -827,7 +827,7 @@
 # #   Regex `"/^steam_app_\\d+$/"`  — wrap in `/…/`
 # #
 # # To find a window's identifiers, run while the window is open:
-# #   `driftwm msg state`
+# #   `xcywm msg state`
 # #
 # # Layer surfaces (bars, notifications) match their namespace against
 # # `app_id`. `decoration` doesn't apply, and chrome (border_width,

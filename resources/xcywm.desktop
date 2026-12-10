@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=driftwm
+Name=xcywm
 Comment=A trackpad-first infinite canvas Wayland compositor
-Exec=driftwm-session
+Exec=xcywm-session
 Type=Application
-DesktopNames=driftwm
+DesktopNames=xcywm

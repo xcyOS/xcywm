@@ -1,10 +1,10 @@
 use crate::grabs::{MoveGrab, ResizeGrab};
 use crate::state::{
-    DriftWm, FocusTarget, MapPending, NavZoom, PopupGrabState, StageWindow, output_logical_size,
+    XcyWm, FocusTarget, MapPending, NavZoom, PopupGrabState, StageWindow, output_logical_size,
     output_state,
 };
 use crate::surface_tree::focus_belongs_to_toplevel;
-use driftwm::window_ext::WindowExt;
+use xcywm::window_ext::WindowExt;
 use smithay::{
     desktop::{
         PopupKeyboardGrab, PopupKind, PopupPointerGrab, PopupUngrabStrategy, Window,
@@ -30,7 +30,7 @@ use smithay::{
     },
 };
 
-impl XdgShellHandler for DriftWm {
+impl XdgShellHandler for XcyWm {
     fn xdg_shell_state(&mut self) -> &mut XdgShellState {
         &mut self.xdg_shell_state
     }
@@ -245,7 +245,7 @@ impl XdgShellHandler for DriftWm {
         }
     }
 
-    // driftwm has no minimize concept, but a client that minimizes itself
+    // xcywm has no minimize concept, but a client that minimizes itself
     // stalls: xdg-shell carries no "minimized" state, so the toolkit stops
     // drawing and only clears its internal minimized flag on a configure with
     // `Activated`. The exclusive-activation gate would suppress that configure
@@ -486,7 +486,7 @@ impl XdgShellHandler for DriftWm {
 
     fn move_request(&mut self, surface: ToplevelSurface, _seat: wl_seat::WlSeat, serial: Serial) {
         let wl_surface = surface.wl_surface().clone();
-        if driftwm::config::applied_rule(&wl_surface).is_some_and(|r| r.widget_is_immovable()) {
+        if xcywm::config::applied_rule(&wl_surface).is_some_and(|r| r.widget_is_immovable()) {
             return;
         }
         let Some(window) = self.window_for_surface(&wl_surface) else {
@@ -603,7 +603,7 @@ impl XdgShellHandler for DriftWm {
         edges: xdg_toplevel::ResizeEdge,
     ) {
         let wl_surface = surface.wl_surface().clone();
-        if driftwm::config::applied_rule(&wl_surface).is_some_and(|r| r.widget_is_immovable()) {
+        if xcywm::config::applied_rule(&wl_surface).is_some_and(|r| r.widget_is_immovable()) {
             return;
         }
         let Some(window) = self.window_for_surface(&wl_surface) else {
@@ -680,9 +680,9 @@ impl XdgShellHandler for DriftWm {
 /// Returns the `GrabStartData` if the button click that started the grab
 /// originated on this surface (preventing a client from stealing another's grab).
 fn check_grab(
-    pointer: &smithay::input::pointer::PointerHandle<DriftWm>,
+    pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
     surface: &smithay::reexports::wayland_server::protocol::wl_surface::WlSurface,
-) -> Option<GrabStartData<DriftWm>> {
+) -> Option<GrabStartData<XcyWm>> {
     let start_data = pointer.grab_start_data()?;
     let (focus, _) = start_data.focus.as_ref()?;
 
@@ -698,7 +698,7 @@ fn check_grab(
 /// `check_grab` on that grab's own start data, and a second grab built from it
 /// would start over from the window's moved position and size, counting the
 /// drag so far twice.
-fn pointer_moves_or_resizes(pointer: &smithay::input::pointer::PointerHandle<DriftWm>) -> bool {
+fn pointer_moves_or_resizes(pointer: &smithay::input::pointer::PointerHandle<XcyWm>) -> bool {
     pointer
         .with_grab(|_, grab| grab.is::<MoveGrab>() || grab.is::<ResizeGrab>())
         .unwrap_or(false)
@@ -707,9 +707,9 @@ fn pointer_moves_or_resizes(pointer: &smithay::input::pointer::PointerHandle<Dri
 /// Touch analogue of `check_grab`: validate that the active touch grab started
 /// on (a child of) the given surface, returning its start data.
 fn check_touch_grab(
-    touch: &smithay::input::touch::TouchHandle<DriftWm>,
+    touch: &smithay::input::touch::TouchHandle<XcyWm>,
     surface: &smithay::reexports::wayland_server::protocol::wl_surface::WlSurface,
-) -> Option<smithay::input::touch::GrabStartData<DriftWm>> {
+) -> Option<smithay::input::touch::GrabStartData<XcyWm>> {
     let start_data = touch.grab_start_data()?;
     let (focus, _) = start_data.focus.as_ref()?;
 
@@ -720,7 +720,7 @@ fn check_touch_grab(
     Some(start_data)
 }
 
-impl DriftWm {
+impl XcyWm {
     /// Make `popup` findable by a grab dismissal. A layer's popup joins its
     /// root's popup tree on its first commit, and a grab sent before that is
     /// answered inside it, so until then a dismissal finds nothing.
@@ -802,7 +802,7 @@ impl DriftWm {
             let os = output_state(&output);
             (os.camera, os.zoom)
         };
-        Some(driftwm::canvas::visible_canvas_rect(
+        Some(xcywm::canvas::visible_canvas_rect(
             camera.to_i32_round(),
             output_logical_size(&output),
             zoom,

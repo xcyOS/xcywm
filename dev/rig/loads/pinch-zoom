@@ -29,7 +29,7 @@ s_setup() {
     local zoom=$1 cursor camera
     shift
     s_setup_grid "$@"
-    cursor=$(driftwm msg --json cursor)
+    cursor=$(xcywm msg --json cursor)
     echo "setup: the pointer at $(jq -r '.Ok.Cursor | "(\(.x), \(.y))"' <<<"$cursor") on the output"
     camera=$({
         echo "$cursor"
@@ -58,7 +58,7 @@ s_cost_zoom() {
     t0=$(s_now)
     for ((i = 1; i <= 5; i++)); do
         s_sleep_until $((t0 + seconds * 1000000 * i / 6))
-        readings+=("$(driftwm msg zoom)")
+        readings+=("$(xcywm msg zoom)")
     done
     s_sleep_until $((t0 + seconds * 1000000))
     s_cost_end

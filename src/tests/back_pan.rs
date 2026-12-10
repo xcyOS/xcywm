@@ -15,8 +15,8 @@ use super::{
 use crate::decorations::DecorationHit;
 use crate::grabs::{MoveGrab, NavigateGrab, PanGrab, ResizeGrab};
 use crate::input::DecoTarget;
-use crate::state::{DriftWm, FocusTarget, StageWindow};
-use driftwm::config::{
+use crate::state::{XcyWm, FocusTarget, StageWindow};
+use xcywm::config::{
     BTN_BACK, BTN_EXTRA, BTN_FORWARD, BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, BTN_SIDE,
 };
 use smithay::backend::input::{ButtonState, InputEvent};
@@ -95,7 +95,7 @@ fn client_buttons(f: &mut Fixture, id: ClientId) -> Vec<(u32, u32)> {
     f.client(id).state.pointer_buttons.clone()
 }
 
-fn grab_is<G: smithay::input::pointer::PointerGrab<DriftWm>>(f: &mut Fixture) -> bool {
+fn grab_is<G: smithay::input::pointer::PointerGrab<XcyWm>>(f: &mut Fixture) -> bool {
     f.state()
         .seat
         .get_pointer()

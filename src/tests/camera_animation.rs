@@ -17,7 +17,7 @@ use smithay::input::keyboard::ModifiersState;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER, Size};
 
-use driftwm::config::{Action, BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, Direction};
+use xcywm::config::{Action, BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, Direction};
 
 use crate::grabs::{MoveGrab, NavigateGrab, PanGrab};
 use crate::state::{StageWindow, ZoomAnimationAnchor, output_state};
@@ -337,7 +337,7 @@ fn zoom_out_with_a_step_below_1_stops_at_the_max_zoom() {
             .zoom_target()
             .expect("the action arms a zoom target");
         assert!(
-            target <= driftwm::canvas::MAX_ZOOM,
+            target <= xcywm::canvas::MAX_ZOOM,
             "press {press}: zoom target {target} is past the max zoom"
         );
         super::settle(&mut f);

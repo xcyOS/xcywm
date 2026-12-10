@@ -34,9 +34,9 @@ def camera(state, name):
 
 def move(rig, first, second, there, back, target):
     trace = rig.trace(TRACE_SECONDS, launch=(
-        f"driftwm msg action send-cursor-to-output {there} && "
-        f"driftwm msg camera -- {target[0]:g} {target[1]:g} && "
-        f"driftwm msg action send-cursor-to-output {back}"))
+        f"xcywm msg action send-cursor-to-output {there} && "
+        f"xcywm msg camera -- {target[0]:g} {target[1]:g} && "
+        f"xcywm msg action send-cursor-to-output {back}"))
     (launched,) = [r["t"] for r in trace if "launched" in r]
     views = [(t - launched, camera(s, second), camera(s, first)) for t, s in trace.states()]
     drawn = [v for _, v, _ in views]

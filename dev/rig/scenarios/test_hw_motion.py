@@ -33,7 +33,7 @@ def open_dozen(rig, gl_only):
 def fly(rig, steps):
     """Run `msg` commands inside the session, STOP_SECONDS apart: no
     round trip through the rig tool between two of them."""
-    script = "; ".join(f"driftwm msg {shlex.join(map(str, step))} >/dev/null; sleep {STOP_SECONDS}"
+    script = "; ".join(f"xcywm msg {shlex.join(map(str, step))} >/dev/null; sleep {STOP_SECONDS}"
                        for step in steps)
     rig.sh(f"set -e; {script}", timeout=len(steps) * STOP_SECONDS + 60)
 

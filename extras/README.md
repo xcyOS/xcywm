@@ -1,8 +1,8 @@
 # Extras
 
-A curated, install-and-go starting point for driftwm: a single
+A curated, install-and-go starting point for xcywm: a single
 [Quickshell](https://quickshell.org/) dashboard pinned at the canvas origin
-(your "home"), plus the shell around it. It's an alternative to bare driftwm
+(your "home"), plus the shell around it. It's an alternative to bare xcywm
 rather than a copy of the built-in defaults — tweak or strip freely.
 
 ## Install
@@ -12,7 +12,7 @@ rather than a copy of the built-in defaults — tweak or strip freely.
 ```
 
 Backs up any existing config (timestamped), then copies the config, helper
-scripts, shader wallpapers, and the dashboard into `~/.config/driftwm`, plus
+scripts, shader wallpapers, and the dashboard into `~/.config/xcywm`, plus
 matching fuzzel and swaync themes into `~/.config/fuzzel` and
 `~/.config/swaync`. Safe to re-run.
 
@@ -39,15 +39,15 @@ notifications button, and a power menu. Tiles open their controls on click:
 - **power** — lock, log out, suspend, reboot, power off
 
 Media controls follow the playing player. Tested with Quickshell 0.2.1 (git
-2026-02-09); run it by hand with `qs -p ~/.config/driftwm/quickshell`.
+2026-02-09); run it by hand with `qs -p ~/.config/xcywm/quickshell`.
 
 ## Contents
 
 - `config.toml` — the compositor config (installed)
 - `quickshell/` — the home dashboard (installed)
 - `scripts/` — spotlight (open windows, suspended windows, and apps in one
-  fuzzel search), the low-battery alert, `driftwm-decal` for pinning
-  transparent images to the canvas, and `driftwm-summon` for a drop-down
+  fuzzel search), the low-battery alert, `xcywm-decal` for pinning
+  transparent images to the canvas, and `xcywm-summon` for a drop-down
   terminal on one key (installed)
 - `wallpapers/` — GLSL shader wallpapers (installed; point `[background]` at
   one to use it)

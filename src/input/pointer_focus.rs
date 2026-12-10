@@ -19,14 +19,14 @@ use super::hit_test::{DecoTarget, HitKind, PinnedChrome};
 use super::window_origin_for_surface;
 use super::zero_relative_motion_armed;
 use crate::decorations::{DecorationHit, DecorationKey};
-use crate::state::{DriftWm, FocusTarget, PointerOver, StageWindow};
+use crate::state::{XcyWm, FocusTarget, PointerOver, StageWindow};
 
 /// What holds the pointer grab, as far as focus delivery is concerned.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum PointerGrabKind {
     /// No grab: `under` reaches the client as is.
     Free,
-    /// smithay's popup grab, live in driftwm's bookkeeping too: it forwards
+    /// smithay's popup grab, live in xcywm's bookkeeping too: it forwards
     /// `under` to the popup's client and `None` to anyone else.
     Popup,
     /// smithay's implicit click grab: it keeps delivering to the surface the
@@ -36,7 +36,7 @@ pub(crate) enum PointerGrabKind {
     Other,
 }
 
-impl DriftWm {
+impl XcyWm {
     /// Hit-test the pointer against all surface layers in z-order. Sets
     /// `self.pointer_over` as a side effect. The caller is responsible for
     /// issuing `pointer.motion()` / `pointer.relative_motion()` /
@@ -194,8 +194,8 @@ impl DriftWm {
         // Pinned windows render above the canvas and hit-test in screen space,
         // so they take focus priority — mirror the pointer-focus ordering
         // (pinned_window_under sits above the canvas in pointer_focus_under).
-        let screen_pos = driftwm::canvas::canvas_to_screen(
-            driftwm::canvas::CanvasPos(canvas_pos),
+        let screen_pos = xcywm::canvas::canvas_to_screen(
+            xcywm::canvas::CanvasPos(canvas_pos),
             self.camera(),
             self.zoom(),
         )
@@ -248,7 +248,7 @@ impl DriftWm {
     fn hover_focus_window(&mut self, window: Window) {
         let is_widget = window
             .wl_surface()
-            .and_then(|s| driftwm::config::applied_rule(&s))
+            .and_then(|s| xcywm::config::applied_rule(&s))
             .is_some_and(|r| r.is_widget());
         if is_widget {
             return;
@@ -482,17 +482,17 @@ impl DriftWm {
         );
     }
 
-    pub(crate) fn pointer_grab_kind(&self, pointer: &PointerHandle<DriftWm>) -> PointerGrabKind {
+    pub(crate) fn pointer_grab_kind(&self, pointer: &PointerHandle<XcyWm>) -> PointerGrabKind {
         let kinds = pointer.with_grab(|_, grab| {
             (
-                grab.is::<PopupPointerGrab<DriftWm>>(),
-                grab.is::<ClickGrab<DriftWm>>(),
+                grab.is::<PopupPointerGrab<XcyWm>>(),
+                grab.is::<ClickGrab<XcyWm>>(),
             )
         });
         match kinds {
             None => PointerGrabKind::Free,
             Some((true, _)) if self.popup_grab.is_some() => PointerGrabKind::Popup,
-            // The pointer grab outlives driftwm's own teardown by one idle
+            // The pointer grab outlives xcywm's own teardown by one idle
             // (`tear_down_popup_grab` defers the ungrab). Dispatched into, the
             // dead grab unsets itself and restores focus from the `under` it
             // is handed, so it delivers as no grab does.
@@ -503,7 +503,7 @@ impl DriftWm {
     }
 
     /// The tool of the pen that owns the seat pointer, if one does.
-    pub(crate) fn pointer_pen_tool(&self) -> Option<TabletToolHandle<DriftWm>> {
+    pub(crate) fn pointer_pen_tool(&self) -> Option<TabletToolHandle<XcyWm>> {
         self.seat.tablet_seat().get_tool(self.pointer_pen.as_ref()?)
     }
 
@@ -521,7 +521,7 @@ impl DriftWm {
     /// from the muted motion, and some clients drop their pointer focus on
     /// proximity-out and only an enter restores it. The enter comes from the
     /// pull, so it never shares a frame with the leave.
-    pub(crate) fn reseat_pointer_after_pen(&mut self, tool: &TabletToolHandle<DriftWm>, time: u32) {
+    pub(crate) fn reseat_pointer_after_pen(&mut self, tool: &TabletToolHandle<XcyWm>, time: u32) {
         let pointer = self.seat.get_pointer().unwrap();
         // A leave would drop a lock a mouse-driven client holds.
         if self.pointer_constraint_active() {
@@ -581,7 +581,7 @@ impl DriftWm {
     /// [`PointerGrabKind`].
     fn delivered_focus(
         &self,
-        pointer: &PointerHandle<DriftWm>,
+        pointer: &PointerHandle<XcyWm>,
         grab: PointerGrabKind,
         under: Option<(FocusTarget, Point<f64, Logical>)>,
     ) -> Option<(FocusTarget, Point<f64, Logical>)> {
@@ -662,7 +662,7 @@ impl DriftWm {
         // carried motion in `warp_pointer` drive those, and the first pull after
         // the release repicks. A popup grab forwards what it is handed and does
         // nothing else while live, so a menu keeps its hover state as things
-        // move under a stationary cursor. Once ended, driftwm's own teardown
+        // move under a stationary cursor. Once ended, xcywm's own teardown
         // runs first — smithay's would unset the keyboard grab and rewrite
         // keyboard focus from inside the pointer dispatch — and the pick then
         // goes through the dead grab, so the focus it restores is this pick,
@@ -689,8 +689,8 @@ impl DriftWm {
             return;
         }
         let canvas_pos = pointer.current_location();
-        let screen_pos = driftwm::canvas::canvas_to_screen(
-            driftwm::canvas::CanvasPos(canvas_pos),
+        let screen_pos = xcywm::canvas::canvas_to_screen(
+            xcywm::canvas::CanvasPos(canvas_pos),
             self.camera(),
             self.zoom(),
         )
@@ -874,8 +874,8 @@ impl DriftWm {
         }
         // Pinned windows are screen-space; check them first (they're above
         // normal windows), then fall back to the canvas decoration hit-test.
-        let screen_pos = driftwm::canvas::canvas_to_screen(
-            driftwm::canvas::CanvasPos(canvas_pos),
+        let screen_pos = xcywm::canvas::canvas_to_screen(
+            xcywm::canvas::CanvasPos(canvas_pos),
             self.camera(),
             self.zoom(),
         )

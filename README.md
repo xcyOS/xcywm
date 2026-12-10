@@ -1,17 +1,17 @@
-<h1 align="center"><img alt="driftwm" src="assets/logo.jpg" width="500"></h1>
+<h1 align="center"><img alt="xcywm" src="assets/logo.jpg" width="500"></h1>
 <p align="center">A trackpad-first infinite canvas Wayland compositor.</p>
 <p align="center">
-    <a href="https://github.com/malbiruk/driftwm/blob/main/LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
-    <a href="https://github.com/malbiruk/driftwm/releases"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/malbiruk/driftwm?logo=github"></a>
-    <a href="https://repology.org/project/driftwm/versions"><img alt="Packaging status" src="https://img.shields.io/repology/repositories/driftwm"></a>
+    <a href="https://github.com/xcycx/xcywm/blob/main/LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
+    <a href="https://github.com/xcycx/xcywm/releases"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/xcycx/xcywm?logo=github"></a>
+    <a href="https://repology.org/project/xcywm/versions"><img alt="Packaging status" src="https://img.shields.io/repology/repositories/xcywm"></a>
 </p>
-<p align="center"><sub>Primary repository: <a href="https://github.com/malbiruk/driftwm">GitHub</a> · Mirror: <a href="https://codeberg.org/malbiruk/driftwm">Codeberg</a></sub></p>
+<p align="center"><sub>Primary repository: <a href="https://github.com/xcycx/xcywm">GitHub</a> · Mirror: <a href="https://github.com/xcycx/xcywm">Codeberg</a></sub></p>
 
 https://github.com/user-attachments/assets/155511a6-0a6e-4681-9061-21be1e93e02a
 
 Traditional window managers arrange windows to fit your screen. Stacking compositors do so by piling windows on top of each other; tiling compositors do so by squeezing them to fit and utilizing workspaces.
 
-`driftwm` is an infinite-canvas compositor: windows live at their native size on an infinite 2D canvas, and your display is a camera viewing it. When two windows come close, they snap together, forming implicit groups that can be moved, resized, and viewed together. No tiling, no workspaces, window overlaps happen only on purpose.
+`xcywm` is an infinite-canvas compositor: windows live at their native size on an infinite 2D canvas, and your display is a camera viewing it. When two windows come close, they snap together, forming implicit groups that can be moved, resized, and viewed together. No tiling, no workspaces, window overlaps happen only on purpose.
 
 Navigation is built around trackpad gestures, but every gesture has a mouse or keyboard equivalent and touchscreens have their own bindings, so it works the same on a laptop and at a desk.
 
@@ -160,7 +160,7 @@ Five modes:
 ```toml
 [background]
 type = "shader"
-path = "~/.config/driftwm/bg.glsl"
+path = "~/.config/xcywm/bg.glsl"
 # texture = "~/Pictures/img.jpg"  # if it's a texture-based shader
 
 # Or: type = "tile",      path = "~/Pictures/tile.png"
@@ -200,7 +200,7 @@ decoration = "none"
 ```
 
 > [!TIP]
-> To find a window's `app_id` or `title`, run `driftwm msg state` — it lists
+> To find a window's `app_id` or `title`, run `xcywm msg state` — it lists
 > every open window with its app ID, title, position, and size.
 
 See [docs/window-rules.md](docs/window-rules.md) for more details.
@@ -229,7 +229,7 @@ Layer shell surfaces (waybar, fuzzel, mako) work as expected. Docks and taskbars
 see every window — click one and the viewport pans to it and centers it.
 Bookmarks are exported as workspaces over `ext-workspace-v1` — bars that support
 it can list them and click to jump. It's an export for tooling, not real
-workspaces; driftwm is still one canvas.
+workspaces; xcywm is still one canvas.
 
 ### Window suspend & session restore
 
@@ -255,20 +255,20 @@ See [docs/session.md](docs/session.md).
 - Session lock and idle notification
 - Screen capture: screencasting (OBS, Firefox, Discord) and screenshots, incl. built-in [canvas/DPI capture](docs/ipc.md#screenshots)
 - 40+ Wayland protocols
-- [IPC control](docs/ipc.md): script the compositor over a Unix socket with `driftwm msg` (full command/flag reference: [docs/cli.md](docs/cli.md))
+- [IPC control](docs/ipc.md): script the compositor over a Unix socket with `xcywm msg` (full command/flag reference: [docs/cli.md](docs/cli.md))
 
 ## Install
 
 ### Arch Linux (AUR)
 
 ```bash
-yay -S driftwm
+yay -S xcywm
 ```
 
 or for latest main:
 
 ```bash
-yay -S driftwm-git
+yay -S xcywm-git
 ```
 
 ### NixOS / Nix
@@ -279,7 +279,7 @@ A `flake.nix` is included. To build:
 nix build
 ```
 
-`nix build`, `nix run` and `nix develop` use the nixpkgs pinned in driftwm's `flake.lock`. A build from an older nixpkgs than your NixOS system's can fail to load the system's Mesa driver (`version 'GLIBC_2.xx' not found`), so on NixOS install driftwm through one of the modules below, and add `--override-input nixpkgs nixpkgs` to these commands to build from the `nixpkgs` in your flake registry (on a flake-based system, the system's own).
+`nix build`, `nix run` and `nix develop` use the nixpkgs pinned in xcywm's `flake.lock`. A build from an older nixpkgs than your NixOS system's can fail to load the system's Mesa driver (`version 'GLIBC_2.xx' not found`), so on NixOS install xcywm through one of the modules below, and add `--override-input nixpkgs nixpkgs` to these commands to build from the `nixpkgs` in your flake registry (on a flake-based system, the system's own).
 
 For development (provides native deps, cargo, rustc and rustfmt):
 
@@ -291,7 +291,7 @@ cargo run
 
 #### NixOS Module
 
-To enable `driftwm` on NixOS, you can import and use the provided NixOS module in your configuration.
+To enable `xcywm` on NixOS, you can import and use the provided NixOS module in your configuration.
 
 Using Flakes:
 
@@ -300,16 +300,16 @@ Using Flakes:
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    driftwm = {
-      url = "github:malbiruk/driftwm";
+    xcywm = {
+      url = "github:xcycx/xcywm";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, driftwm, ... }: {
+  outputs = { self, nixpkgs, xcywm, ... }: {
     nixosConfigurations.myHost = nixpkgs.lib.nixosSystem {
       modules = [
-        driftwm.nixosModules.default
+        xcywm.nixosModules.default
         ./configuration.nix
       ];
     };
@@ -322,7 +322,7 @@ Then, enable it in your configuration:
 ```nix
 # configuration.nix
 {
-  programs.driftwm.enable = true;
+  programs.xcywm.enable = true;
 }
 ```
 
@@ -330,33 +330,33 @@ Without flakes, import the flake's output directly:
 
 ```nix
 let
-  driftwm-flake = builtins.getFlake "github:malbiruk/driftwm";
+  xcywm-flake = builtins.getFlake "github:xcycx/xcywm";
 in
 {
-  imports = [ driftwm-flake.nixosModules.default ];
-  programs.driftwm.enable = true;
+  imports = [ xcywm-flake.nixosModules.default ];
+  programs.xcywm.enable = true;
 }
 ```
 
-`programs.driftwm.package` selects the package providing the compositor binary.
+`programs.xcywm.package` selects the package providing the compositor binary.
 By default it is built from source against your system's nixpkgs (NixOS 26.05 or newer),
 so it shares glibc with your Mesa driver and rebuilds when that nixpkgs changes.
-If `hardware.graphics.package` comes from another nixpkgs, build driftwm from that one
-too, in a module where the `driftwm` input is in scope:
+If `hardware.graphics.package` comes from another nixpkgs, build xcywm from that one
+too, in a module where the `xcywm` input is in scope:
 
 ```nix
-programs.driftwm.package = pkgs-unstable.callPackage "${driftwm}/nix/package.nix" { };
+programs.xcywm.package = pkgs-unstable.callPackage "${xcywm}/nix/package.nix" { };
 ```
 
-`driftwm.packages.<system>.default` uses driftwm's own `flake.lock` unless your
-`driftwm` input follows your `nixpkgs`.
+`xcywm.packages.<system>.default` uses xcywm's own `flake.lock` unless your
+`xcywm` input follows your `nixpkgs`.
 
 XWayland via `xwayland-satellite` is on by default; set
 `programs.xwayland.enable = false;` to disable it.
 
 #### Home Manager Module
 
-To enable `driftwm` using [Home Manager](https://github.com/nix-community/home-manager), you can import and use the provided Home Manager module in your configuration.
+To enable `xcywm` using [Home Manager](https://github.com/nix-community/home-manager), you can import and use the provided Home Manager module in your configuration.
 
 Using Flakes:
 
@@ -369,17 +369,17 @@ Using Flakes:
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    driftwm = {
-      url = "github:malbiruk/driftwm";
+    xcywm = {
+      url = "github:xcycx/xcywm";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, driftwm, ... }: {
+  outputs = { self, nixpkgs, home-manager, xcywm, ... }: {
     homeConfigurations.myHost = home-manager.lib.homeManagerConfiguration {
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       modules = [
-        driftwm.homeModules.default
+        xcywm.homeModules.default
         ./configuration.nix
       ];
     };
@@ -391,7 +391,7 @@ Then, enable it in your configuration:
 
 ```nix
 {
-  wayland.windowManager.driftwm.enable = true;
+  wayland.windowManager.xcywm.enable = true;
 }
 ```
 
@@ -399,25 +399,25 @@ Without flakes, import the flake's output directly:
 
 ```nix
 let
-  driftwm-flake = builtins.getFlake "github:malbiruk/driftwm";
+  xcywm-flake = builtins.getFlake "github:xcycx/xcywm";
 in
 {
-  imports = [ driftwm-flake.homeModules.default ];
-  wayland.windowManager.driftwm.enable = true;
+  imports = [ xcywm-flake.homeModules.default ];
+  wayland.windowManager.xcywm.enable = true;
 }
 ```
 
-`wayland.windowManager.driftwm.package` selects the package providing the compositor binary.
+`wayland.windowManager.xcywm.package` selects the package providing the compositor binary.
 By default it is built from source against your Home Manager nixpkgs (26.05 or newer).
 With standalone Home Manager on NixOS, keep that nixpkgs at or ahead of the system's,
-whose Mesa driver driftwm loads. On other distros, set `targets.genericLinux.enable = true;`
+whose Mesa driver xcywm loads. On other distros, set `targets.genericLinux.enable = true;`
 and run the `sudo` command Home Manager prints, so the Mesa driver comes from that nixpkgs too.
 
 XWayland via `xwayland-satellite` is on by default; set
-`wayland.windowManager.driftwm.settings.xwayland.enabled = false;` to disable it
-(and `wayland.windowManager.driftwm.xwaylandSatellitePackage = null;` to skip installing the package).
+`wayland.windowManager.xcywm.settings.xwayland.enabled = false;` to disable it
+(and `wayland.windowManager.xcywm.xwaylandSatellitePackage = null;` to skip installing the package).
 
-The TOML-based configuration is available through `wayland.windowManager.driftwm.settings`.
+The TOML-based configuration is available through `wayland.windowManager.xcywm.settings`.
 
 ### Build from source
 
@@ -450,8 +450,8 @@ sudo pacman -S libdisplay-info libinput seatd mesa libxkbcommon
 Then build and install:
 
 ```bash
-git clone https://github.com/malbiruk/driftwm.git
-cd driftwm
+git clone https://github.com/xcycx/xcywm.git
+cd xcywm
 make build
 sudo make install
 ```
@@ -460,15 +460,15 @@ To uninstall, run `sudo make uninstall` from the repository.
 
 ### Offline build
 
-Every release carries a `driftwm-<version>-vendor.tar.xz` asset holding all Rust
+Every release carries a `xcywm-<version>-vendor.tar.xz` asset holding all Rust
 dependencies plus the `.cargo/config.toml` that points at them, for building
 without network access:
 
 ```bash
-sha256sum -c driftwm-<version>-vendor.tar.xz.sha256 &&
-  tar xf driftwm-<version>.tar.gz &&
-  tar xf driftwm-<version>-vendor.tar.xz -C driftwm-<version> &&
-  cd driftwm-<version> &&
+sha256sum -c xcywm-<version>-vendor.tar.xz.sha256 &&
+  tar xf xcywm-<version>.tar.gz &&
+  tar xf xcywm-<version>-vendor.tar.xz -C xcywm-<version> &&
+  cd xcywm-<version> &&
   cargo build --offline --locked --release &&
   sudo make install
 ```
@@ -483,9 +483,9 @@ System build dependencies still come from your distro.
 
 ### Running
 
-driftwm auto-detects whether it's running nested (inside an existing Wayland
-session) or on real hardware (from a TTY). Just run `driftwm`. For display
-manager integration, select "driftwm" from the session menu.
+xcywm auto-detects whether it's running nested (inside an existing Wayland
+session) or on real hardware (from a TTY). Just run `xcywm`. For display
+manager integration, select "xcywm" from the session menu.
 
 `mod` is Super by default. The terminal is `$TERMINAL`, else the first of foot,
 alacritty, ptyxis, kitty, wezterm, gnome-terminal, konsole; the launcher is
@@ -506,7 +506,7 @@ Nested sessions don't save or restore [state](docs/session.md#nested-sessions)
 unless you pass `--session-file <path>`.
 
 > [!TIP]
-> When launched by a display manager, driftwm runs as a systemd user service — view logs with `journalctl --user -u driftwm.service` (add `-f` to follow). Run directly and logs go to stderr.
+> When launched by a display manager, xcywm runs as a systemd user service — view logs with `journalctl --user -u xcywm.service` (add `-f` to follow). Run directly and logs go to stderr.
 
 ### Optional runtime dependencies
 
@@ -516,10 +516,10 @@ Each of these enables or improves a feature:
 - `xdg-desktop-portal` + `xdg-desktop-portal-wlr` (≥ 0.8.0) or `xdg-desktop-portal-cosmic` — screencasting, and screenshot apps that go through the portal (e.g. Flameshot). wlr needs a dmenu-style picker in `$PATH` (`wmenu`/`wofi`/`rofi`/`bemenu`/`mew`/`fuzzel`) to choose what to share.
 - `grim` + `slurp` — screenshots (+ cropping to region).
 - `adwaita-fonts` — renders SSD title bars in `Adwaita Sans` to match GTK apps; without it a generic sans-serif is substituted. Font, size, weight, and alignment are configurable under `[decorations]`.
-- A cursor theme — most desktops set one up already; on a bare install driftwm falls back to a basic built-in arrow.
+- A cursor theme — most desktops set one up already; on a bare install xcywm falls back to a basic built-in arrow.
 
 **X11 apps** run through [xwayland-satellite](https://github.com/Supreeeme/xwayland-satellite),
-which driftwm spawns at startup, exporting `DISPLAY=:N` so X11 clients connect
+which xcywm spawns at startup, exporting `DISPLAY=:N` so X11 clients connect
 transparently — no extra config beyond having the binary in `$PATH`.
 
 - **Arch:** `sudo pacman -S xwayland-satellite`
@@ -527,22 +527,22 @@ transparently — no extra config beyond having the binary in `$PATH`.
 - **NixOS:** `pkgs.xwayland-satellite`
 - **Debian/Ubuntu:** not yet packaged — `cargo install --locked xwayland-satellite`
 
-If satellite isn't found at startup, driftwm logs a warning and continues without
+If satellite isn't found at startup, xcywm logs a warning and continues without
 X11 support. You can override the binary path or disable the integration in
 [`config.reference.toml`](config.reference.toml) under `[xwayland]`.
 
 ## Configuration
 
-Config file: `~/.config/driftwm/config.toml` (respects `XDG_CONFIG_HOME`).
+Config file: `~/.config/xcywm/config.toml` (respects `XDG_CONFIG_HOME`).
 
 ```bash
-mkdir -p ~/.config/driftwm
-cp /etc/driftwm/config.reference.toml ~/.config/driftwm/config.toml
+mkdir -p ~/.config/xcywm
+cp /etc/xcywm/config.reference.toml ~/.config/xcywm/config.toml
 ```
 
 Missing file uses built-in defaults. Partial configs merge with defaults —
 only specify what you want to change. Use `"none"` to unbind a default binding.
-Validate without starting: `driftwm --check-config`.
+Validate without starting: `xcywm --check-config`.
 
 ```toml
 # Launch programs at startup
@@ -554,10 +554,10 @@ from [`config.reference.toml`](config.reference.toml).
 
 ## Example setup
 
-driftwm is just a compositor — everything else is standard Wayland tooling.
+xcywm is just a compositor — everything else is standard Wayland tooling.
 A few ways to get a desktop going on top of it:
 
-**[`extras/`](extras/)** is an installable starting point — a driftwm
+**[`extras/`](extras/)** is an installable starting point — a xcywm
 config, a [Quickshell](https://quickshell.org/) "home dashboard" (time, battery,
 Wi-Fi, Bluetooth, audio, brightness, CPU/RAM, media, tray, power menu) pinned at
 the canvas origin, GLSL shader wallpapers, and helper scripts such as a fuzzel
@@ -565,7 +565,7 @@ spotlight that searches open windows, suspended windows, and apps together, wire
 into a curated setup. Run `extras/install.sh` to try it, or steal pieces.
 
 **Full Wayland shells** like **noctalia**, **wayle**, and **dank-material-shell**
-are compositor-agnostic and give you a complete desktop out of the box (`driftwm`
+are compositor-agnostic and give you a complete desktop out of the box (`xcywm`
 supports the `wlr-layer-shell` protocol), just without compositor-specific features
 — a good newcomer-friendly option.
 
@@ -583,13 +583,13 @@ supports the `wlr-layer-shell` protocol), just without compositor-specific featu
 
 ## Community
 
-- [driftwm-desktop](https://github.com/C10udburst/driftwm-desktop) — A layer for displaying `~/Desktop` contents on canvas as draggable icons.
-- [Driftmap](https://github.com/rywby-dot/driftwm-minimap) — interactive overlay minimap for driftwm
-- [driftwm-settings](https://github.com/wwmaxik/driftwm-settings) — Iced GUI config editor
+- [xcywm-desktop](https://github.com/C10udburst/xcywm-desktop) — A layer for displaying `~/Desktop` contents on canvas as draggable icons.
+- [Driftmap](https://github.com/rywby-dot/xcywm-minimap) — interactive overlay minimap for xcywm
+- [xcywm-settings](https://github.com/wwmaxik/xcywm-settings) — Iced GUI config editor
 - [DriftGlide](https://github.com/wwmaxik/driftglide) — Gesture navigation bar & Circle to Search with Gemini Vision
-- [driftwm-noctalia](https://github.com/youssefvdel/driftwm-noctalia) — noctalia shell fork adapted for driftwm
-- [Just Enough Shell](https://github.com/ORFLEM/just_enough_shell) — minimal QuickShell desktop shell, driftwm-focused
-- [Gallery](https://github.com/malbiruk/driftwm/discussions/143) — community shaders & rices, share your own
+- [xcywm-noctalia](https://github.com/youssefvdel/xcywm-noctalia) — noctalia shell fork adapted for xcywm
+- [Just Enough Shell](https://github.com/ORFLEM/just_enough_shell) — minimal QuickShell desktop shell, xcywm-focused
+- [Gallery](https://github.com/xcycx/xcywm/discussions/143) — community shaders & rices, share your own
 
 ## Contributing
 
@@ -611,7 +611,7 @@ Ships worldwide from Tbilisi.
 
 Order via [Telegram](https://t.me/fiyefiyefiye), [Instagram](https://instagram.com/flwrs_in_ur_eyes), or email [2601074@gmail.com](mailto:2601074@gmail.com).
 
-Revenue goes to me as driftwm's primary maintainer.
+Revenue goes to me as xcywm's primary maintainer.
 
 ## License
 

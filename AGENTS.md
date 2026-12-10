@@ -2,7 +2,7 @@
 
 ## Project
 
-driftwm — a trackpad-first infinite canvas Wayland compositor written in Rust. Windows float on an unbounded 2D plane navigated via trackpad gestures (pan, zoom, pinch). No workspaces, no tiling. Built on [smithay](https://github.com/Smithay/smithay).
+xcywm — a trackpad-first infinite canvas Wayland compositor written in Rust. Windows float on an unbounded 2D plane navigated via trackpad gestures (pan, zoom, pinch). No workspaces, no tiling. Built on [smithay](https://github.com/Smithay/smithay).
 
 Actively developed and released — a public, multi-contributor project, so match existing conventions carefully. Guidelines live next to the code, read them before working:
 
@@ -14,7 +14,7 @@ Actively developed and released — a public, multi-contributor project, so matc
 ## Conventions
 
 - Documentation splits by audience: user-facing docs (shaders, window rules, IPC, gigapixel wallpapers) live in `docs/`; internal dev/architecture notes and profiling tooling live in `dev/docs/` and `dev/scripts/`, the VM test rig in `dev/rig/`. `README.md` stays at the repo root.
-- Config path: `~/.config/driftwm/config.toml` (respects `XDG_CONFIG_HOME`). `config.reference.toml` is the canonical option reference; `docs/config.md` is generated from it — never hand-edit (see `dev/docs/testing.md`). `docs/cli.md` is generated too, from the clap command tree; its header gives the regeneration command.
+- Config path: `~/.config/xcywm/config.toml` (respects `XDG_CONFIG_HOME`). `config.reference.toml` is the canonical option reference; `docs/config.md` is generated from it — never hand-edit (see `dev/docs/testing.md`). `docs/cli.md` is generated too, from the clap command tree; its header gives the regeneration command.
 
 ## Code Style
 
@@ -54,7 +54,7 @@ needs that library in `nix/package.nix`.
 Bare cargo commands drift from CI in two ways:
 
 - **CI lints `--all-targets`.** Plain `cargo clippy`, and `cargo clippy --bin
-  driftwm`, skip `#[cfg(test)]` code, so a lint inside `src/tests/` passes
+  xcywm`, skip `#[cfg(test)]` code, so a lint inside `src/tests/` passes
   locally and fails CI.
 - **CI runs `--include-ignored`.** Plain `cargo test` skips ignored tests. The
   soak test also wants `--test-threads=1` and the process to itself: it reads
@@ -69,10 +69,10 @@ Udev backend build deps (Fedora): `libseat-devel libdisplay-info-devel libinput-
 
 ### Checking behaviour beyond `cargo test`
 
-- `dev/scripts/nested`: driftwm nested in your own Wayland session, driven over IPC, for quick visual and state checks (`dev/docs/nested.md`).
+- `dev/scripts/nested`: xcywm nested in your own Wayland session, driven over IPC, for quick visual and state checks (`dev/docs/nested.md`).
 - `dev/rig/rig`: real udev, libinput and DRM in a QEMU/KVM guest, scenarios in `dev/rig/scenarios/` and profiling loads in `dev/rig/loads/`; run by hand, not in CI (`dev/docs/rig.md`, `dev/docs/profiling.md`).
 - `dev/rig/rig --hw`: the same verbs on the machine's own GPU, only once its owner has said it is free; no injected input.
-- Never run `dev/rig/input.py` or `dev/scripts/fake-pen` on your own machine: they type into your session. An unpinned `driftwm msg` drives your own session too (pin: `dev/docs/nested.md`).
+- Never run `dev/rig/input.py` or `dev/scripts/fake-pen` on your own machine: they type into your session. An unpinned `xcywm msg` drives your own session too (pin: `dev/docs/nested.md`).
 
 ## Architecture
 
@@ -81,13 +81,13 @@ The compositor uses a **camera/viewport** model: the screen is a viewport onto a
 The crate splits into a **lib** (pure, testable logic: `canvas`, `config`, `desktop_entry`, `layout`, `protocols`, `session`, `stage`, `text`, `window_ext`) and a **bin** (everything holding compositor state: `state/`, `backend/`, `render/`, `handlers/`, `input/`, `grabs/`, `ipc/`, `decorations`, `xwayland`, a few small helpers, plus the in-process test fixture under `src/tests/`). Orientation points, stable ones only — explore the tree for current detail:
 
 - `stage/` — the smithay-free source of truth for windows: list, z-order, positions, focus history, fullscreen/pin/fit membership. Everything window-related routes through it.
-- `state/` — the `DriftWm` struct and compositor policy (navigation, fullscreen, fit, persistence, config hot-reload).
+- `state/` — the `XcyWm` struct and compositor policy (navigation, fullscreen, fit, persistence, config hot-reload).
 - `canvas.rs` + `layout/` — coordinate math, snapping, clustering, auto-placement.
 - `backend/` — winit (nested) and udev/DRM (bare metal); render loops live with their backends.
 - `render/` — frame composition, shaders (GLSL in `src/shaders/`), capture/screenshot paths.
 - `handlers/` + `protocols/` — Wayland protocol implementations and delegates.
 - `input/` + `grabs/` — keyboard/pointer/gesture/touch dispatch and compositor-side grabs.
-- `ipc/` — the `driftwm msg` Unix-socket server/client (user docs: `docs/ipc.md`).
+- `ipc/` — the `xcywm msg` Unix-socket server/client (user docs: `docs/ipc.md`).
 
 ## Key Design Decisions
 
@@ -95,7 +95,7 @@ The crate splits into a **lib** (pure, testable logic: `canvas`, `config`, `desk
 - **Gesture-driven**: configurable gesture and mouse bindings with context-awareness (on-window/on-canvas/anywhere); unbound gestures forward to apps.
 - **Canvas background**: scrolls with the viewport (not fixed to screen); default is a GLSL dot-grid shader, static shaders are cached and only re-render on viewport changes.
 - **Widgets**: layer-shell surfaces or xdg-toplevel windows placed at canvas positions via window rules. Canvas layers bypass the layer map and render at fixed canvas coordinates.
-- **External tools**: launcher, lock screen, and on-screen screenshots are external programs (bemenu-run, swaylock, grim) — not built into the compositor. Exception: the built-in *canvas/DPI* screenshot (`driftwm msg screenshot`) captures off-screen canvas regions at arbitrary resolution, which grim structurally can't do.
+- **External tools**: launcher, lock screen, and on-screen screenshots are external programs (bemenu-run, swaylock, grim) — not built into the compositor. Exception: the built-in *canvas/DPI* screenshot (`xcywm msg screenshot`) captures off-screen canvas regions at arbitrary resolution, which grim structurally can't do.
 
 ## Reference Codebases
 

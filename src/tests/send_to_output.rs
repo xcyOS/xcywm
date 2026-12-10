@@ -7,7 +7,7 @@
 
 use smithay::utils::{Point, Size};
 
-use driftwm::config::{Action, Direction};
+use xcywm::config::{Action, Direction};
 
 use crate::state::StageWindow;
 

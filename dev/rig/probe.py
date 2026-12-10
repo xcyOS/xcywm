@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Watch driftwm's state from inside the rig guest, with guest-side clocks.
+"""Watch xcywm's state from inside the rig guest, with guest-side clocks.
 
     probe.py trace --seconds S [--launch CMD] [--poll] [--after S] [--grab OUTPUT:DIR] [--flips]
 
@@ -36,10 +36,10 @@ import time
 
 
 def socket_path():
-    if path := os.environ.get("DRIFTWM_SOCKET"):
+    if path := os.environ.get("XCYWM_SOCKET"):
         return path
     runtime, display = os.environ["XDG_RUNTIME_DIR"], os.environ["WAYLAND_DISPLAY"]
-    return os.path.join(runtime, "driftwm", f"ipc-{display}.sock")
+    return os.path.join(runtime, "xcywm", f"ipc-{display}.sock")
 
 
 def connect():

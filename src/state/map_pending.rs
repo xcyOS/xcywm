@@ -15,15 +15,15 @@ use smithay::wayland::compositor::with_states;
 use smithay::wayland::seat::WaylandFocus;
 use smithay::wayland::shell::xdg::ToplevelSurface;
 
-use driftwm::canvas::Chrome;
-use driftwm::config::{AppliedWindowRule, DecorationMode, WindowPlacement};
-use driftwm::window_ext::{
+use xcywm::canvas::Chrome;
+use xcywm::config::{AppliedWindowRule, DecorationMode, WindowPlacement};
+use xcywm::window_ext::{
     WindowExt, decoration_mode_to_wire, set_tiled_states, unset_tiled_states,
 };
 
 use crate::decorations::{DecorationKey, WindowDecoration};
 use crate::state::{
-    AdoptOrigin, DriftWm, FocusTarget, NavZoom, StageWindow, SuspendedId, clamp_pin_frame,
+    AdoptOrigin, XcyWm, FocusTarget, NavZoom, StageWindow, SuspendedId, clamp_pin_frame,
     output_logical_size, output_state,
 };
 use crate::surface_tree::focus_belongs_to_toplevel;
@@ -78,7 +78,7 @@ struct CanvasSpawn {
     behind_fullscreen: bool,
 }
 
-impl DriftWm {
+impl XcyWm {
     /// Place a toplevel awaiting placement: adopt a relaunched stand-in's slot
     /// or pick its spawn position, and send the configure carrying its resolved
     /// rules. The [`MapPending`] entry goes back when this pass can't finish.
@@ -425,7 +425,7 @@ impl DriftWm {
         // frame, so that is what gets clamped — clamping the
         // content instead pushes an SSD title bar off the top.
         let frame_top_left =
-            driftwm::canvas::rule_to_screen_top_left(rx, ry, chrome.frame_size(size), out_size);
+            xcywm::canvas::rule_to_screen_top_left(rx, ry, chrome.frame_size(size), out_size);
         let screen_pos =
             clamp_pin_frame(chrome.content_loc(frame_top_left), size, out_size, chrome);
         // Seed the Space loc to the canvas point this screen
@@ -435,8 +435,8 @@ impl DriftWm {
             let os = output_state(output);
             (os.camera, os.zoom)
         };
-        let canvas = driftwm::canvas::screen_to_canvas(
-            driftwm::canvas::ScreenPos(screen_pos.to_f64()),
+        let canvas = xcywm::canvas::screen_to_canvas(
+            xcywm::canvas::ScreenPos(screen_pos.to_f64()),
             camera,
             zoom,
         )
@@ -448,7 +448,7 @@ impl DriftWm {
         }
         self.stage.set_pin(
             window,
-            driftwm::stage::PinnedSite {
+            xcywm::stage::PinnedSite {
                 output: output.name(),
                 screen_pos,
             },
@@ -472,7 +472,7 @@ impl DriftWm {
         let pos = if let Some(rule) = rule
             && let Some((x, y)) = rule.position
         {
-            let p = driftwm::canvas::rule_to_content(x, y, size, chrome);
+            let p = xcywm::canvas::rule_to_content(x, y, size, chrome);
             (p.x, p.y)
         } else if let Some(parent_surface) = window.parent_surface()
             && let Some(parent_win) = self.window_for_surface(&parent_surface)

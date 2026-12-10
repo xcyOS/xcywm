@@ -1,6 +1,6 @@
-# Profiling driftwm
+# Profiling xcywm
 
-driftwm is instrumented with [Tracy](https://github.com/wolfpld/tracy) behind
+xcywm is instrumented with [Tracy](https://github.com/wolfpld/tracy) behind
 the `profile-with-tracy` cargo feature. The feature compiles out completely
 when off — no runtime or binary cost in normal builds — so the instrumentation
 stays in the tree permanently.
@@ -108,8 +108,8 @@ via `$TRACY_CAPTURE`.
 The VM rig ([rig.md](rig.md)) captures without a person or a GUI:
 
 ```sh
-cargo build --release --features profile-with-tracy-ondemand --bin driftwm
-dev/rig/rig up --bin target/release/driftwm
+cargo build --release --features profile-with-tracy-ondemand --bin xcywm
+dev/rig/rig up --bin target/release/xcywm
 dev/rig/rig profile camera-flights --seconds 20
 ```
 
@@ -129,7 +129,7 @@ The rig's hardware target ([rig.md](rig.md#real-hardware)) captures on this
 machine's own GPU and panel, under the same rule 4.
 
 ```sh
-cargo build --release --bin driftwm --features profile-with-tracy-ondemand,tracy-client/only-localhost
+cargo build --release --bin xcywm --features profile-with-tracy-ondemand,tracy-client/only-localhost
 dev/rig/rig --hw profile camera-flights --seconds 20
 dev/rig/rig --hw profile camera-flights --seconds 20 --bin PATH --compare DIR
 ```

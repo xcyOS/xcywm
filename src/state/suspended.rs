@@ -9,9 +9,9 @@ use std::rc::Rc;
 use smithay::utils::{IsAlive, Point, Rectangle, SERIAL_COUNTER};
 
 use crate::decorations::DecorationKey;
-use crate::state::{DriftWm, NavZoom, StageWindow, SuspendedId, SuspendedWindow};
+use crate::state::{XcyWm, NavZoom, StageWindow, SuspendedId, SuspendedWindow};
 
-impl DriftWm {
+impl XcyWm {
     /// The suspended element with `id`, if it's on the stage.
     pub fn find_suspended(&self, id: SuspendedId) -> Option<Rc<SuspendedWindow>> {
         self.stage
@@ -28,7 +28,7 @@ impl DriftWm {
             return;
         };
         let element = StageWindow::Suspended(s);
-        // Go through the `DriftWm` wrapper (not `stage` directly) so the previous
+        // Go through the `XcyWm` wrapper (not `stage` directly) so the previous
         // client's xdg `activated` hint clears when focus moves to the stand-in.
         self.raise_with_children(&element);
         self.enforce_below_windows();
@@ -193,7 +193,7 @@ impl DriftWm {
 }
 
 #[cfg(test)]
-impl DriftWm {
+impl XcyWm {
     /// Materialize a suspended window at `pos` (content top-left) sized `size`,
     /// raised to the top of the z-order. Production builds stand-ins only by
     /// converting a window (`convert_to_suspended`) or restoring a session
@@ -208,7 +208,7 @@ impl DriftWm {
         display_name: &str,
     ) -> SuspendedId {
         let sid = SuspendedId(id);
-        let identity = driftwm::desktop_entry::AppIdentity {
+        let identity = xcywm::desktop_entry::AppIdentity {
             app_id: app_id.to_string(),
             desktop_id: app_id.to_string(),
             display_name: display_name.to_string(),
@@ -217,7 +217,7 @@ impl DriftWm {
             sid,
             size,
             identity,
-            driftwm::session::Origin::Explicit,
+            xcywm::session::Origin::Explicit,
             false,
         ));
         self.map_window(StageWindow::Suspended(s), pos, true);
@@ -236,7 +236,7 @@ impl DriftWm {
         display_name: &str,
     ) -> SuspendedId {
         let sid = SuspendedId(id);
-        let identity = driftwm::desktop_entry::AppIdentity {
+        let identity = xcywm::desktop_entry::AppIdentity {
             app_id: app_id.to_string(),
             desktop_id: app_id.to_string(),
             display_name: display_name.to_string(),
@@ -245,7 +245,7 @@ impl DriftWm {
             sid,
             size,
             identity,
-            driftwm::session::Origin::Explicit,
+            xcywm::session::Origin::Explicit,
             true,
         ));
         self.map_window(StageWindow::Suspended(s), pos, true);

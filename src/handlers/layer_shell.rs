@@ -25,7 +25,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// the next `get_layer_surface`.
 pub(crate) struct LayerDestroyedMarker(pub AtomicBool);
 
-use crate::state::{CanvasLayer, DriftWm};
+use crate::state::{CanvasLayer, XcyWm};
 
 /// Tell a layer surface the scale of the output it is anchored to.
 ///
@@ -51,7 +51,7 @@ pub(crate) fn send_layer_preferred_scale(
     });
 }
 
-impl WlrLayerShellHandler for DriftWm {
+impl WlrLayerShellHandler for XcyWm {
     fn shell_state(&mut self) -> &mut WlrLayerShellState {
         &mut self.layer_shell_state
     }

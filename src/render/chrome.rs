@@ -7,8 +7,8 @@
 //! the two gates — fullscreen, and how the window's frame covers the output's
 //! usable area — in one pure function is what stops them drifting.
 
-use driftwm::canvas::Coverage;
-use driftwm::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
+use xcywm::canvas::Coverage;
+use xcywm::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
 use smithay::backend::renderer::element::Kind;
 use smithay::backend::renderer::element::memory::{
     MemoryRenderBuffer, MemoryRenderBufferRenderElement,
@@ -77,15 +77,15 @@ impl DrawnChrome {
         config: &DecorationConfig,
         ssd_bar: bool,
     ) -> Self {
-        let mode = driftwm::config::effective_decoration_mode(
+        let mode = xcywm::config::effective_decoration_mode(
             applied.and_then(|r| r.decoration.as_ref()),
             &config.default_mode,
         );
         Self {
             ssd_bar,
-            border_width: driftwm::config::effective_border_width(applied, mode, config),
-            corner_radius: driftwm::config::effective_corner_radius(applied, mode, config),
-            shadow: driftwm::config::effective_shadow_enabled(applied, mode, config),
+            border_width: xcywm::config::effective_border_width(applied, mode, config),
+            corner_radius: xcywm::config::effective_corner_radius(applied, mode, config),
+            shadow: xcywm::config::effective_shadow_enabled(applied, mode, config),
         }
     }
 
@@ -366,7 +366,7 @@ impl WindowChrome {
         ssd_bar: bool,
         fullscreen: bool,
     ) -> Self {
-        let mode = driftwm::config::effective_decoration_mode(
+        let mode = xcywm::config::effective_decoration_mode(
             applied.as_ref().and_then(|r| r.decoration.as_ref()),
             &config.default_mode,
         );
@@ -377,8 +377,8 @@ impl WindowChrome {
             frame,
             drawn: frame,
             bare: matches!(mode, DecorationMode::None),
-            border_color: driftwm::config::effective_border_color(applied.as_ref(), config),
-            border_color_focused: driftwm::config::effective_border_color_focused(
+            border_color: xcywm::config::effective_border_color(applied.as_ref(), config),
+            border_color_focused: xcywm::config::effective_border_color_focused(
                 applied.as_ref(),
                 config,
             ),
@@ -392,14 +392,14 @@ impl WindowChrome {
     /// A client window's chrome. `fullscreen` is the pass's own reading of it:
     /// stage membership for a capture, the chrome ramp for a live frame.
     pub(crate) fn resolve(
-        state: &crate::state::DriftWm,
+        state: &crate::state::XcyWm,
         surface: &WlSurface,
         fullscreen: bool,
     ) -> Self {
         let key = DecorationKey::Surface(surface.id());
         let ssd_bar = state.decorations.contains_key(&key);
         Self::new(
-            driftwm::config::applied_rule(surface),
+            xcywm::config::applied_rule(surface),
             key,
             &state.config.decorations,
             ssd_bar,
@@ -473,8 +473,8 @@ mod tests {
     use super::{DrawnChrome, WindowChrome};
     use crate::decorations::DecorationKey;
     use crate::state::SuspendedId;
-    use driftwm::canvas::Coverage;
-    use driftwm::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
+    use xcywm::canvas::Coverage;
+    use xcywm::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
     use smithay::utils::Rectangle;
 
     fn configured() -> DrawnChrome {

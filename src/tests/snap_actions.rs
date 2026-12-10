@@ -16,7 +16,7 @@ use super::{
     last_configured, map_window, map_window_with_limits, settle, window_by_app_id, window_position,
 };
 use crate::state::StageWindow;
-use driftwm::config::{Action, Direction};
+use xcywm::config::{Action, Direction};
 
 /// Park the viewport at `camera` and zoom 1 with nothing in flight, so a
 /// camera target afterwards is one an action armed.

@@ -20,7 +20,7 @@ use std::process::{Child, Command, Stdio};
 use smithay::reexports::rustix;
 use smithay::reexports::rustix::io::Errno;
 
-use crate::state::DriftWm;
+use crate::state::XcyWm;
 
 const MAX_DISPLAY: u32 = 50;
 
@@ -35,7 +35,7 @@ pub struct Satellite {
 /// `export_to_session` also exports it to systemd and D-Bus. Fails soft: any
 /// error leaves `state.satellite = None` so X11 apps don't work but the
 /// compositor runs.
-pub fn setup(state: &mut DriftWm, export_to_session: bool) {
+pub fn setup(state: &mut XcyWm, export_to_session: bool) {
     if state.satellite.is_some() {
         return;
     }

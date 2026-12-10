@@ -20,9 +20,9 @@ use std::time::{Duration, Instant};
 
 use smithay::utils::{Logical, Point, Rectangle, Size};
 
-use driftwm::config::{Action, BTN_LEFT, Direction};
-use driftwm::desktop_entry::DesktopEntryCache;
-use driftwm::stage::ElementId;
+use xcywm::config::{Action, BTN_LEFT, Direction};
+use xcywm::desktop_entry::DesktopEntryCache;
+use xcywm::stage::ElementId;
 
 use smithay::desktop::Window;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;

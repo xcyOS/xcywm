@@ -33,7 +33,7 @@ use smithay::{
     wayland::seat::WaylandFocus,
 };
 
-use crate::state::DriftWm;
+use crate::state::XcyWm;
 
 /// What `PointerTarget for FocusTarget` owes a client the pen mutes on `wl_pointer`.
 #[derive(Debug, Default)]
@@ -55,7 +55,7 @@ pub struct FocusTarget(pub WlSurface);
 impl FocusTarget {
     /// Whether this surface's client has `tool` bound, and so takes the pen on
     /// tablet-v2 rather than `wl_pointer`.
-    pub fn takes_tool(&self, tool: &TabletToolHandle<DriftWm>) -> bool {
+    pub fn takes_tool(&self, tool: &TabletToolHandle<XcyWm>) -> bool {
         self.0
             .client()
             .is_some_and(|client| tool.client_tools(&client).next().is_some())
@@ -91,72 +91,72 @@ impl WaylandFocus for FocusTarget {
 
 // Delegate all KeyboardTarget methods to the inner WlSurface using
 // fully-qualified syntax to avoid clash with WlSurface::enter() protocol method.
-impl KeyboardTarget<DriftWm> for FocusTarget {
+impl KeyboardTarget<XcyWm> for FocusTarget {
     fn enter(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         keys: Vec<KeysymHandle<'_>>,
         serial: Serial,
     ) {
-        <WlSurface as KeyboardTarget<DriftWm>>::enter(&self.0, seat, data, keys, serial);
+        <WlSurface as KeyboardTarget<XcyWm>>::enter(&self.0, seat, data, keys, serial);
     }
 
-    fn leave(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, serial: Serial) {
-        <WlSurface as KeyboardTarget<DriftWm>>::leave(&self.0, seat, data, serial);
+    fn leave(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, serial: Serial) {
+        <WlSurface as KeyboardTarget<XcyWm>>::leave(&self.0, seat, data, serial);
     }
 
     fn key(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         key: KeysymHandle<'_>,
         state: KeyState,
         serial: Serial,
         time: u32,
     ) {
-        <WlSurface as KeyboardTarget<DriftWm>>::key(&self.0, seat, data, key, state, serial, time);
+        <WlSurface as KeyboardTarget<XcyWm>>::key(&self.0, seat, data, key, state, serial, time);
     }
 
     fn modifiers(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         modifiers: ModifiersState,
         serial: Serial,
     ) {
-        <WlSurface as KeyboardTarget<DriftWm>>::modifiers(&self.0, seat, data, modifiers, serial);
+        <WlSurface as KeyboardTarget<XcyWm>>::modifiers(&self.0, seat, data, modifiers, serial);
     }
 }
 
-impl PointerTarget<DriftWm> for FocusTarget {
-    fn enter(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, event: &MotionEvent) {
+impl PointerTarget<XcyWm> for FocusTarget {
+    fn enter(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, event: &MotionEvent) {
         data.pointer_mute.frame_owed = true;
-        <WlSurface as PointerTarget<DriftWm>>::enter(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::enter(&self.0, seat, data, event);
     }
 
-    fn motion(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, event: &MotionEvent) {
+    fn motion(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, event: &MotionEvent) {
         if data.pen_mutes(self) {
             return;
         }
         data.pointer_mute.frame_owed = true;
-        <WlSurface as PointerTarget<DriftWm>>::motion(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::motion(&self.0, seat, data, event);
     }
 
     fn relative_motion(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &RelativeMotionEvent,
     ) {
         if data.pen_mutes(self) {
             return;
         }
         data.pointer_mute.frame_owed = true;
-        <WlSurface as PointerTarget<DriftWm>>::relative_motion(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::relative_motion(&self.0, seat, data, event);
     }
 
-    fn button(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, event: &ButtonEvent) {
+    fn button(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, event: &ButtonEvent) {
         match event.state {
             ButtonState::Pressed => {
                 if data.pen_mutes(self) {
@@ -178,164 +178,164 @@ impl PointerTarget<DriftWm> for FocusTarget {
             }
         }
         data.pointer_mute.frame_owed = true;
-        <WlSurface as PointerTarget<DriftWm>>::button(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::button(&self.0, seat, data, event);
     }
 
-    fn axis(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, frame: AxisFrame) {
+    fn axis(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, frame: AxisFrame) {
         if data.pen_mutes(self) {
             return;
         }
         data.pointer_mute.frame_owed = true;
-        <WlSurface as PointerTarget<DriftWm>>::axis(&self.0, seat, data, frame);
+        <WlSurface as PointerTarget<XcyWm>>::axis(&self.0, seat, data, frame);
     }
 
-    fn frame(&self, seat: &Seat<DriftWm>, data: &mut DriftWm) {
+    fn frame(&self, seat: &Seat<XcyWm>, data: &mut XcyWm) {
         if data.pen_mutes(self) && !data.pointer_mute.frame_owed {
             return;
         }
         data.pointer_mute.frame_owed = false;
-        <WlSurface as PointerTarget<DriftWm>>::frame(&self.0, seat, data);
+        <WlSurface as PointerTarget<XcyWm>>::frame(&self.0, seat, data);
     }
 
     fn gesture_swipe_begin(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &GestureSwipeBeginEvent,
     ) {
-        <WlSurface as PointerTarget<DriftWm>>::gesture_swipe_begin(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::gesture_swipe_begin(&self.0, seat, data, event);
     }
 
     fn gesture_swipe_update(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &GestureSwipeUpdateEvent,
     ) {
-        <WlSurface as PointerTarget<DriftWm>>::gesture_swipe_update(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::gesture_swipe_update(&self.0, seat, data, event);
     }
 
     fn gesture_swipe_end(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &GestureSwipeEndEvent,
     ) {
-        <WlSurface as PointerTarget<DriftWm>>::gesture_swipe_end(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::gesture_swipe_end(&self.0, seat, data, event);
     }
 
     fn gesture_pinch_begin(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &GesturePinchBeginEvent,
     ) {
-        <WlSurface as PointerTarget<DriftWm>>::gesture_pinch_begin(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::gesture_pinch_begin(&self.0, seat, data, event);
     }
 
     fn gesture_pinch_update(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &GesturePinchUpdateEvent,
     ) {
-        <WlSurface as PointerTarget<DriftWm>>::gesture_pinch_update(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::gesture_pinch_update(&self.0, seat, data, event);
     }
 
     fn gesture_pinch_end(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &GesturePinchEndEvent,
     ) {
-        <WlSurface as PointerTarget<DriftWm>>::gesture_pinch_end(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::gesture_pinch_end(&self.0, seat, data, event);
     }
 
     fn gesture_hold_begin(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &GestureHoldBeginEvent,
     ) {
-        <WlSurface as PointerTarget<DriftWm>>::gesture_hold_begin(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::gesture_hold_begin(&self.0, seat, data, event);
     }
 
     fn gesture_hold_end(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &GestureHoldEndEvent,
     ) {
-        <WlSurface as PointerTarget<DriftWm>>::gesture_hold_end(&self.0, seat, data, event);
+        <WlSurface as PointerTarget<XcyWm>>::gesture_hold_end(&self.0, seat, data, event);
     }
 
-    fn leave(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, serial: Serial, time: u32) {
-        <WlSurface as PointerTarget<DriftWm>>::leave(&self.0, seat, data, serial, time);
+    fn leave(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, serial: Serial, time: u32) {
+        <WlSurface as PointerTarget<XcyWm>>::leave(&self.0, seat, data, serial, time);
     }
 }
 
-impl TouchTarget<DriftWm> for FocusTarget {
-    fn down(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, event: &TouchDownEvent) {
+impl TouchTarget<XcyWm> for FocusTarget {
+    fn down(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, event: &TouchDownEvent) {
         data.touch_state.frame_owed = true;
         // Every down a client gets passes here, at once or from the hold-back.
         data.touch_state
             .record_down_serial(event.slot, event.serial);
-        <WlSurface as TouchTarget<DriftWm>>::down(&self.0, seat, data, event);
+        <WlSurface as TouchTarget<XcyWm>>::down(&self.0, seat, data, event);
     }
 
-    fn up(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, event: &TouchUpEvent) {
+    fn up(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, event: &TouchUpEvent) {
         data.touch_state.frame_owed = true;
-        <WlSurface as TouchTarget<DriftWm>>::up(&self.0, seat, data, event);
+        <WlSurface as TouchTarget<XcyWm>>::up(&self.0, seat, data, event);
     }
 
-    fn motion(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, event: &TouchMotionEvent) {
+    fn motion(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, event: &TouchMotionEvent) {
         data.touch_state.frame_owed = true;
-        <WlSurface as TouchTarget<DriftWm>>::motion(&self.0, seat, data, event);
+        <WlSurface as TouchTarget<XcyWm>>::motion(&self.0, seat, data, event);
     }
 
-    fn frame(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, marker: FrameMarker) {
-        <WlSurface as TouchTarget<DriftWm>>::frame(&self.0, seat, data, marker);
+    fn frame(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, marker: FrameMarker) {
+        <WlSurface as TouchTarget<XcyWm>>::frame(&self.0, seat, data, marker);
     }
 
-    fn cancel(&self, seat: &Seat<DriftWm>, data: &mut DriftWm, marker: FrameMarker) {
-        <WlSurface as TouchTarget<DriftWm>>::cancel(&self.0, seat, data, marker);
+    fn cancel(&self, seat: &Seat<XcyWm>, data: &mut XcyWm, marker: FrameMarker) {
+        <WlSurface as TouchTarget<XcyWm>>::cancel(&self.0, seat, data, marker);
     }
 
     fn shape(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &smithay::input::touch::ShapeEvent,
     ) {
         data.touch_state.frame_owed = true;
-        <WlSurface as TouchTarget<DriftWm>>::shape(&self.0, seat, data, event);
+        <WlSurface as TouchTarget<XcyWm>>::shape(&self.0, seat, data, event);
     }
 
     fn orientation(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         event: &smithay::input::touch::OrientationEvent,
     ) {
         data.touch_state.frame_owed = true;
-        <WlSurface as TouchTarget<DriftWm>>::orientation(&self.0, seat, data, event);
+        <WlSurface as TouchTarget<XcyWm>>::orientation(&self.0, seat, data, event);
     }
 
-    fn last_frame(&self, seat: &Seat<DriftWm>, data: &mut DriftWm) -> Option<FrameMarker> {
-        <WlSurface as TouchTarget<DriftWm>>::last_frame(&self.0, seat, data)
+    fn last_frame(&self, seat: &Seat<XcyWm>, data: &mut XcyWm) -> Option<FrameMarker> {
+        <WlSurface as TouchTarget<XcyWm>>::last_frame(&self.0, seat, data)
     }
 }
 
-impl TabletToolTarget<DriftWm> for FocusTarget {
+impl TabletToolTarget<XcyWm> for FocusTarget {
     fn proximity_in(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         tool_descriptor: &TabletToolDescriptor,
         tablet: &Tablet,
         serial: Serial,
     ) {
-        <WlSurface as TabletToolTarget<DriftWm>>::proximity_in(
+        <WlSurface as TabletToolTarget<XcyWm>>::proximity_in(
             &self.0,
             seat,
             data,
@@ -347,11 +347,11 @@ impl TabletToolTarget<DriftWm> for FocusTarget {
 
     fn proximity_out(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         tool_descriptor: &TabletToolDescriptor,
     ) {
-        <WlSurface as TabletToolTarget<DriftWm>>::proximity_out(
+        <WlSurface as TabletToolTarget<XcyWm>>::proximity_out(
             &self.0,
             seat,
             data,
@@ -374,32 +374,32 @@ impl TabletToolTarget<DriftWm> for FocusTarget {
 
     fn down(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         tool_descriptor: &TabletToolDescriptor,
         event: &tablet::tool::DownEvent,
     ) {
-        <WlSurface as TabletToolTarget<DriftWm>>::down(&self.0, seat, data, tool_descriptor, event);
+        <WlSurface as TabletToolTarget<XcyWm>>::down(&self.0, seat, data, tool_descriptor, event);
     }
 
     fn up(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         tool_descriptor: &TabletToolDescriptor,
         event: &tablet::tool::UpEvent,
     ) {
-        <WlSurface as TabletToolTarget<DriftWm>>::up(&self.0, seat, data, tool_descriptor, event);
+        <WlSurface as TabletToolTarget<XcyWm>>::up(&self.0, seat, data, tool_descriptor, event);
     }
 
     fn motion(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         tool_descriptor: &TabletToolDescriptor,
         event: &tablet::tool::MotionEvent,
     ) {
-        <WlSurface as TabletToolTarget<DriftWm>>::motion(
+        <WlSurface as TabletToolTarget<XcyWm>>::motion(
             &self.0,
             seat,
             data,
@@ -410,22 +410,22 @@ impl TabletToolTarget<DriftWm> for FocusTarget {
 
     fn axis(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         tool_descriptor: &TabletToolDescriptor,
         frame: tablet::tool::AxisFrame,
     ) {
-        <WlSurface as TabletToolTarget<DriftWm>>::axis(&self.0, seat, data, tool_descriptor, frame);
+        <WlSurface as TabletToolTarget<XcyWm>>::axis(&self.0, seat, data, tool_descriptor, frame);
     }
 
     fn button(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         tool_descriptor: &TabletToolDescriptor,
         event: &tablet::tool::ButtonEvent,
     ) {
-        <WlSurface as TabletToolTarget<DriftWm>>::button(
+        <WlSurface as TabletToolTarget<XcyWm>>::button(
             &self.0,
             seat,
             data,
@@ -436,12 +436,12 @@ impl TabletToolTarget<DriftWm> for FocusTarget {
 
     fn frame(
         &self,
-        seat: &Seat<DriftWm>,
-        data: &mut DriftWm,
+        seat: &Seat<XcyWm>,
+        data: &mut XcyWm,
         tool_descriptor: &TabletToolDescriptor,
         time: u32,
     ) {
-        <WlSurface as TabletToolTarget<DriftWm>>::frame(&self.0, seat, data, tool_descriptor, time);
+        <WlSurface as TabletToolTarget<XcyWm>>::frame(&self.0, seat, data, tool_descriptor, time);
     }
 }
 

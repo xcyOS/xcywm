@@ -13,9 +13,9 @@ use smithay::reexports::calloop::{Interest, LoopHandle, Mode, PostAction};
 use smithay::utils::{Logical, Point, Rectangle, Size};
 use smithay::wayland::seat::WaylandFocus;
 
-use crate::state::{DriftWm, NavZoom, RelaunchCommand, RevealPan, StageWindow, SuspendedId};
-use driftwm::config::{Config, ContextBindings, ModKey};
-use driftwm::window_ext::WindowExt;
+use crate::state::{XcyWm, NavZoom, RelaunchCommand, RevealPan, StageWindow, SuspendedId};
+use xcywm::config::{Config, ContextBindings, ModKey};
+use xcywm::window_ext::WindowExt;
 
 pub mod client;
 pub mod protocol;
@@ -67,7 +67,7 @@ pub struct IpcServer {
 
 impl IpcServer {
     pub fn new(
-        event_loop: &LoopHandle<'static, DriftWm>,
+        event_loop: &LoopHandle<'static, XcyWm>,
         wayland_display: &str,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         Self::new_at(event_loop, socket_path(wayland_display)?)
@@ -77,7 +77,7 @@ impl IpcServer {
     /// `WAYLAND_DISPLAY`-derived one. Tests point this at a private temp dir so
     /// they never touch the live session's socket directory.
     pub fn new_at(
-        event_loop: &LoopHandle<'static, DriftWm>,
+        event_loop: &LoopHandle<'static, XcyWm>,
         socket_path: PathBuf,
     ) -> Result<Self, Box<dyn std::error::Error>> {
         Self::with_cap(event_loop, socket_path, MAX_CONNECTIONS)
@@ -85,7 +85,7 @@ impl IpcServer {
 
     /// [`Self::new_at`], serving at most `max_connections` at once.
     pub(crate) fn with_cap(
-        event_loop: &LoopHandle<'static, DriftWm>,
+        event_loop: &LoopHandle<'static, XcyWm>,
         socket_path: PathBuf,
         max_connections: usize,
     ) -> Result<Self, Box<dyn std::error::Error>> {
@@ -137,7 +137,7 @@ impl Drop for IpcServer {
     }
 }
 
-/// Tell a connection past the cap why it is closed, so `driftwm msg` reports
+/// Tell a connection past the cap why it is closed, so `xcywm msg` reports
 /// more than a missing reply. Never blocks: a fresh socket takes one short
 /// line, and a write that fails anyway changes nothing.
 fn refuse_connection(stream: UnixStream, max_connections: usize) {
@@ -154,7 +154,7 @@ fn refuse_connection(stream: UnixStream, max_connections: usize) {
 /// Register an accepted connection as its own calloop source. The closure owns a
 /// per-connection read buffer so partial commands survive across event-loop
 /// ticks, and the connection's `slot` for as long as the source lives.
-fn accept_client(state: &mut DriftWm, stream: UnixStream, slot: Rc<()>) {
+fn accept_client(state: &mut XcyWm, stream: UnixStream, slot: Rc<()>) {
     if let Err(e) = stream.set_nonblocking(true) {
         tracing::warn!("IPC: failed to set client nonblocking: {e}");
         return;
@@ -181,7 +181,7 @@ fn accept_client(state: &mut DriftWm, stream: UnixStream, slot: Rc<()>) {
 fn serve_connection(
     mut stream: &UnixStream,
     buffer: &mut Vec<u8>,
-    state: &mut DriftWm,
+    state: &mut XcyWm,
 ) -> PostAction {
     let mut chunk = [0u8; 1024];
     let n = match stream.read(&mut chunk) {
@@ -231,7 +231,7 @@ fn serve_connection(
 /// serving fd is still open: once calloop closes it, the fd number can be
 /// reused by a new connection, and a stale registry entry keyed on it would
 /// swallow that connection's own `Subscribe`.
-fn disconnect(stream: &UnixStream, state: &mut DriftWm) -> PostAction {
+fn disconnect(stream: &UnixStream, state: &mut XcyWm) -> PostAction {
     let fd = stream.as_raw_fd();
     state.ipc_subscribers.retain(|s| s.fd != fd);
     PostAction::Remove
@@ -239,7 +239,7 @@ fn disconnect(stream: &UnixStream, state: &mut DriftWm) -> PostAction {
 
 /// Blocking-flush any pushed-event bytes still pending on this connection's
 /// subscription (the client is mid-request, so it's reading).
-fn flush_pending_events(stream: &UnixStream, state: &mut DriftWm) -> std::io::Result<()> {
+fn flush_pending_events(stream: &UnixStream, state: &mut XcyWm) -> std::io::Result<()> {
     let fd = stream.as_raw_fd();
     let Some(sub) = state.ipc_subscribers.iter_mut().find(|s| s.fd == fd) else {
         return Ok(());
@@ -256,7 +256,7 @@ fn flush_pending_events(stream: &UnixStream, state: &mut DriftWm) -> std::io::Re
     Ok(())
 }
 
-pub(crate) fn dispatch(request: Request, state: &mut DriftWm) -> Reply {
+pub(crate) fn dispatch(request: Request, state: &mut XcyWm) -> Reply {
     // The animated setters (Camera/Zoom) only stash a target — they don't
     // self-schedule a frame — so every state-changing command needs the kick.
     // Pure queries don't, and shouldn't force a redraw.
@@ -323,7 +323,7 @@ fn is_mutating(request: &Request) -> bool {
     )
 }
 
-fn cmd_camera(arg: Option<(f64, f64)>, state: &mut DriftWm) -> Reply {
+fn cmd_camera(arg: Option<(f64, f64)>, state: &mut XcyWm) -> Reply {
     match arg {
         None => {
             let (x, y) = camera_center(state);
@@ -364,7 +364,7 @@ fn cmd_camera(arg: Option<(f64, f64)>, state: &mut DriftWm) -> Reply {
     }
 }
 
-fn cmd_zoom(arg: Option<f64>, state: &mut DriftWm) -> Reply {
+fn cmd_zoom(arg: Option<f64>, state: &mut XcyWm) -> Reply {
     match arg {
         None => Ok(Response::Zoom(state.zoom())),
         Some(zoom) => {
@@ -377,7 +377,7 @@ fn cmd_zoom(arg: Option<f64>, state: &mut DriftWm) -> Reply {
                 state.exit_fullscreen();
             }
             // Same bounds as keyboard/gesture zoom; reply reports what was applied.
-            let clamped = zoom.clamp(state.min_zoom(), driftwm::canvas::MAX_ZOOM);
+            let clamped = zoom.clamp(state.min_zoom(), xcywm::canvas::MAX_ZOOM);
             // Anchor on the viewport center (like keyboard zoom) so the center
             // stays put — otherwise zoom drifts the camera off the `camera` point.
             state.zoom_to_anchored(clamped);
@@ -386,7 +386,7 @@ fn cmd_zoom(arg: Option<f64>, state: &mut DriftWm) -> Reply {
     }
 }
 
-fn cmd_cursor(state: &mut DriftWm) -> Reply {
+fn cmd_cursor(state: &mut XcyWm) -> Reply {
     let pointer = state.seat.get_pointer().ok_or("no pointer")?;
     let output = state.active_output().ok_or("no output")?;
     // The pointer is in canvas space on the active output, which follows it —
@@ -401,7 +401,7 @@ fn cmd_cursor(state: &mut DriftWm) -> Reply {
         (location, None)
     } else {
         (
-            driftwm::canvas::canvas_to_screen(driftwm::canvas::CanvasPos(location), camera, zoom).0,
+            xcywm::canvas::canvas_to_screen(xcywm::canvas::CanvasPos(location), camera, zoom).0,
             Some(CanvasPoint {
                 x: location.x,
                 y: -location.y,
@@ -416,7 +416,7 @@ fn cmd_cursor(state: &mut DriftWm) -> Reply {
     })
 }
 
-fn cmd_layout(short: bool, state: &mut DriftWm) -> Reply {
+fn cmd_layout(short: bool, state: &mut XcyWm) -> Reply {
     if !short {
         return Ok(Response::Layout(state.active_layout.clone()));
     }
@@ -429,7 +429,7 @@ fn cmd_layout(short: bool, state: &mut DriftWm) -> Reply {
 /// The stored config always matches the loaded keymap (init pins it on the
 /// invalid-config fallback, reload swaps both together), so the index resolves;
 /// the display-name fallback only guards a malformed token (e.g. a trailing comma).
-pub(crate) fn active_layout_short(state: &mut DriftWm) -> String {
+pub(crate) fn active_layout_short(state: &mut XcyWm) -> String {
     let Some(keyboard) = state.seat.get_keyboard() else {
         return state.active_layout.clone();
     };
@@ -503,13 +503,13 @@ fn bindings_info(config: &Config) -> BindingsInfo {
     }
 }
 
-fn cmd_state(state: &mut DriftWm) -> Response {
+fn cmd_state(state: &mut XcyWm) -> Response {
     Response::State(Box::new(state_info(state)))
 }
 
 /// Build the full state snapshot shared by the `state` reply and subscription
 /// events, so the two representations can't drift.
-pub(crate) fn state_info(state: &mut DriftWm) -> StateInfo {
+pub(crate) fn state_info(state: &mut XcyWm) -> StateInfo {
     let windows = state.window_inventory();
     let (fullscreen, pinned) = state.screen_space_inventory();
     let (layers, canvas_layers) = state.layer_inventory();
@@ -530,7 +530,7 @@ pub(crate) fn state_info(state: &mut DriftWm) -> StateInfo {
             let logical = crate::state::output_logical_size(output);
             OutputInfo {
                 name: output.name(),
-                camera: driftwm::canvas::viewport_center(cam, z, logical),
+                camera: xcywm::canvas::viewport_center(cam, z, logical),
                 zoom: z,
                 size: [logical.w, logical.h],
                 active: active.as_ref() == Some(output),
@@ -562,7 +562,7 @@ pub(crate) fn state_info(state: &mut DriftWm) -> StateInfo {
 /// matching is a case-insensitive substring search that skips widgets; id
 /// lookup is exact and reaches widgets too.
 fn window_by_selector(
-    state: &DriftWm,
+    state: &XcyWm,
     selector: Option<&WindowSelector>,
 ) -> Result<smithay::desktop::Window, String> {
     match selector {
@@ -571,7 +571,7 @@ fn window_by_selector(
             .ok_or_else(|| "no focused window".to_string()),
         Some(WindowSelector::Id(n)) => state
             .stage
-            .window_by_id(driftwm::stage::ElementId(*n))
+            .window_by_id(xcywm::stage::ElementId(*n))
             .and_then(|w| w.client())
             .cloned()
             .ok_or_else(|| format!("no window with id {n}")),
@@ -595,7 +595,7 @@ fn window_by_selector(
 /// Whether `window` is still to be put on screen: its placement is to come, or
 /// it is held back for a deferred adopt. Until then its position and size are
 /// provisional.
-fn not_on_screen_yet(state: &DriftWm, window: &smithay::desktop::Window) -> bool {
+fn not_on_screen_yet(state: &XcyWm, window: &smithay::desktop::Window) -> bool {
     window
         .wl_surface()
         .is_some_and(|s| state.queues_geometry_request(&s))
@@ -606,14 +606,14 @@ fn not_on_screen_yet(state: &DriftWm, window: &smithay::desktop::Window) -> bool
 /// the stage `ElementId` (the IPC handle, stable across suspend/relaunch);
 /// AppId is a case-insensitive substring match on the original app_id.
 fn suspended_by_selector(
-    state: &DriftWm,
+    state: &XcyWm,
     selector: Option<&WindowSelector>,
 ) -> Option<SuspendedId> {
     match selector {
         None => state.gated_suspended_focus(),
         Some(WindowSelector::Id(n)) => state
             .stage
-            .window_by_id(driftwm::stage::ElementId(*n))
+            .window_by_id(xcywm::stage::ElementId(*n))
             .and_then(|w| w.suspended())
             .map(|s| s.id),
         Some(WindowSelector::AppId(s)) => {
@@ -630,7 +630,7 @@ fn suspended_by_selector(
 
 /// IPC handle + app_id for a suspended window (its stage `ElementId`), for the
 /// `Focused` reply.
-fn suspended_focused_info(state: &DriftWm, id: SuspendedId) -> Option<protocol::FocusedWindow> {
+fn suspended_focused_info(state: &XcyWm, id: SuspendedId) -> Option<protocol::FocusedWindow> {
     let element = state
         .stage
         .windows()
@@ -641,7 +641,7 @@ fn suspended_focused_info(state: &DriftWm, id: SuspendedId) -> Option<protocol::
     })
 }
 
-fn cmd_focus(arg: Option<WindowSelector>, state: &mut DriftWm) -> Reply {
+fn cmd_focus(arg: Option<WindowSelector>, state: &mut XcyWm) -> Reply {
     let Some(selector) = arg else {
         // Report the focused window, preferring a live client and falling back
         // to a focused suspended stand-in.
@@ -691,7 +691,7 @@ fn cmd_focus(arg: Option<WindowSelector>, state: &mut DriftWm) -> Reply {
 }
 
 fn focused_window_info(
-    state: &DriftWm,
+    state: &XcyWm,
     window: &smithay::desktop::Window,
 ) -> protocol::FocusedWindow {
     protocol::FocusedWindow {
@@ -706,8 +706,8 @@ fn focused_window_info(
 
 /// Reuses the config-file parser so the IPC `action` command stays in lockstep
 /// with keybindable actions.
-fn cmd_action(spec: &str, state: &mut DriftWm) -> Reply {
-    let action = driftwm::config::parse_action(spec)?;
+fn cmd_action(spec: &str, state: &mut XcyWm) -> Reply {
+    let action = xcywm::config::parse_action(spec)?;
     state.execute_action(&action);
     Ok(Response::Ok)
 }
@@ -719,7 +719,7 @@ fn cmd_bookmark(
     name: Option<String>,
     to: Option<(f64, f64)>,
     delete: bool,
-    state: &mut DriftWm,
+    state: &mut XcyWm,
 ) -> Reply {
     if delete {
         let name = name.ok_or_else(|| "bookmark delete requires a name".to_string())?;
@@ -756,7 +756,7 @@ fn cmd_bookmark(
 /// matching nothing live falls back to a stand-in. The order decides which
 /// target an ambiguous `AppId` hits, so every window verb shares this.
 fn element_by_selector(
-    state: &DriftWm,
+    state: &XcyWm,
     selector: Option<&WindowSelector>,
 ) -> Result<StageWindow, String> {
     match window_by_selector(state, selector) {
@@ -773,7 +773,7 @@ fn element_by_selector(
     }
 }
 
-fn cmd_move(window: Option<WindowSelector>, to: Option<(i32, i32)>, state: &mut DriftWm) -> Reply {
+fn cmd_move(window: Option<WindowSelector>, to: Option<(i32, i32)>, state: &mut XcyWm) -> Reply {
     if let Some((x, y)) = to {
         check_point(x, y)?;
     }
@@ -782,16 +782,16 @@ fn cmd_move(window: Option<WindowSelector>, to: Option<(i32, i32)>, state: &mut 
         // No client to reconfigure: read or set the stand-in's canvas position
         // in place, without the re-raise `map_window` would carry.
         element @ StageWindow::Suspended(_) => {
-            let size = driftwm::stage::StageElement::size(&element);
+            let size = xcywm::stage::StageElement::size(&element);
             let chrome = state.element_chrome(&element);
             return match to {
                 None => {
                     let loc = state.stage.position_of(&element).unwrap_or_default();
-                    let (x, y) = driftwm::canvas::content_to_rule(loc, size, chrome);
+                    let (x, y) = xcywm::canvas::content_to_rule(loc, size, chrome);
                     Ok(Response::Position { x, y })
                 }
                 Some((x, y)) => {
-                    let loc = driftwm::canvas::rule_to_content(x, y, size, chrome);
+                    let loc = xcywm::canvas::rule_to_content(x, y, size, chrome);
                     state.stage.set_position(&element, loc);
                     // A stand-in's canvas position is durable — coalesce the
                     // write like a pointer/touch drag does.
@@ -813,7 +813,7 @@ fn cmd_move(window: Option<WindowSelector>, to: Option<(i32, i32)>, state: &mut 
             // The read arm answers before the canvas guard below, so it is the one
             // `move` path a fullscreen window — which wears no chrome — reaches.
             let chrome = state.reported_chrome(&window);
-            let (x, y) = driftwm::canvas::content_to_rule(loc, size, chrome);
+            let (x, y) = xcywm::canvas::content_to_rule(loc, size, chrome);
             Ok(Response::Position { x, y })
         }
         Some((x, y)) => {
@@ -853,7 +853,7 @@ fn cmd_move(window: Option<WindowSelector>, to: Option<(i32, i32)>, state: &mut 
 fn cmd_resize(
     window: Option<WindowSelector>,
     to: Option<(i32, i32)>,
-    state: &mut DriftWm,
+    state: &mut XcyWm,
 ) -> Reply {
     let element = element_by_selector(state, window.as_ref())?;
 
@@ -869,7 +869,7 @@ fn cmd_resize(
         }
         // Committed size, matching what `msg state` and the state file report,
         // so the two can't disagree mid-settle.
-        let size = chrome.frame_size(driftwm::stage::StageElement::size(&element));
+        let size = chrome.frame_size(xcywm::stage::StageElement::size(&element));
         return Ok(Response::Size {
             width: size.w,
             height: size.h,
@@ -937,7 +937,7 @@ fn cmd_resize(
 /// Runtime per-window opacity. A set writes a pin into the stored
 /// `AppliedWindowRule`, and applies to anything the compositor renders, so no
 /// widget/pinned/fullscreen guard.
-fn cmd_opacity(window: Option<WindowSelector>, value: Option<f64>, state: &mut DriftWm) -> Reply {
+fn cmd_opacity(window: Option<WindowSelector>, value: Option<f64>, state: &mut XcyWm) -> Reply {
     let window = window_by_selector(state, window.as_ref())?;
     let surface = window
         .wl_surface()
@@ -963,11 +963,11 @@ fn cmd_opacity(window: Option<WindowSelector>, value: Option<f64>, state: &mut D
             }
             smithay::wayland::compositor::with_states(&surface, |states| {
                 states.data_map.insert_if_missing_threadsafe(|| {
-                    std::sync::Mutex::new(driftwm::config::AppliedWindowRule::default())
+                    std::sync::Mutex::new(xcywm::config::AppliedWindowRule::default())
                 });
                 states
                     .data_map
-                    .get::<std::sync::Mutex<driftwm::config::AppliedWindowRule>>()
+                    .get::<std::sync::Mutex<xcywm::config::AppliedWindowRule>>()
                     .unwrap()
                     .lock()
                     .unwrap()
@@ -979,7 +979,7 @@ fn cmd_opacity(window: Option<WindowSelector>, value: Option<f64>, state: &mut D
 }
 
 /// Screen-pinning as a bool: the scriptable form of `toggle-pin-to-screen`.
-fn cmd_pin(window: Option<WindowSelector>, value: Option<bool>, state: &mut DriftWm) -> Reply {
+fn cmd_pin(window: Option<WindowSelector>, value: Option<bool>, state: &mut XcyWm) -> Reply {
     let window = match element_by_selector(state, window.as_ref())? {
         StageWindow::Client(window) => window,
         StageWindow::Suspended(_) => return Err("stand-ins can't be pinned".to_string()),
@@ -1017,7 +1017,7 @@ fn cmd_pin(window: Option<WindowSelector>, value: Option<bool>, state: &mut Drif
     Ok(Response::Pin(value))
 }
 
-fn cmd_close(sel: Option<WindowSelector>, state: &mut DriftWm) -> Reply {
+fn cmd_close(sel: Option<WindowSelector>, state: &mut XcyWm) -> Reply {
     match window_by_selector(state, sel.as_ref()) {
         Ok(window) => {
             // An explicit `msg close` is a real close — it must not convert
@@ -1041,8 +1041,8 @@ fn cmd_close(sel: Option<WindowSelector>, state: &mut DriftWm) -> Reply {
 /// Suspend the window a selector names (the focused one when `None`) without
 /// touching focus, so it works whatever holds the keyboard, a lock or an
 /// exclusive layer included, and ends no fullscreen but the target's own. A
-/// window driftwm cannot relaunch is closed instead, still with an Ok reply.
-fn cmd_suspend(sel: Option<WindowSelector>, state: &mut DriftWm) -> Reply {
+/// window xcywm cannot relaunch is closed instead, still with an Ok reply.
+fn cmd_suspend(sel: Option<WindowSelector>, state: &mut XcyWm) -> Reply {
     let window = match window_by_selector(state, sel.as_ref()) {
         Ok(window) => window,
         Err(e) => {
@@ -1080,7 +1080,7 @@ fn cmd_suspend(sel: Option<WindowSelector>, state: &mut DriftWm) -> Reply {
 }
 
 /// Relaunch a suspended window by selector (the focused stand-in when `None`).
-fn cmd_relaunch(sel: Option<WindowSelector>, state: &mut DriftWm) -> Reply {
+fn cmd_relaunch(sel: Option<WindowSelector>, state: &mut XcyWm) -> Reply {
     let id = suspended_by_selector(state, sel.as_ref())
         .ok_or_else(|| "no suspended window matching selector".to_string())?;
     // Captured before the call, so a failed relaunch can name the app in the error.
@@ -1108,7 +1108,7 @@ fn cmd_relaunch_command(
     command: Option<Vec<String>>,
     label: Option<String>,
     clear: bool,
-    state: &mut DriftWm,
+    state: &mut XcyWm,
 ) -> Reply {
     // A blank label is no label, so `{"label":"","clear":true}` still clears.
     let label = label.filter(|label| !label.trim().is_empty());
@@ -1203,7 +1203,7 @@ fn relaunch_command_reply(command: Option<RelaunchCommand>) -> Response {
 ///
 /// The renderer lives on the backend, so we take it out of `state` to split the
 /// borrow (as the render loop does) and put it back on every path.
-fn cmd_screenshot(target: &ScreenshotTarget, scale: f64, path: &str, state: &mut DriftWm) -> Reply {
+fn cmd_screenshot(target: &ScreenshotTarget, scale: f64, path: &str, state: &mut XcyWm) -> Reply {
     if !std::path::Path::new(path).is_absolute() {
         return Err("screenshot path must be absolute".to_string());
     }
@@ -1243,7 +1243,7 @@ fn cmd_screenshot(target: &ScreenshotTarget, scale: f64, path: &str, state: &mut
 /// scene targets, which render every window).
 pub(crate) fn resolve_screenshot_region(
     target: &ScreenshotTarget,
-    state: &DriftWm,
+    state: &XcyWm,
 ) -> Result<(Rectangle<i32, Logical>, Option<crate::state::StageWindow>), String> {
     use crate::state::StageWindow;
     match target {
@@ -1352,7 +1352,7 @@ pub(crate) fn resolve_screenshot_region(
                 Ok((Rectangle::new(loc, size), None))
             } else {
                 let size = Size::<i32, Logical>::from((w, h));
-                let loc = driftwm::canvas::rule_to_internal(x, y, size);
+                let loc = xcywm::canvas::rule_to_internal(x, y, size);
                 Ok((Rectangle::new(loc, size), None))
             }
         }
@@ -1363,7 +1363,7 @@ pub(crate) fn resolve_screenshot_region(
 /// chrome paints around it, resolved the way `compose_capture_elements` draws
 /// it. `None` if the window has no location or zero size.
 fn window_visual_rect(
-    state: &DriftWm,
+    state: &XcyWm,
     window: &smithay::desktop::Window,
 ) -> Option<Rectangle<i32, Logical>> {
     let loc = state.stage.position_of(window)?;
@@ -1379,7 +1379,7 @@ fn window_visual_rect(
 
 /// A `SnapRect` (f64 canvas bounds) as an integer `Rectangle`, for framing a
 /// suspended stand-in in a screenshot region.
-fn snap_rect_to_rect(r: driftwm::layout::snap::SnapRect) -> Rectangle<i32, Logical> {
+fn snap_rect_to_rect(r: xcywm::layout::snap::SnapRect) -> Rectangle<i32, Logical> {
     let x = r.x_low.floor() as i32;
     let y = r.y_low.floor() as i32;
     // Anchor and extent round outward independently so fractional bounds stay
@@ -1462,7 +1462,7 @@ pub struct Subscriber {
 /// future pushes. A repeat on an already-subscribed connection just re-sends the
 /// snapshot (deduped by the serving stream's fd). A failed `try_clone` replies
 /// `Err` and registers nothing.
-fn subscribe(stream: &UnixStream, state: &mut DriftWm) -> std::io::Result<()> {
+fn subscribe(stream: &UnixStream, state: &mut XcyWm) -> std::io::Result<()> {
     // Clone the write half before acking, so a clone failure surfaces as an
     // error reply rather than a silently half-registered subscriber.
     let clone = match stream.try_clone() {
@@ -1493,7 +1493,7 @@ fn subscribe(stream: &UnixStream, state: &mut DriftWm) -> std::io::Result<()> {
 /// connection is gone. Writes never block: a subscriber still draining a
 /// previous event gets this one queued (superseding any older queued event)
 /// and converges once its socket drains.
-pub(crate) fn broadcast_state_event(state: &mut DriftWm) {
+pub(crate) fn broadcast_state_event(state: &mut XcyWm) {
     if state.ipc_subscribers.is_empty() {
         return;
     }
@@ -1530,7 +1530,7 @@ pub(crate) fn broadcast_state_event(state: &mut DriftWm) {
 /// Retry buffered event writes for subscribers whose socket was full, so a
 /// stalled-then-recovered subscriber converges even when no new change fires a
 /// broadcast. Called per rendered frame while any subscriber exists.
-pub(crate) fn flush_subscriber_outboxes(state: &mut DriftWm) {
+pub(crate) fn flush_subscriber_outboxes(state: &mut XcyWm) {
     if state
         .ipc_subscribers
         .iter()
@@ -1580,8 +1580,8 @@ fn try_drain(mut stream: &UnixStream, pending: &mut Vec<u8>) -> bool {
 
 /// The viewport center, Y-up — same representation as the state file, so `camera`,
 /// `state`, and the state file all agree.
-fn camera_center(state: &DriftWm) -> (f64, f64) {
-    driftwm::canvas::viewport_center(state.camera(), state.zoom(), state.get_viewport_size())
+fn camera_center(state: &XcyWm) -> (f64, f64) {
+    xcywm::canvas::viewport_center(state.camera(), state.zoom(), state.get_viewport_size())
 }
 
 #[cfg(test)]

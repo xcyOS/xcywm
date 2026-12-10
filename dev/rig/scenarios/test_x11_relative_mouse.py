@@ -77,7 +77,7 @@ def x_display(rig):
                 return None
         return None
 
-    return rig.wait_for(spawned, "the X display driftwm spawned", error=WaitTimeout)
+    return rig.wait_for(spawned, "the X display xcywm spawned", error=WaitTimeout)
 
 
 @contextlib.contextmanager

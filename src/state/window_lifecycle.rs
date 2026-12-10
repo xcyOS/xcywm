@@ -11,17 +11,17 @@
 //! `refresh_and_flush_clients`, lives here too: it is where a window whose
 //! client died without an `unmap_window` leaves the stage.
 
-use driftwm::config::AppliedWindowRule;
-use driftwm::window_ext::WindowExt;
+use xcywm::config::AppliedWindowRule;
+use xcywm::window_ext::WindowExt;
 use smithay::desktop::Window;
 use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point};
 use smithay::wayland::seat::WaylandFocus;
 
-use super::{DriftWm, RevealCause, StageWindow};
+use super::{XcyWm, RevealCause, StageWindow};
 
-impl DriftWm {
+impl XcyWm {
     /// Push any `below` windows to the bottom of the z-order.
     /// Called after every raise to maintain stacking.
     pub fn enforce_below_windows(&mut self) {
