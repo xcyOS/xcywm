@@ -276,9 +276,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .spawn()
         {
             Ok(mut child) => {
-                // Only a warning, like the spawn failure below: the session
-                // works without the import; only units the systemd user
-                // manager starts later miss the variables.
+                // JUSTIFICATION: only a warning, like the spawn failure below: the session works without the import; only user services started later miss the variables
                 if let Err(e) = child.wait() {
                     tracing::warn!("Error waiting for environment import: {e}");
                 }
