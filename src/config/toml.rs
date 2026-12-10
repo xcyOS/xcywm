@@ -512,6 +512,46 @@ pub fn config_path() -> std::path::PathBuf {
     std::path::PathBuf::from(config_dir).join("xcywm/config.toml")
 }
 
+/// The file the config is actually read from. The user file
+/// ([`config_path`]) wins when it exists. Without one, and without
+/// `--config` or `XCYWM_CONFIG`, the first `xcywm/config.toml` found in
+/// `$XDG_CONFIG_DIRS` (default `/etc/xdg`) is used: that is the system tier
+/// a distribution ships (xcyOS puts its session autostart there), so a fresh
+/// account starts with the distribution's defaults instead of bare built-ins.
+/// Nothing is found → the user path, which then reads as "missing file".
+///
+/// The hot-reload watch stays on [`config_path`], so creating the user file
+/// takes over from the system one at once.
+pub fn effective_config_path() -> std::path::PathBuf {
+    let user = config_path();
+    if CONFIG_PATH_OVERRIDE.get().is_some() || std::env::var_os("XCYWM_CONFIG").is_some() {
+        return user;
+    }
+    if user.exists() {
+        return user;
+    }
+    let dirs = std::env::var("XDG_CONFIG_DIRS").unwrap_or_default();
+    system_config_candidates(&dirs)
+        .into_iter()
+        .find(|p| p.is_file())
+        .unwrap_or(user)
+}
+
+/// `$XDG_CONFIG_DIRS` entries (only absolute ones, as the spec requires)
+/// joined with `xcywm/config.toml`; empty or unset means `/etc/xdg`.
+pub fn system_config_candidates(xdg_config_dirs: &str) -> Vec<std::path::PathBuf> {
+    let mut dirs: Vec<&str> = xdg_config_dirs
+        .split(':')
+        .filter(|d| d.starts_with('/'))
+        .collect();
+    if dirs.is_empty() {
+        dirs.push("/etc/xdg");
+    }
+    dirs.into_iter()
+        .map(|d| std::path::Path::new(d).join("xcywm/config.toml"))
+        .collect()
+}
+
 /// `~/` expanded; a non-UTF-8 path is taken as is rather than falling through
 /// to the default.
 fn expand_config_path(path: std::ffi::OsString) -> std::path::PathBuf {

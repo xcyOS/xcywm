@@ -2118,3 +2118,31 @@ fn check_from_bad_value_is_ok_with_warnings() {
     let warnings = Config::check_from(&path).unwrap();
     assert!(!warnings.is_empty());
 }
+
+// xcyOS ships the session defaults as a system tier; these pin how
+// `$XDG_CONFIG_DIRS` turns into the paths `effective_config_path` tries.
+#[test]
+fn system_config_tier_defaults_to_etc_xdg() {
+    use std::path::PathBuf;
+    assert_eq!(
+        system_config_candidates(""),
+        vec![PathBuf::from("/etc/xdg/xcywm/config.toml")]
+    );
+}
+
+#[test]
+fn system_config_tier_follows_xdg_config_dirs_in_order() {
+    use std::path::PathBuf;
+    assert_eq!(
+        system_config_candidates("/usr/share/xcyos/xdg:relative/ignored:/etc/xdg"),
+        vec![
+            PathBuf::from("/usr/share/xcyos/xdg/xcywm/config.toml"),
+            PathBuf::from("/etc/xdg/xcywm/config.toml"),
+        ]
+    );
+    // Only relative entries: the spec says ignore them, so fall back.
+    assert_eq!(
+        system_config_candidates("a:b"),
+        vec![PathBuf::from("/etc/xdg/xcywm/config.toml")]
+    );
+}

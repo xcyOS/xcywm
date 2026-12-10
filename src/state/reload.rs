@@ -7,7 +7,7 @@ use super::{ErrorSource, XcyWm, output_state};
 
 impl XcyWm {
     pub fn reload_config(&mut self) {
-        let config_path = xcywm::config::config_path();
+        let config_path = xcywm::config::effective_config_path();
         let contents = match std::fs::read_to_string(&config_path) {
             Ok(c) => c,
             Err(e) => {

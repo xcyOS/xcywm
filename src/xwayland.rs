@@ -32,7 +32,7 @@ pub struct Satellite {
 }
 
 /// Spawn `xwayland-satellite :N` eagerly and hand `DISPLAY=:N` to children;
-/// `export_to_session` also exports it to systemd and D-Bus. Fails soft: any
+/// `export_to_session` also exports it to the service manager and D-Bus. Fails soft: any
 /// error leaves `state.satellite = None` so X11 apps don't work but the
 /// compositor runs.
 pub fn setup(state: &mut XcyWm, export_to_session: bool) {
@@ -160,11 +160,9 @@ fn path_present(path: &str) -> bool {
 }
 
 fn export_display(display_name: &str) {
-    let cmd = "systemctl --user import-environment DISPLAY; \
-               hash dbus-update-activation-environment 2>/dev/null && \
-               dbus-update-activation-environment DISPLAY";
+    let cmd = crate::session_import_command("DISPLAY");
     match Command::new("/bin/sh")
-        .args(["-c", cmd])
+        .args(["-c", &cmd])
         .env("DISPLAY", display_name)
         .spawn()
     {
@@ -172,7 +170,7 @@ fn export_display(display_name: &str) {
             // Deliberately synchronous, like the session import in `main`:
             // autostart, and whatever it starts through the user manager, must
             // find DISPLAY already exported. Startup-only, and bounded by
-            // systemctl's own bus timeout.
+            // the exporters' own bus timeouts.
             if let Err(e) = child.wait() {
                 tracing::warn!("Error waiting for DISPLAY import: {e}");
             }

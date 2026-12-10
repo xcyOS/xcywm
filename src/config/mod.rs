@@ -11,7 +11,7 @@ pub use parse::{
     parse_gesture_trigger, parse_key_combo, parse_mouse_action, parse_mouse_binding,
     parse_tap_combo, parse_touch_config_entry, parse_touch_trigger,
 };
-pub use toml::{config_path, set_config_path};
+pub use toml::{config_path, effective_config_path, set_config_path, system_config_candidates};
 pub use types::*;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -479,16 +479,17 @@ impl Config {
         Ok(Self::from_raw_collect(raw))
     }
 
-    /// Load config from `$XDG_CONFIG_HOME/xcywm/config.toml` (or `~/.config/xcywm/config.toml`).
+    /// Load config from `$XDG_CONFIG_HOME/xcywm/config.toml` (or `~/.config/xcywm/config.toml`),
+    /// else the system tier in `$XDG_CONFIG_DIRS` (see [`effective_config_path`]).
     /// Missing file → all defaults. Parse failure → error log + all defaults.
     pub fn load() -> Self {
-        Self::load_from(&config_path())
+        Self::load_from(&effective_config_path())
     }
 
     /// Like `load()` but returns config file warnings (out-of-bounds values, etc.)
     /// alongside the config so callers can surface them in the on-screen error bar.
     pub fn load_collect() -> (Self, Vec<String>) {
-        Self::load_from_collect(&config_path())
+        Self::load_from_collect(&effective_config_path())
     }
 
     /// Load config from an explicit path. Used by `--config <path>` CLI arg.

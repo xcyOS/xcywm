@@ -348,7 +348,7 @@ Nested sessions don't save or restore [state](docs/session.md#nested-sessions)
 unless you pass `--session-file <path>`.
 
 > [!TIP]
-> When launched by a display manager, xcywm runs as a systemd user service — view logs with `journalctl --user -u xcywm.service` (add `-f` to follow). Run directly and logs go to stderr.
+> On xcyOS and Void (runit), `xcywm-session` runs xcywm directly inside a D-Bus session and logs go to stderr (the display manager or `xcyos-session` keeps them). On a systemd distro, `make install SYSTEMD=1` installs the user units and the session then runs as `xcywm.service`: view logs with `journalctl --user -u xcywm.service`.
 
 ### Optional runtime dependencies
 
@@ -375,7 +375,7 @@ X11 support. You can override the binary path or disable the integration in
 
 ## Configuration
 
-Config file: `~/.config/xcywm/config.toml` (respects `XDG_CONFIG_HOME`).
+Config file: `~/.config/xcywm/config.toml` (respects `XDG_CONFIG_HOME`). Without one, xcywm reads the system file `xcywm/config.toml` from `$XDG_CONFIG_DIRS` (default `/etc/xdg/xcywm/config.toml`), which is where xcyOS ships its session defaults. Creating the user file takes over at once.
 
 ```bash
 mkdir -p ~/.config/xcywm

@@ -134,13 +134,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if cli.check_config {
         // Printed rather than returned so the TOML parse error keeps its
         // multi-line caret diagram: main's Box<dyn Error> is Debug-formatted.
-        let warnings = match xcywm::config::Config::check_from(&xcywm::config::config_path()) {
-            Ok(warnings) => warnings,
-            Err(e) => {
-                eprintln!("xcywm: {e}");
-                std::process::exit(1);
-            }
-        };
+        let warnings =
+            match xcywm::config::Config::check_from(&xcywm::config::effective_config_path()) {
+                Ok(warnings) => warnings,
+                Err(e) => {
+                    eprintln!("xcywm: {e}");
+                    std::process::exit(1);
+                }
+            };
         // stdout so the summary survives RUST_LOG=error, which also swallows
         // push_warn's own logging — hence a count instead of a bare "OK".
         match warnings.len() {
@@ -253,7 +254,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // sockets that go away with the window.
     let export_to_session = backend_name == "udev";
 
-    // Export only session-level vars to systemd and D-Bus. Pass them through
+    // Export only session-level vars to the service manager and D-Bus. Pass them through
     // Command::env() rather than relying on process env — the policy is "don't
     // touch process env at runtime", so the shell-out gets only what we hand it.
     if export_to_session {
@@ -268,11 +269,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .map(|(k, _)| *k)
             .collect::<Vec<_>>()
             .join(" ");
-        let cmd = format!(
-            "systemctl --user import-environment {names}; \
-             hash dbus-update-activation-environment 2>/dev/null && \
-             dbus-update-activation-environment {names}"
-        );
+        let cmd = session_import_command(&names);
         match std::process::Command::new("/bin/sh")
             .args(["-c", &cmd])
             .envs(session_vars.iter().copied())
@@ -459,4 +456,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     run_result?;
     Ok(())
+}
+
+/// The shell line that hands session variables to whatever starts the user's
+/// services: runit user services through Turnstile on xcyOS and Void
+/// (`turnstile-update-runit-env`), the systemd user manager elsewhere, and
+/// D-Bus activation everywhere. Each tool runs only when it is installed, so
+/// a runit system logs no "systemctl: not found".
+pub(crate) fn session_import_command(names: &str) -> String {
+    format!(
+        "hash turnstile-update-runit-env 2>/dev/null && turnstile-update-runit-env {names}; \
+         hash systemctl 2>/dev/null && systemctl --user import-environment {names}; \
+         hash dbus-update-activation-environment 2>/dev/null && \
+         dbus-update-activation-environment {names}; true"
+    )
+}
+
+#[cfg(test)]
+mod session_import_tests {
+    use super::session_import_command;
+
+    // xcyOS/Void: no systemctl, so every exporter must be guarded by `hash`
+    // and Turnstile's runit exporter must be among them.
+    #[test]
+    fn every_exporter_is_guarded_and_runit_comes_first() {
+        let cmd = session_import_command("WAYLAND_DISPLAY");
+        for tool in [
+            "turnstile-update-runit-env",
+            "systemctl",
+            "dbus-update-activation-environment",
+        ] {
+            assert!(
+                cmd.contains(&format!("hash {tool} 2>/dev/null && {tool}")),
+                "{tool} unguarded in {cmd}"
+            );
+        }
+        assert!(cmd.find("turnstile").unwrap() < cmd.find("systemctl").unwrap());
+    }
 }

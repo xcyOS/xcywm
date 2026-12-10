@@ -1,17 +1,23 @@
 #!/bin/sh
 # xcywm-session — launched by display manager (e.g. GDM) instead of bare xcywm.
 # Re-execs through a login shell to pick up /etc/profile, ~/.profile and PAM
-# env vars, then runs xcywm. When systemd user manager is available it starts
-# xcywm as a user service for cgroup isolation and journald logging; otherwise
-# it falls back to running xcywm directly (e.g. on runit-based distros).
+# env vars, then runs xcywm. On xcyOS and Void (runit) it runs xcywm directly
+# inside a D-Bus session. Only when systemd is the running init and the user
+# units are installed (make install SYSTEMD=1) does it start xcywm as a user
+# service for cgroup isolation and journald logging.
 
 if [ -z "$_XCYWM_WRAPPER" ]; then
     export _XCYWM_WRAPPER=1
     exec "$SHELL" -l -c "$0 $@"
 fi
 
+# systemd counts only when it is PID 1 (sd_booted's test) and our unit is
+# installed: a stray systemctl binary on a runit system must not divert us.
 has_systemd=0
-hash systemctl >/dev/null 2>&1 && has_systemd=1
+if [ -d /run/systemd/system ] && hash systemctl >/dev/null 2>&1 &&
+    systemctl --user cat xcywm.service >/dev/null 2>&1; then
+    has_systemd=1
+fi
 
 if [ "$has_systemd" -eq 1 ]; then
     # Refuse to start a second session on top of an existing one.
