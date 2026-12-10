@@ -445,8 +445,11 @@ pub(crate) fn prepare_child() -> std::io::Result<()> {
             rlim_cur: cur,
             rlim_max: ORIGINAL_NOFILE_MAX.load(Ordering::Relaxed),
         };
+        // Lowering the limit back is a courtesy to the child: if it fails, the
+        // child just keeps the compositor's raised limit, which every program
+        // handles. Nothing else depends on it, so the result is ignored.
         // SAFETY: setrlimit only reads the struct it is handed.
-        unsafe { libc::setrlimit(libc::RLIMIT_NOFILE, &rlim) };
+        let _ = unsafe { libc::setrlimit(libc::RLIMIT_NOFILE, &rlim) };
     }
     // Raw syscall: libc's wrapper needs glibc 2.34. A kernel before 5.11
     // refuses the call, leaving those fds as they were rather than failing the

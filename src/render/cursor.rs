@@ -199,8 +199,10 @@ fn build_xcursor_elements(
     let frame_idx = if cursor_frames.total_duration_ms == 0 {
         0
     } else {
-        let elapsed =
-            state.start_time.elapsed().as_millis() as u32 % cursor_frames.total_duration_ms;
+        // Wrap within one cycle first, in u128, so a session that has run for
+        // more than 49.7 days does not jump the animation when u32 overflows.
+        let elapsed = (state.start_time.elapsed().as_millis()
+            % u128::from(cursor_frames.total_duration_ms)) as u32;
         let mut acc = 0u32;
         let mut idx = 0;
         for (i, &(_, _, delay)) in cursor_frames.frames.iter().enumerate() {

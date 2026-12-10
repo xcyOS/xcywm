@@ -165,8 +165,12 @@ pub fn write(path: &Path, envelope: &SessionEnvelope, fsync: bool) -> std::io::R
     }
     let json = serde_json::to_string_pretty(envelope)?;
 
+    // pid + a per-write counter: two writers in this process (threads, or a
+    // write racing a shutdown save) never share one temporary file.
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let mut tmp = path.as_os_str().to_owned();
-    tmp.push(format!(".{}.tmp", std::process::id()));
+    tmp.push(format!(".{}.{n}.tmp", std::process::id()));
     write_private(Path::new(&tmp), path, json.as_bytes(), fsync)
 }
 

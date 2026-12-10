@@ -299,7 +299,8 @@ impl XcyWm {
     /// expired) while the relaunch itself is still pending.
     pub fn expire_relaunch_fallback_for_test(&mut self, id: SuspendedId) {
         if let Some(p) = self.pending_relaunches.get_mut(&id) {
-            p.fallback_deadline = Instant::now() - Duration::from_secs(1);
+            let now = Instant::now();
+            p.fallback_deadline = now.checked_sub(Duration::from_secs(1)).unwrap_or(now);
         }
     }
 

@@ -12,8 +12,12 @@ use super::protocol::{
     WindowSelector, socket_path,
 };
 
+/// How long `xcywm msg` waits for the compositor to take a request and answer it.
+const IPC_REPLY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
 /// `xcywm msg <...>` subcommands. Variants with optional positionals read when
 /// omitted and write when given.
+
 #[derive(clap::Subcommand, Debug)]
 pub enum Msg {
     /// Dump camera, zoom, and the window inventory.
@@ -385,6 +389,11 @@ pub fn run(msg: &Msg, json: bool) -> Result<(), Box<dyn std::error::Error>> {
 
     let mut stream = UnixStream::connect(&path)
         .map_err(|e| format!("cannot connect to {}: {e}", path.display()))?;
+    // A compositor that is stuck must not hang `xcywm msg` (and every script
+    // behind it) for ever: bound the request and its first reply. A screenshot
+    // is the slowest reply, so the limit leaves it room.
+    stream.set_read_timeout(Some(IPC_REPLY_TIMEOUT))?;
+    stream.set_write_timeout(Some(IPC_REPLY_TIMEOUT))?;
 
     let mut payload = serde_json::to_vec(&request)?;
     payload.push(b'\n');
@@ -417,6 +426,9 @@ pub fn run(msg: &Msg, json: bool) -> Result<(), Box<dyn std::error::Error>> {
             std::process::exit(1);
         }
         reply?;
+        // Events arrive whenever something happens, so the stream itself waits
+        // without a limit once the ack is in.
+        reader.get_ref().set_read_timeout(None)?;
         return stream_events(reader, &mut std::io::stdout(), json);
     }
 
