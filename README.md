@@ -17,13 +17,26 @@ Navigation is built around trackpad gestures, but every gesture has a mouse or k
 Built on [smithay](https://github.com/Smithay/smithay). Inspired by [vxwm](https://codeberg.org/wh1tepearl/vxwm); borrows implementation details from [niri](https://github.com/YaLTeR/niri).
 
 > [!WARNING]
-> This is experimental software, primarily built with AI.
+> xcywm is young and moves fast. Report problems at [xcyOS/xcywm issues](https://github.com/xcyOS/xcywm/issues).
+
+## The xcyOS desktop
+
+xcywm is one half of the default xcyOS desktop:
+
+| piece | what it does |
+| --- | --- |
+| **xcywm** | the compositor: the canvas, windows, input, outputs |
+| [xcyshell](https://github.com/xcyOS/xcyshell) | the shell: bar, launcher, dock, notifications, lock screen, settings |
+| [apps](https://github.com/xcyOS/apps) | xcy-files, xcy-view, xcy-play, xcy-shot |
+| [login](https://github.com/xcyOS/login) | xcy-login, the greetd login screen |
+| [pkgs](https://github.com/xcyOS/pkgs) | the xbps templates that build all of them for Void |
+
+On xcyOS they come together as the `xcyos-xcywm` package. xcywm still works on its own with any
+`wlr-layer-shell` shell or bar.
 
 ## Features
 
 ### Pan & zoom
-
-https://github.com/user-attachments/assets/97c2ff83-acfa-40ec-ae02-b16ad9a47318
 
 Infinite 2D canvas with viewport panning, zoom, and scroll momentum. A quick
 flick carries the viewport smoothly until friction stops it.
@@ -46,8 +59,6 @@ flick carries the viewport smoothly until friction stops it.
 </details>
 
 ### Window navigation
-
-https://github.com/user-attachments/assets/ab80b545-817d-4d9f-beea-d332b3bb3dfa
 
 Jump to the nearest window in any direction. MRU cycling (`Alt-Tab`) with
 hold-to-commit. Zoom-to-fit shows all windows at once. Configurable _anchors_
@@ -76,8 +87,6 @@ trackpads.
 </details>
 
 ### Snapping
-
-https://github.com/user-attachments/assets/6bfc3458-664f-4746-a176-18f40337d94d
 
 Move window with 3-finger doubletap-swipe or `Alt` + drag. Resize with `Alt` + 3-finger swipe. Snapping kicks in as edges approach each other. Drag past the viewport edge and the canvas auto-pans.
 
@@ -115,8 +124,6 @@ an app, navigating — exits it.
 
 ### Touchscreen
 
-https://github.com/user-attachments/assets/35316541-ad39-4c36-95ab-4093bd48c172
-
 Everything works by touch too: pan and zoom the canvas, jump between windows, and
 move or resize windows — even whole window groups — exactly as you would on a
 trackpad.
@@ -140,10 +147,6 @@ trackpad.
 </details>
 
 ### Infinite background
-
-https://github.com/user-attachments/assets/b1581182-5e21-45c8-8559-99ab54bb5093
-
-https://github.com/user-attachments/assets/fb1cd5a1-242c-45d7-b302-952a15aaa24d
 
 The background is part of the canvas — it scrolls and zooms with the viewport,
 not stuck to the screen.
@@ -169,8 +172,6 @@ path = "~/.config/xcywm/bg.glsl"
 ```
 
 ### Window rules
-
-https://github.com/user-attachments/assets/e30e3821-1e84-4f6e-be60-adcb0ee58d3c
 
 Match windows by `app_id` and/or `title` (glob patterns) and control position,
 size, decorations, blur, opacity, key pass-through, and placement — fields
@@ -206,8 +207,6 @@ See [docs/window-rules.md](docs/window-rules.md) for more details.
 
 ### Multi-monitor
 
-https://github.com/user-attachments/assets/3f6cc3a8-a4ed-4d78-80fc-d5a92478c48f
-
 Multiple monitors are independent viewports on the same canvas. An outline on each monitor shows where the
 other monitors' viewports are. Cursor crosses between monitors freely; dragged
 windows teleport to the target viewport's canvas position.
@@ -222,8 +221,6 @@ windows teleport to the target viewport's canvas position.
 
 ### Panels, docks & taskbars
 
-https://github.com/user-attachments/assets/31c235e6-baae-4843-bb43-aca749e41f04
-
 Layer shell surfaces (waybar, fuzzel, mako) work as expected. Docks and taskbars
 see every window — click one and the viewport pans to it and centers it.
 Bookmarks are exported as workspaces over `ext-workspace-v1` — bars that support
@@ -231,8 +228,6 @@ it can list them and click to jump. It's an export for tooling, not real
 workspaces; xcywm is still one canvas.
 
 ### Window suspend & session restore
-
-https://github.com/user-attachments/assets/a91d92bd-55af-4646-8be8-81f35f8f38ca
 
 Close a window and leave a placeholder behind instead of losing it:
 `suspend-window` (`Mod+Shift+Q`) swaps the window for a compositor-drawn
@@ -258,36 +253,23 @@ See [docs/session.md](docs/session.md).
 
 ## Install
 
-On xcyOS, xcywm is the default desktop and is already installed (`xbps-install xcywm` adds it to a system
-that started with another desktop). On other systems, build it from source.
+**xcyOS:** xcywm is the default desktop and is already installed. On a system that started with
+another desktop, `sudo xbps-install xcyos-xcywm` adds the full desktop, or `xbps-install xcywm` the
+compositor alone.
+
+**Void Linux:** the template lives in [xcyOS/pkgs](https://github.com/xcyOS/pkgs) (`srcpkgs/xcywm`);
+build it with `xbps-src pkg xcywm`.
 
 ### Build from source
 
-Requires Rust 1.88+ (edition 2024).
+Requires Rust 1.88+ (edition 2024) and these development packages:
 
-Install build dependencies:
-
-**Fedora:**
-
-```bash
-sudo dnf install libseat-devel libdisplay-info-devel libinput-devel mesa-libgbm-devel libxkbcommon-devel
-```
-
-**Ubuntu/Debian:**
-
-```bash
-sudo apt install libseat-dev libdisplay-info-dev libinput-dev libudev-dev libgbm-dev libxkbcommon-dev libwayland-dev
-```
-
-**Arch Linux:**
-
-```bash
-sudo pacman -S libdisplay-info libinput seatd mesa libxkbcommon
-```
-
-> [!NOTE]
-> Ubuntu 24.04 ships Rust 1.75 which is too old. Install via
-> [rustup](https://rustup.rs/) instead of `apt install rustc`.
+| distribution | packages |
+| --- | --- |
+| Void / xcyOS | `eudev-libudev-devel libxkbcommon-devel libinput-devel libgbm-devel libdisplay-info-devel libseat-devel pixman-devel wayland-devel` |
+| Fedora | `libseat-devel libdisplay-info-devel libinput-devel mesa-libgbm-devel libxkbcommon-devel` |
+| Debian / Ubuntu | `libseat-dev libdisplay-info-dev libinput-dev libudev-dev libgbm-dev libxkbcommon-dev libwayland-dev` |
+| Arch | `libdisplay-info libinput seatd mesa libxkbcommon` |
 
 Then build and install:
 
@@ -295,33 +277,10 @@ Then build and install:
 git clone https://github.com/xcyOS/xcywm.git
 cd xcywm
 make build
-sudo make install
+sudo make install            # SYSTEMD=1 also installs the systemd user units
 ```
 
 To uninstall, run `sudo make uninstall` from the repository.
-
-### Offline build
-
-Every release carries a `xcywm-<version>-vendor.tar.xz` asset holding all Rust
-dependencies plus the `.cargo/config.toml` that points at them, for building
-without network access:
-
-```bash
-sha256sum -c xcywm-<version>-vendor.tar.xz.sha256 &&
-  tar xf xcywm-<version>.tar.gz &&
-  tar xf xcywm-<version>-vendor.tar.xz -C xcywm-<version> &&
-  cd xcywm-<version> &&
-  cargo build --offline --locked --release &&
-  sudo make install
-```
-
-> [!IMPORTANT]
-> The vendor tarball has no top-level directory: it unpacks `vendor/` and
-> `.cargo/` into whatever directory it is extracted in, hence the `-C`. Don't
-> prune `vendor/` either — cargo checksums it against `Cargo.lock`, so dropping
-> a crate you think is unused, or a file inside one, breaks `--offline`.
-
-System build dependencies still come from your distro.
 
 ### Running
 
@@ -364,9 +323,8 @@ Each of these enables or improves a feature:
 which xcywm spawns at startup, exporting `DISPLAY=:N` so X11 clients connect
 transparently — no extra config beyond having the binary in `$PATH`.
 
-- **Arch:** `sudo pacman -S xwayland-satellite`
-- **Fedora:** `sudo dnf install xwayland-satellite`
-- **NixOS:** `pkgs.xwayland-satellite`
+- **xcyOS / Void:** `sudo xbps-install xwayland-satellite` (the xcyOS desktop pulls it in)
+- **Arch / Fedora:** the `xwayland-satellite` package
 - **Debian/Ubuntu:** not yet packaged — `cargo install --locked xwayland-satellite`
 
 If satellite isn't found at startup, xcywm logs a warning and continues without
@@ -394,34 +352,19 @@ autostart = ["waybar", "swaync", "swayosd-server"]
 Every option is documented in **[docs/config.md](docs/config.md)**, generated
 from [`config.reference.toml`](config.reference.toml).
 
-## Example setup
+## Shells and setups
 
-xcywm is just a compositor — everything else is standard Wayland tooling.
-A few ways to get a desktop going on top of it:
+**On xcyOS** the session starts [xcyshell](https://github.com/xcyOS/xcyshell), which knows xcywm
+natively. Other shells are optional choices in `xcy shell`: DankMaterialShell and Noctalia work on
+xcywm through `wlr-layer-shell`, and a classic Waybar + dunst + fuzzel setup is the fallback.
 
-**[`extras/`](extras/)** is an installable starting point — a xcywm
-config, a [Quickshell](https://quickshell.org/) "home dashboard" (time, battery,
-Wi-Fi, Bluetooth, audio, brightness, CPU/RAM, media, tray, power menu) pinned at
-the canvas origin, GLSL shader wallpapers, and helper scripts such as a fuzzel
-spotlight that searches open windows, suspended windows, and apps together, wired
-into a curated setup. Run `extras/install.sh` to try it, or steal pieces.
+**[`extras/`](extras/)** is a standalone starting point for other systems: a config, a
+[Quickshell](https://quickshell.org/) home dashboard pinned at the canvas origin, GLSL shader
+wallpapers, and helper scripts. Run `extras/install.sh` to try it, or take pieces.
 
-**Full Wayland shells** like **noctalia**, **wayle**, and **dank-material-shell**
-are compositor-agnostic and give you a complete desktop out of the box (`xcywm`
-supports the `wlr-layer-shell` protocol), just without compositor-specific features
-— a good newcomer-friendly option.
-
-**Or assemble your own** from standard pieces:
-
-- **waybar** — Status bar / taskbar
-- **crystal-dock** — macOS-style dock
-- **fuzzel / wofi** — App launcher
-- **mako / swaync** — Notifications
-- **swaylock** — Lock screen
-- **swayidle / hypridle** — Idle timeout (lock, suspend)
-- **swayosd** — Volume/brightness OSD
-- **wlr-randr / wdisplays** — Output configuration
-- **COSMIC Settings** — Wi-Fi, Bluetooth, sound (or **nm-applet** + **blueman** + **pavucontrol**)
+**Or assemble your own** from standard Wayland tools: waybar (bar), fuzzel or wofi (launcher), mako
+or swaync (notifications), swaylock and swayidle (lock and idle), swayosd (OSD), wlr-randr or
+wdisplays (outputs).
 
 ## Upstream and credits
 

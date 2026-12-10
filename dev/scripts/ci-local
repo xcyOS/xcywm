@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the same checks as .github/workflows/ci.yml, in the same order.
+# The checks every push must pass (xcyOS runs no hosted CI), in order.
 #
 #     dev/scripts/ci-local              # every stage
 #     dev/scripts/ci-local clippy       # one stage: fmt | lock | clippy | test | soak

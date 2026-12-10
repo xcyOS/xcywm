@@ -44,16 +44,16 @@ cargo fmt                # format (ci-local runs cargo fmt --check)
 
 Use `RUST_LOG=debug cargo run` for smithay/libinput event traces.
 
-### Matching CI before you push
+### Checks before you push
 
-`.github/workflows/ci.yml` is the source of truth, and `dev/scripts/ci-local`
-runs the same commands: format check, lockfile check, clippy, tests, soak.
+`dev/scripts/ci-local` is the source of truth (there is no hosted CI) and
+runs: format check, lockfile check, clippy, tests, soak.
 `dev/scripts/ci-local clippy` runs a single stage (`fmt | lock | clippy | test |
 soak`).
 
-`.github/workflows/nix.yml` separately builds the Nix flake and runs its NixOS
-VM test. Nothing local runs it, so a crate that links a new native library also
-needs that library in `nix/package.nix`.
+xcyOS uses no GitHub Actions and no Nix: a crate that links a new native library
+needs that library in the xbps template's `makedepends` (xcyOS/pkgs,
+`srcpkgs/xcywm/template`).
 
 Bare cargo commands drift from CI in two ways:
 

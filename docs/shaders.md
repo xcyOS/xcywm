@@ -4,7 +4,7 @@ xcywm renders the canvas background using a GLSL fragment shader. You can
 write your own to replace the default dot grid.
 
 > [!TIP]
-> Looking for ready-made shaders, or want to share your own? Browse the [Gallery](https://github.com/malbiruk/driftwm/discussions/143).
+> Ready-made shaders ship in [`extras/wallpapers/`](../extras/wallpapers/). The upstream driftwm community keeps a larger [gallery](https://github.com/malbiruk/driftwm/discussions/143); its shaders work in xcywm unchanged.
 
 ## Your first shader
 
