@@ -1,10 +1,10 @@
 <h1 align="center">xcywm</h1>
-<p align="center">The infinite-canvas Wayland compositor of <a href="https://github.com/xcycx/xcyOS">xcyOS</a>.</p>
+<p align="center">The infinite-canvas Wayland compositor of <a href="https://github.com/xcyOS">xcyOS</a>.</p>
 <p align="center"><a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a></p>
 
 > [!NOTE]
 > xcywm is a fork of [driftwm](https://github.com/malbiruk/driftwm) by Klim Kostiuk, renamed and reworked as
-> the default compositor of xcyOS, paired with [xcyshell](https://github.com/xcycx/xcyshell). All credit for the
+> the default compositor of xcyOS, paired with [xcyshell](https://github.com/xcyOS/xcyshell). All credit for the
 > compositor it grew from goes to driftwm and its contributors; see [NOTICE](NOTICE). Please report xcywm bugs
 > here, not upstream.
 
@@ -292,7 +292,7 @@ sudo pacman -S libdisplay-info libinput seatd mesa libxkbcommon
 Then build and install:
 
 ```bash
-git clone https://github.com/xcycx/xcywm.git
+git clone https://github.com/xcyOS/xcywm.git
 cd xcywm
 make build
 sudo make install

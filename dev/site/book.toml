@@ -9,4 +9,4 @@ src = "src"
 default-theme = "light"
 preferred-dark-theme = "coal"
 additional-css = ["custom.css"]
-git-repository-url = "https://github.com/xcycx/xcywm"
+git-repository-url = "https://github.com/xcyOS/xcywm"
