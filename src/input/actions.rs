@@ -739,6 +739,14 @@ impl XcyWm {
                 self.set_cursor_edge_pan(!self.cursor_edge_pan);
             }
             Action::SetTrackpad(state) => self.set_trackpad(state),
+            Action::PowerOffMonitors => {
+                // Same path as a wlr-output-power client: every output goes
+                // dark and the next input event wakes it (wake_dpms_off_outputs).
+                let outputs: Vec<_> = self.space.outputs().cloned().collect();
+                for output in &outputs {
+                    xcywm::protocols::output_power::OutputPowerHandler::set_dpms(self, output, false);
+                }
+            }
             Action::Quit => {
                 tracing::info!("Quit action triggered — stopping compositor");
                 // Same reason the signal handler does it: this arrives over IPC

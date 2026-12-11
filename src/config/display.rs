@@ -98,6 +98,7 @@ impl fmt::Display for Action {
             Action::ReloadConfig => f.write_str("reload-config"),
             Action::ToggleCursorPan => f.write_str("toggle-cursor-pan"),
             Action::SetTrackpad(state) => write!(f, "set-trackpad {state}"),
+            Action::PowerOffMonitors => f.write_str("power-off-monitors"),
             Action::Quit => f.write_str("quit"),
         }
     }

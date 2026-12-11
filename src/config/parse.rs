@@ -257,6 +257,7 @@ pub fn parse_action(s: &str) -> Result<Action, String> {
             };
             Ok(Action::SetTrackpad(state))
         }
+        "power-off-monitors" => Ok(Action::PowerOffMonitors),
         "quit" => Ok(Action::Quit),
         other => Err(format!("unknown action: {other}")),
     }
@@ -285,6 +286,7 @@ pub const ACTION_NAMES: &[(&str, &str)] = &[
     ("move-to-snap", "move-to-snap up"),
     ("nudge-window", "nudge-window up"),
     ("pan-viewport", "pan-viewport up"),
+    ("power-off-monitors", "power-off-monitors"),
     ("quit", "quit"),
     ("reload-config", "reload-config"),
     ("resize-to-snap", "resize-to-snap right"),
@@ -693,6 +695,7 @@ mod tests {
             Action::ReloadConfig => "reload-config",
             Action::ToggleCursorPan => "toggle-cursor-pan",
             Action::SetTrackpad(_) => "set-trackpad",
+            Action::PowerOffMonitors => "power-off-monitors",
             Action::Quit => "quit",
         }
     }

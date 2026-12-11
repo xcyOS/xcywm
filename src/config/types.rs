@@ -100,6 +100,8 @@ pub enum Action {
     ReloadConfig,
     ToggleCursorPan,
     SetTrackpad(TrackpadState),
+    /// Turn every output off (DPMS); the next input wakes them.
+    PowerOffMonitors,
     Quit,
 }
 
@@ -143,6 +145,7 @@ impl Action {
                 | Action::SwitchLayout(_)
                 | Action::ToggleCursorPan
                 | Action::SetTrackpad(_)
+                | Action::PowerOffMonitors
                 | Action::SendToOutput(_)
                 | Action::ToggleDecoration(_)
         )

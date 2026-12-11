@@ -402,6 +402,7 @@
 # #   reload-config           — hot-reload the config file
 # #   toggle-cursor-pan       — toggle bare-cursor edge-pan (see [navigation.edge_pan])
 # #   set-trackpad on|off|toggle — turn every trackpad on or off for this session
+# #   power-off-monitors      — turn every monitor off; the next key, click or touch wakes them
 # #   quit                    — exit the compositor
 # #   send-to-output <dir>    — move the focused window to the adjacent output
 # #   send-cursor-to-output <dir>  — move the cursor to the adjacent output
