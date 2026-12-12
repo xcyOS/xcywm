@@ -1609,7 +1609,10 @@ fn create_surface(
         );
         1.0
     });
-    let scale = smithay::output::Scale::Fractional(scale_val);
+    let scale = smithay::output::Scale::Fractional(syndr::scale::representable_scale(
+        scale_val,
+        (output_mode.size.w, output_mode.size.h),
+    ));
     let formats = color_formats(output_cfg.map(|c| c.bit_depth).unwrap_or_default());
     let transform = output_cfg
         .and_then(|c| c.transform)

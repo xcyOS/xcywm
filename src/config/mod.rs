@@ -1,5 +1,7 @@
 mod defaults;
 mod display;
+pub mod layers;
+pub mod schema;
 
 mod parse;
 mod parse_helpers;
@@ -508,21 +510,20 @@ impl Config {
 
     /// Like `load_from` but returns config file warnings alongside the config.
     pub fn load_from_collect(config_path: &std::path::Path) -> (Self, Vec<String>) {
-        let (raw, mut warnings) = match std::fs::read_to_string(config_path) {
-            Ok(contents) => {
+        let (raw, mut warnings) = match layers::read_layered(config_path, &layers::settings_path())
+        {
+            Ok((contents, layer_warning)) => {
                 tracing::info!("Loaded config from {}", config_path.display());
+                let mut warnings: Vec<String> = layer_warning.into_iter().collect();
                 match ::toml::from_str::<ConfigFile>(&contents) {
-                    Ok(cf) => (cf, vec![]),
+                    Ok(cf) => (cf, warnings),
                     Err(e) => {
                         let msg = format!("config error: {e}");
                         tracing::error!("{msg}");
-                        (ConfigFile::default(), vec![msg])
+                        warnings.push(msg);
+                        (ConfigFile::default(), warnings)
                     }
                 }
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                tracing::info!("No config file found, using defaults");
-                (ConfigFile::default(), vec![])
             }
             Err(e) => {
                 let msg = format!("config: failed to read {}: {e}", config_path.display());
@@ -539,13 +540,10 @@ impl Config {
     /// read or parse failure; `Ok` carries the non-fatal value warnings. A missing
     /// file is not a failure: the compositor runs on built-in defaults.
     pub fn check_from(path: &std::path::Path) -> Result<Vec<String>, String> {
-        let contents = match std::fs::read_to_string(path) {
-            Ok(contents) => contents,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
-            Err(e) => return Err(format!("config: failed to read {}: {e}", path.display())),
-        };
+        let (contents, layer_warning) = layers::read_layered(path, &layers::settings_path())
+            .map_err(|e| format!("config: failed to read {}: {e}", path.display()))?;
         Self::from_toml_collect(&contents)
-            .map(|(_, warnings)| warnings)
+            .map(|(_, warnings)| layer_warning.into_iter().chain(warnings).collect())
             .map_err(|e| format!("config error: {e}"))
     }
 
