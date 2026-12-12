@@ -2146,3 +2146,11 @@ fn system_config_tier_follows_xdg_config_dirs_in_order() {
         vec![PathBuf::from("/etc/xdg/syndr/config.toml")]
     );
 }
+
+#[test]
+fn explicit_sync_is_on_unless_turned_off() {
+    let (config, _) = Config::from_toml_collect("").unwrap();
+    assert!(config.backend.explicit_sync);
+    let (config, _) = Config::from_toml_collect("[backend]\nexplicit_sync = false").unwrap();
+    assert!(!config.backend.explicit_sync);
+}

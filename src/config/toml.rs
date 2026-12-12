@@ -49,6 +49,7 @@ pub(super) struct BackendFileConfig {
     pub disable_direct_scanout: Option<bool>,
     pub disable_hardware_cursor: Option<bool>,
     pub max_capture_fps: Option<u32>,
+    pub explicit_sync: Option<bool>,
 }
 
 #[derive(Serialize, Deserialize, Default)]

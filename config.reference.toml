@@ -689,6 +689,9 @@
                                      # (0 = none; 30 or 60 trims the cost while
                                      # gaming and streaming); screenshots are
                                      # never capped
+# explicit_sync = true               # offer linux-drm-syncobj-v1 where the
+                                     # driver supports it (needed for smooth
+                                     # NVIDIA clients); false only to debug
 
 [output.outline]
 # color = "#ffffff"           # outline color for other monitors' viewports

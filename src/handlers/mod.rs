@@ -230,6 +230,12 @@ impl TabletSeatHandler for Syndr {
     }
 }
 
+impl smithay::wayland::drm_syncobj::DrmSyncobjHandler for Syndr {
+    fn drm_syncobj_state(&mut self) -> Option<&mut smithay::wayland::drm_syncobj::DrmSyncobjState> {
+        self.syncobj_state.as_mut()
+    }
+}
+
 impl DmabufHandler for Syndr {
     fn dmabuf_state(&mut self) -> &mut DmabufState {
         &mut self.dmabuf_state

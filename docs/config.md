@@ -1244,6 +1244,12 @@ Default: `0`
 
 FPS cap for screen recording and casting (0 = none; 30 or 60 trims the cost while gaming and streaming); screenshots are never capped
 
+### `explicit_sync`
+
+Default: `true`
+
+offer linux-drm-syncobj-v1 where the driver supports it (needed for smooth NVIDIA clients); false only to debug
+
 ## `[output.outline]`
 
 ### `color`

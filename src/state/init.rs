@@ -311,6 +311,7 @@ impl Syndr {
             resize_captures: Default::default(),
             resize_crossfades: HashMap::new(),
             dmabuf_state: DmabufState::new(),
+            syncobj_state: None,
             dmabuf_global: None,
             render_device: None,
             render_dmabuf_formats: None,

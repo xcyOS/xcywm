@@ -782,6 +782,7 @@ pub fn init_udev(
         .dmabuf_state
         .create_global_with_default_feedback::<Syndr>(&data.display_handle, &default_feedback);
     data.dmabuf_global = Some(dmabuf_global);
+    init_explicit_sync(data, drm.device_fd());
 
     // 5. Set up libinput
     let libinput_session = LibinputSessionInterface::from(session.clone());
@@ -1325,6 +1326,27 @@ fn pick_max_mode(modes: &[control::Mode]) -> Option<control::Mode> {
             (w as u64 * h as u64, m.vrefresh() as u64)
         })
         .copied()
+}
+
+/// Expose linux-drm-syncobj-v1 on drivers that can wait on syncobj points
+/// through an eventfd. Explicit sync is what NVIDIA's driver is built around:
+/// without it, its Vulkan and EGL clients get implicit-sync fallbacks that show
+/// as flicker and uneven frame pacing.
+fn init_explicit_sync(data: &mut Syndr, device: &DrmDeviceFd) {
+    use smithay::wayland::drm_syncobj::{DrmSyncobjState, supports_syncobj_eventfd};
+    if !data.config.backend.explicit_sync {
+        tracing::info!("explicit sync disabled by [backend] explicit_sync = false");
+        return;
+    }
+    if !supports_syncobj_eventfd(device) {
+        tracing::info!("explicit sync unavailable: the DRM device lacks syncobj eventfd");
+        return;
+    }
+    data.syncobj_state = Some(DrmSyncobjState::new::<Syndr>(
+        &data.display_handle,
+        device.clone(),
+    ));
+    tracing::info!("explicit sync (linux-drm-syncobj-v1) enabled");
 }
 
 /// The mode the EDID marks MODE_TYPE_PREFERRED, else the highest-resolution

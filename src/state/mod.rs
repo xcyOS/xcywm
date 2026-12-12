@@ -861,6 +861,9 @@ pub struct Syndr {
 
     pub dmabuf_state: DmabufState,
     pub dmabuf_global: Option<DmabufGlobal>,
+    /// linux-drm-syncobj-v1, bound to the primary DRM device; `None` on winit
+    /// and on drivers without syncobj eventfd support.
+    pub syncobj_state: Option<smithay::wayland::drm_syncobj::DrmSyncobjState>,
     /// DRM render-node `dev_t` and DMA-BUF formats. `None` on winit (nested
     /// compositor has no direct DRM device). Used by ext-image-copy-capture.
     pub render_device: Option<u64>,

@@ -1180,6 +1180,9 @@ pub struct BackendConfig {
     /// re-composite a capture forces, which otherwise rides the compositor's
     /// render rate and competes with a fullscreen client behind it.
     pub max_capture_fps: u32,
+    /// Offer linux-drm-syncobj-v1 when the DRM device supports syncobj
+    /// eventfds. Off only to rule it out while debugging.
+    pub explicit_sync: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
