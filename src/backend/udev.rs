@@ -60,6 +60,26 @@ const SUPPORTED_COLOR_FORMATS: &[Fourcc] = &[
     Fourcc::Abgr8888,
 ];
 
+/// 10 bpc first, then the 8 bpc set: DrmCompositor tests formats in order, so
+/// a driver, plane or link that can't carry 10 bits lands on 8 by itself.
+const TEN_BIT_COLOR_FORMATS: &[Fourcc] = &[
+    Fourcc::Xrgb2101010,
+    Fourcc::Xbgr2101010,
+    Fourcc::Argb2101010,
+    Fourcc::Abgr2101010,
+    Fourcc::Xrgb8888,
+    Fourcc::Xbgr8888,
+    Fourcc::Argb8888,
+    Fourcc::Abgr8888,
+];
+
+fn color_formats(depth: syndr::config::BitDepth) -> &'static [Fourcc] {
+    match depth {
+        syndr::config::BitDepth::Eight => SUPPORTED_COLOR_FORMATS,
+        syndr::config::BitDepth::Ten => TEN_BIT_COLOR_FORMATS,
+    }
+}
+
 type GbmDrmCompositor = DrmCompositor<
     GbmAllocator<DrmDeviceFd>,
     GbmFramebufferExporter<DrmDeviceFd>,
@@ -1495,6 +1515,30 @@ fn create_surface(
         connector.interface_id()
     );
 
+    let edid = smithay_drm_extras::display_info::for_connector(drm, connector.handle());
+    let make = edid
+        .as_ref()
+        .and_then(|i| i.make())
+        .unwrap_or_else(|| "Unknown".to_string());
+    let model = edid
+        .as_ref()
+        .and_then(|i| i.model())
+        .unwrap_or_else(|| connector_name.clone());
+    let serial_number = edid.as_ref().and_then(|i| i.serial()).unwrap_or_default();
+    // Before the config lookup, so an entry naming the monitor finds it.
+    syndr::config::register_output_identity(
+        &connector_name,
+        syndr::config::OutputIdentity {
+            make: make.clone(),
+            model: model.clone(),
+            serial: serial_number.clone(),
+        },
+    );
+    tracing::info!(
+        "Output {connector_name}: {make} {model} {serial_number} \
+         ([[outputs]] name can be this, \"{make} {model}\" or \"{model}\")"
+    );
+
     let output_cfg = state.config.output_config(&connector_name);
 
     let config_mode = output_cfg
@@ -1542,16 +1586,6 @@ fn create_surface(
     };
 
     let (phys_w, phys_h) = connector.size().unwrap_or((0, 0));
-    let edid = smithay_drm_extras::display_info::for_connector(drm, connector.handle());
-    let make = edid
-        .as_ref()
-        .and_then(|i| i.make())
-        .unwrap_or_else(|| "Unknown".to_string());
-    let model = edid
-        .as_ref()
-        .and_then(|i| i.model())
-        .unwrap_or_else(|| connector_name.clone());
-    let serial_number = edid.as_ref().and_then(|i| i.serial()).unwrap_or_default();
     let output = Output::new(
         connector_name.clone(),
         PhysicalProperties {
@@ -1576,6 +1610,7 @@ fn create_surface(
         1.0
     });
     let scale = smithay::output::Scale::Fractional(scale_val);
+    let formats = color_formats(output_cfg.map(|c| c.bit_depth).unwrap_or_default());
     let transform = output_cfg
         .and_then(|c| c.transform)
         .unwrap_or(Transform::Normal);
@@ -1595,7 +1630,7 @@ fn create_surface(
         None,
         allocator.clone(),
         GbmFramebufferExporter::new(gbm.clone(), None.into()),
-        SUPPORTED_COLOR_FORMATS.iter().copied(),
+        formats.iter().copied(),
         render_formats.iter().copied(),
         drm.cursor_size(),
         Some(gbm.clone()),
@@ -1626,7 +1661,7 @@ fn create_surface(
                 None,
                 allocator,
                 GbmFramebufferExporter::new(gbm.clone(), None.into()),
-                SUPPORTED_COLOR_FORMATS.iter().copied(),
+                formats.iter().copied(),
                 fallback_formats,
                 drm.cursor_size(),
                 Some(gbm.clone()),
@@ -1639,6 +1674,11 @@ fn create_surface(
             }
         }
     };
+
+    tracing::info!(
+        "Output {connector_name}: scanout format {:?}",
+        compositor.format()
+    );
 
     let gamma_props = GammaProps::new(drm, crtc);
     if gamma_props.is_none() {
@@ -1825,6 +1865,72 @@ fn report_fence_failure(output: &Output, what: &str, first: bool) {
     );
 }
 
+/// What the connector said about VRR, read once per output: the property read
+/// is an ioctl, and an unsupported monitor would otherwise pay it every frame.
+struct VrrCapability(std::cell::Cell<smithay::backend::drm::VrrSupport>);
+
+/// Turn VRR on or off for the next frame to match the output's `vrr` mode.
+///
+/// `fullscreen` follows the visual cover rather than the stage, so the switch
+/// lands when the window fills the screen, not when its animation starts. A
+/// connector that can only change VRR with a modeset is left alone outside
+/// `on`, where the switch happens once: toggling it per fullscreen would
+/// blank the screen each time.
+fn sync_vrr(data: &Syndr, compositor: &mut GbmDrmCompositor, output: &Output) {
+    use smithay::backend::drm::VrrSupport;
+    let mode = data
+        .config
+        .output_config(&output.name())
+        .map(|c| c.vrr)
+        .unwrap_or_default();
+    let wanted = mode.wanted(data.is_output_visually_fullscreen(output));
+    if wanted == compositor.vrr_enabled() {
+        return;
+    }
+    let capability = output.user_data().get_or_insert(|| {
+        let support = compositor
+            .surface()
+            .current_connectors()
+            .into_iter()
+            .map(|conn| {
+                compositor
+                    .vrr_supported(conn)
+                    .unwrap_or(VrrSupport::NotSupported)
+            })
+            .min_by_key(|s| match s {
+                VrrSupport::NotSupported => 0,
+                VrrSupport::RequiresModeset => 1,
+                VrrSupport::Supported => 2,
+            })
+            .unwrap_or(VrrSupport::NotSupported);
+        if wanted {
+            tracing::info!("Output {}: VRR support {support:?}", output.name());
+        }
+        VrrCapability(std::cell::Cell::new(support))
+    });
+    let support = capability.0.get();
+    let allowed = match support {
+        VrrSupport::Supported => true,
+        VrrSupport::RequiresModeset => !wanted || mode == syndr::config::VrrMode::On,
+        VrrSupport::NotSupported => !wanted,
+    };
+    if !allowed {
+        return;
+    }
+    match compositor.use_vrr(wanted) {
+        Ok(()) => tracing::info!(
+            "Output {}: VRR {}",
+            output.name(),
+            if wanted { "on" } else { "off" }
+        ),
+        Err(err) => {
+            // Once: treat the connector as unsupported rather than retry each frame.
+            tracing::warn!("Output {}: switching VRR failed: {err}", output.name());
+            capability.0.set(VrrSupport::NotSupported);
+        }
+    }
+}
+
 /// Render a single frame and queue it to the DRM compositor.
 fn render_frame(
     data: &mut Syndr,
@@ -1851,6 +1957,8 @@ fn render_frame(
 
     // Flush Wayland clients
     data.display_handle.flush_clients().ok();
+
+    sync_vrr(data, compositor, output);
 
     let (camera_moved, zoom_changed, bg_animated) =
         crate::render::prepare_background_frame(data, output, std::time::Instant::now());

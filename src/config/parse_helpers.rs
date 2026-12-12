@@ -15,9 +15,9 @@ use super::toml::{
     WindowRuleFile,
 };
 use super::types::{
-    BackendConfig, DecorationConfig, DecorationMode, EffectsConfig, FocusPlacement, FontWeight,
-    HotCorners, ModKey, OutputConfig, OutputMode, OutputOutlineSettings, OutputPosition, PassList,
-    Pattern, RestoreWindows, TitleAlign, WidgetKind, WindowRule,
+    BackendConfig, BitDepth, DecorationConfig, DecorationMode, EffectsConfig, FocusPlacement,
+    FontWeight, HotCorners, ModKey, OutputConfig, OutputMode, OutputOutlineSettings,
+    OutputPosition, PassList, Pattern, RestoreWindows, TitleAlign, VrrMode, WidgetKind, WindowRule,
 };
 
 /// How actionable a config warning is. The error bar has room for one message,
@@ -810,6 +810,38 @@ pub(super) fn parse_output_rule(
         valid
     });
 
+    // Warn-and-default, like focus_placement: a typo must not cost the entry.
+    let vrr = match r.vrr.as_deref() {
+        None | Some("off") => VrrMode::Off,
+        Some("on") => VrrMode::On,
+        Some("fullscreen") => VrrMode::Fullscreen,
+        Some(other) => {
+            collect_warn(
+                errors,
+                format!(
+                    "config: unknown [[outputs]] vrr '{other}' for '{}' (off, on, \
+                     fullscreen), using off",
+                    r.name
+                ),
+            );
+            VrrMode::Off
+        }
+    };
+    let bit_depth = match r.bit_depth {
+        None | Some(8) => BitDepth::Eight,
+        Some(10) => BitDepth::Ten,
+        Some(other) => {
+            collect_warn(
+                errors,
+                format!(
+                    "config: [[outputs]] bit_depth {other} for '{}' must be 8 or 10, using 8",
+                    r.name
+                ),
+            );
+            BitDepth::Eight
+        }
+    };
+
     Ok(OutputConfig {
         name: r.name,
         scale,
@@ -819,6 +851,8 @@ pub(super) fn parse_output_rule(
         hot_corners,
         focus_placement,
         outer_gap,
+        vrr,
+        bit_depth,
     })
 }
 

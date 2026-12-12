@@ -459,6 +459,8 @@ pub(super) struct OutputRuleFile {
     pub hot_corners: Option<HotCornersFile>,
     pub focus_placement: Option<String>,
     pub outer_gap: Option<f64>,
+    pub vrr: Option<String>,
+    pub bit_depth: Option<u32>,
 }
 
 #[derive(Serialize, Deserialize, Default)]
