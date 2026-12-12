@@ -6,10 +6,25 @@ use smithay::input::keyboard::XkbConfig;
 use super::{ErrorSource, Syndr, output_state};
 
 impl Syndr {
+    /// The config file and its settings layer, as reload reads them.
+    pub fn config_files(&self) -> (std::path::PathBuf, std::path::PathBuf) {
+        self.config_files_override.clone().unwrap_or_else(|| {
+            (
+                syndr::config::effective_config_path(),
+                syndr::config::layers::settings_path(),
+            )
+        })
+    }
+
     pub fn reload_config(&mut self) {
-        let config_path = syndr::config::effective_config_path();
-        let contents = match std::fs::read_to_string(&config_path) {
-            Ok(c) => c,
+        let (config_path, settings_path) = self.config_files();
+        let contents = match syndr::config::layers::read_layered(&config_path, &settings_path) {
+            Ok((c, layer_warning)) => {
+                if let Some(w) = layer_warning {
+                    tracing::warn!("{w}");
+                }
+                c
+            }
             Err(e) => {
                 tracing::error!(
                     "Config reload: failed to read {}: {e}",
@@ -356,6 +371,11 @@ impl Syndr {
 
             // Missing field reverts to 1.0.
             let want_scale = cfg.and_then(|c| c.scale).unwrap_or(1.0);
+            let mode_size = output
+                .current_mode()
+                .map(|m| (m.size.w, m.size.h))
+                .unwrap_or((0, 0));
+            let want_scale = syndr::scale::representable_scale(want_scale, mode_size);
             let cur_scale = output.current_scale().fractional_scale();
             let new_scale = if !backend_owned && (cur_scale - want_scale).abs() > f64::EPSILON {
                 Some(smithay::output::Scale::Fractional(want_scale))
