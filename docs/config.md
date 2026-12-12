@@ -1270,7 +1270,7 @@ Per-monitor settings, matched by connector name (see `wlr-randr` or the startup 
 
 `name = "*"` matches every output without its own entry; its `position` is ignored (always "auto"). An exact entry replaces it wholesale: fields don't merge.
 
-`mode`: "preferred" (the default, and the safe choice), "max" (highest resolution, then refresh), "WxH" (an advertised mode, else preferred) or "WxH@Hz" (forced, with a generated modeline if the monitor doesn't advertise it; some panels reject it).
+`mode`: "preferred" (the default, and the safe choice: the monitor's preferred resolution at its highest advertised refresh, falling back to the exact preferred mode if the kernel rejects it), "max" (highest resolution, then refresh), "WxH" (an advertised mode, else preferred) or "WxH@Hz" (forced, with a generated modeline if the monitor doesn't advertise it; some panels reject it).
 
 Supported fields:
 

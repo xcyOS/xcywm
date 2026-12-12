@@ -1327,9 +1327,9 @@ fn pick_max_mode(modes: &[control::Mode]) -> Option<control::Mode> {
         .copied()
 }
 
-/// Pick the best mode for a connector: prefer MODE_TYPE_PREFERRED,
-/// fall back to the highest-resolution mode.
-fn pick_preferred_mode(modes: &[control::Mode]) -> Option<control::Mode> {
+/// The mode the EDID marks MODE_TYPE_PREFERRED, else the highest-resolution
+/// mode. Kept as the fallback when the higher-refresh pick is rejected.
+fn pick_edid_preferred_mode(modes: &[control::Mode]) -> Option<control::Mode> {
     if let Some(preferred) = modes
         .iter()
         .find(|m| m.mode_type().contains(control::ModeTypeFlags::PREFERRED))
@@ -1337,6 +1337,33 @@ fn pick_preferred_mode(modes: &[control::Mode]) -> Option<control::Mode> {
         return Some(*preferred);
     }
     pick_max_mode(modes)
+}
+
+/// The preferred resolution at its highest progressive refresh rate.
+///
+/// High-refresh monitors commonly mark a 60 Hz mode as preferred (a 5K2K
+/// EDID may flag 5120x2160@60 preferred next to @180), so taking
+/// the flag literally leaves them at 60 Hz until configured. The kernel only
+/// lists modes the link can carry, so the faster sibling is as safe to pick.
+fn pick_preferred_mode(modes: &[control::Mode]) -> Option<control::Mode> {
+    let preferred = pick_edid_preferred_mode(modes)?;
+    modes
+        .iter()
+        .filter(|m| m.size() == preferred.size())
+        .filter(|m| !m.flags().contains(control::ModeFlags::INTERLACE))
+        .max_by_key(|m| (refresh_mhz(m), m == &&preferred))
+        .copied()
+        .or(Some(preferred))
+}
+
+/// Refresh in mHz from the timings; `vrefresh()` rounds, and two modes at
+/// 59.94 and 60 Hz would tie on it.
+fn refresh_mhz(mode: &control::Mode) -> u64 {
+    let (htotal, vtotal) = (mode.hsync().2 as u64, mode.vsync().2 as u64);
+    if htotal == 0 || vtotal == 0 {
+        return mode.vrefresh() as u64 * 1000;
+    }
+    mode.clock() as u64 * 1_000_000 / (htotal * vtotal)
 }
 
 /// Where a chosen mode came from. `SynthesizedCvt` modes haven't been
@@ -1467,11 +1494,14 @@ fn create_surface(
 
     let (drm_surface, mode) = match drm.create_surface(crtc, mode, &[connector.handle()]) {
         Ok(s) => (s, mode),
-        Err(e) if mode_source == ModeSource::SynthesizedCvt => {
+        Err(e)
+            if mode_source == ModeSource::SynthesizedCvt
+                || pick_edid_preferred_mode(connector.modes()).is_some_and(|p| p != mode) =>
+        {
             tracing::error!(
-                "Output {connector_name}: synthesized CVT mode rejected by kernel ({e}), falling back to preferred"
+                "Output {connector_name}: mode rejected by kernel ({e}), falling back to the EDID-preferred mode"
             );
-            let Some(fallback) = pick_preferred_mode(connector.modes()) else {
+            let Some(fallback) = pick_edid_preferred_mode(connector.modes()) else {
                 tracing::warn!("Output {connector_name}: reports no modes to fall back to");
                 return None;
             };
@@ -2307,6 +2337,69 @@ mod tests {
     use std::io::Write;
     use std::num::NonZeroU32;
     use std::os::unix::net::UnixStream;
+
+    fn edid_mode(w: u16, h: u16, hz: u32, preferred: bool, interlace: bool) -> control::Mode {
+        let mut raw = cvt::synth_cvt(w, h, hz).unwrap();
+        raw.type_ = drm_ffi::DRM_MODE_TYPE_DRIVER
+            | if preferred {
+                drm_ffi::DRM_MODE_TYPE_PREFERRED
+            } else {
+                0
+            };
+        if interlace {
+            raw.flags |= drm_ffi::DRM_MODE_FLAG_INTERLACE;
+        }
+        control::Mode::from(raw)
+    }
+
+    fn summary(m: control::Mode) -> (u16, u16, u32) {
+        (m.size().0, m.size().1, m.vrefresh())
+    }
+
+    #[test]
+    fn preferred_takes_the_preferred_resolution_at_its_highest_refresh() {
+        // Odyssey G7 G75F style: 60 Hz flagged preferred, 180 Hz alongside.
+        let modes = [
+            edid_mode(5120, 2160, 60, true, false),
+            edid_mode(5120, 2160, 120, false, false),
+            edid_mode(5120, 2160, 180, false, false),
+            edid_mode(3840, 2160, 240, false, false),
+            edid_mode(2560, 1440, 60, false, false),
+        ];
+        assert_eq!(
+            summary(pick_preferred_mode(&modes).unwrap()),
+            (5120, 2160, 180)
+        );
+        assert_eq!(
+            summary(pick_edid_preferred_mode(&modes).unwrap()),
+            (5120, 2160, 60)
+        );
+    }
+
+    #[test]
+    fn preferred_skips_interlaced_modes() {
+        let modes = [
+            edid_mode(1920, 1080, 60, true, false),
+            edid_mode(1920, 1080, 120, false, true),
+        ];
+        assert_eq!(
+            summary(pick_preferred_mode(&modes).unwrap()),
+            (1920, 1080, 60)
+        );
+    }
+
+    #[test]
+    fn preferred_without_a_flag_falls_back_to_the_largest_mode() {
+        let modes = [
+            edid_mode(1920, 1080, 144, false, false),
+            edid_mode(2560, 1440, 60, false, false),
+            edid_mode(2560, 1440, 75, false, false),
+        ];
+        assert_eq!(
+            summary(pick_preferred_mode(&modes).unwrap()),
+            (2560, 1440, 75)
+        );
+    }
 
     #[test]
     fn only_einval_is_einval() {
