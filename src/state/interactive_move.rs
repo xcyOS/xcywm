@@ -9,9 +9,9 @@ use smithay::wayland::seat::WaylandFocus;
 
 use crate::grabs::ResizeState;
 
-use super::{ClusterMember, StageWindow, XcyWm};
+use super::{ClusterMember, StageWindow, Syndr};
 
-impl XcyWm {
+impl Syndr {
     /// Take every output's viewport out of flight — camera target, zoom target,
     /// zoom anchor and momentum — and record `target` as under a fresh
     /// interactive move grab. Called at grab install (not first motion) so a

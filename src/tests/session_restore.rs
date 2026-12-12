@@ -16,10 +16,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
 use smithay::utils::{Point, Rectangle, SERIAL_COUNTER, Size};
+use syndr::config::{Config, RestoreWindows};
+use syndr::desktop_entry::DesktopEntryCache;
+use syndr::session::{self, Origin, SessionEntry, SessionEnvelope, SessionOutput};
 use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
-use xcywm::config::{Config, RestoreWindows};
-use xcywm::desktop_entry::DesktopEntryCache;
-use xcywm::session::{self, Origin, SessionEntry, SessionEnvelope, SessionOutput};
 
 use crate::decorations::DecorationHit;
 use crate::input::DecoTarget;
@@ -127,7 +127,7 @@ fn entry(id: u64, app: &str, origin: Origin) -> SessionEntry {
 }
 
 /// A flush records live windows (`restore_windows = true`), then a fresh
-/// `XcyWm` materializes them in z-order at their exact rects with `Quit`
+/// `Syndr` materializes them in z-order at their exact rects with `Quit`
 /// origin.
 #[test]
 fn quit_serialize_round_trip() {
@@ -522,7 +522,7 @@ fn a_stand_in_past_the_cap_is_saved_at_the_cap() {
     let saved = session::read(&path);
     assert_eq!(saved.entries[0].size, [cap, cap]);
     let body = chrome.content_size(Size::from((cap, cap)));
-    let (x, y) = xcywm::canvas::content_to_rule(Point::from((100, 100)), body, chrome);
+    let (x, y) = syndr::canvas::content_to_rule(Point::from((100, 100)), body, chrome);
     assert_eq!(saved.entries[0].position, [x, y]);
     f.state().dismiss_suspended(sid);
 }
@@ -1295,7 +1295,7 @@ fn center_seed_restores_the_framed_viewport() {
     let logical = Size::from((1920, 1080));
     let camera = Point::from((-1234.0, -5678.0));
     let zoom = 0.75;
-    let (x, y) = xcywm::canvas::viewport_center(camera, zoom, logical);
+    let (x, y) = syndr::canvas::viewport_center(camera, zoom, logical);
 
     let saved = HashMap::from([(
         "HEADLESS-1".to_string(),
@@ -1491,7 +1491,7 @@ fn v2_session_entry_round_trips_unchanged() {
 }
 
 /// A version this build doesn't recognize (too new, or garbled) is
-/// quarantined at the `XcyWm::load_session` boundary, not just at the
+/// quarantined at the `Syndr::load_session` boundary, not just at the
 /// lower-level `session::read` the lib-crate unit tests already cover:
 /// nothing materializes, and the bad file is renamed aside rather than
 /// silently misread.
@@ -2238,7 +2238,7 @@ fn create_and_dismiss_arm_the_debounce() {
 
     // Suspend → convert.
     f.state()
-        .execute_action(&xcywm::config::Action::SuspendWindow);
+        .execute_action(&syndr::config::Action::SuspendWindow);
     f.client(id).window(&surface).destroy();
     f.roundtrip(id);
     f.dispatch();
@@ -2515,8 +2515,8 @@ fn a_debounce_armed_before_a_kill_flushes_without_the_killed_window() {
     let serial = SERIAL_COUNTER.next_serial();
     f.state().raise_and_focus(&beta, serial);
     f.state()
-        .execute_action(&xcywm::config::Action::NudgeWindow(
-            xcywm::config::Direction::Right,
+        .execute_action(&syndr::config::Action::NudgeWindow(
+            syndr::config::Direction::Right,
         ));
     assert!(
         f.state().session_store_dirty(),
@@ -2607,7 +2607,7 @@ fn csd_flag_round_trips_through_session() {
         f.state().raise_and_focus(&window, serial);
         let surface = f.client(id).state.windows[0].surface.clone();
         f.state()
-            .execute_action(&xcywm::config::Action::SuspendWindow);
+            .execute_action(&syndr::config::Action::SuspendWindow);
         f.client(id).window(&surface).destroy();
         f.roundtrip(id);
         f.dispatch();
@@ -2941,7 +2941,7 @@ fn restore_windows_false_rule_still_saves_an_explicit_stand_in() {
     let serial = SERIAL_COUNTER.next_serial();
     f.state().raise_and_focus(&window, serial);
     f.state()
-        .execute_action(&xcywm::config::Action::SuspendWindow);
+        .execute_action(&syndr::config::Action::SuspendWindow);
     f.client(id).window(&surface).destroy();
     f.roundtrip(id);
     f.dispatch();

@@ -7,8 +7,8 @@ from conftest import WaitTimeout
 
 pytestmark = pytest.mark.vm_only("the nested script is the guest's copy of dev/scripts")
 
-NESTED = "NESTED_BIN=/usr/local/bin/xcywm /mnt/scripts/nested"
-STATE = '"$XDG_RUNTIME_DIR/xcywm/state"'
+NESTED = "NESTED_BIN=/usr/local/bin/syndr /mnt/scripts/nested"
+STATE = '"$XDG_RUNTIME_DIR/syndr/state"'
 # The view the nest parks at, which no step gives the session.
 NEST_VIEW = (300, -200, 0.5)
 

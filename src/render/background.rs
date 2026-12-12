@@ -8,7 +8,7 @@ use smithay::backend::renderer::gles::{
 use smithay::output::Output;
 use smithay::utils::{Logical, Physical, Point, Rectangle, Size};
 
-use xcywm::config::BackgroundKind;
+use syndr::config::BackgroundKind;
 
 use super::elements::{OutputRenderElements, TileShaderElement};
 use super::shaders::{
@@ -196,7 +196,7 @@ impl BackgroundElement {
 /// Reads `output`'s view velocity but never samples it: this also runs for a
 /// re-created element mid-frame, which must not count as a frame of its own.
 pub fn update_background_element(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     output: &Output,
     cur_camera: Point<f64, Logical>,
     cur_zoom: f64,
@@ -271,7 +271,7 @@ pub fn update_background_element(
 /// against the view the previous frame drew. Once per composed frame and from
 /// nowhere else — a capture must never move an output's sample.
 pub fn prepare_background_frame(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     output: &Output,
     now: Instant,
 ) -> (bool, bool, bool) {
@@ -293,7 +293,7 @@ pub fn prepare_background_frame(
 /// Called at startup and on config reload (lazy re-init).
 /// On failure, falls back to `DEFAULT_SHADER` — never leaves background uninitialized.
 pub fn init_background(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -361,7 +361,7 @@ pub fn init_background(
 /// `type = "none"`: cache a [`BgKind::None`] sentinel so the lazy re-init stops
 /// re-firing. Reset shader-mode flags so a prior animated bg stops forcing
 /// per-frame redraws.
-fn init_none_bg(state: &mut crate::state::XcyWm, output_name: &str) {
+fn init_none_bg(state: &mut crate::state::Syndr, output_name: &str) {
     state.render.background_is_animated = false;
     state.render.background_uses_camera = false;
     state.render.background_uses_zoom = false;
@@ -382,7 +382,7 @@ fn is_tiff_path(path: &str) -> bool {
 }
 
 fn tile_chunks_or_shader_fallback(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -401,7 +401,7 @@ fn tile_chunks_or_shader_fallback(
 /// Tiles load lazily — first ~5-10 frames after init/reload render blank
 /// until the budget fills the visible set (no coarser-LOD fallback cold).
 fn init_tile_chunks_bg(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     path: &str,
     output_name: &str,
@@ -467,7 +467,7 @@ enum ShaderBakeOutcome {
 /// `cache_shader` dispatch for a `Shader` background. Failed and ineligible
 /// both fall through to `init_shader_bg` so the screen is never blank.
 fn shader_chunks_or_live(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -484,7 +484,7 @@ fn shader_chunks_or_live(
 }
 
 fn try_init_shader_chunks(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     output_name: &str,
     path: &str,
@@ -561,7 +561,7 @@ fn try_init_shader_chunks(
 /// report the image error (the image is what the user asked for). Always
 /// returns a verdict (the image is loaded fresh per call, never cached).
 fn texture_or_shader_fallback(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -586,7 +586,7 @@ enum TextureBgMode {
 /// `Ok` on success. On failure the caller falls back to shader mode; the error
 /// string is surfaced on the error bar.
 fn try_init_texture_bg(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -678,7 +678,7 @@ fn try_init_texture_bg(
 /// back to the dot grid — not the user's source, which samples an unbound `tex`
 /// and would just draw black.
 fn textured_shader_or_fallback(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -697,7 +697,7 @@ fn textured_shader_or_fallback(
 /// Compiled per output (no shared program slot), so it always returns a fresh
 /// verdict — never the cache-hit `None` (see the top of [`init_background`]).
 fn try_init_textured_shader_bg(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -794,7 +794,7 @@ fn load_image_to_texture(
 /// stands); otherwise `Ok`/`Err` for a user shader that read+compiled or
 /// failed. The built-in default shader always yields `Ok`.
 fn init_shader_bg(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -812,10 +812,10 @@ fn init_shader_bg(
                 Err(e) => {
                     tracing::error!("Failed to read shader {path}: {e}, using default");
                     err = Some(format!("background shader '{path}': {e}"));
-                    xcywm::config::DEFAULT_SHADER.to_string()
+                    syndr::config::DEFAULT_SHADER.to_string()
                 }
             },
-            _ => xcywm::config::DEFAULT_SHADER.to_string(),
+            _ => syndr::config::DEFAULT_SHADER.to_string(),
         };
 
         // The flags describe the shader that draws, which after a compile
@@ -827,9 +827,9 @@ fn init_shader_bg(
                     tracing::error!("Failed to compile shader: {e}, using default");
                     err.get_or_insert_with(|| format!("background shader: compile error: {e}"));
                     let fallback = renderer
-                        .compile_custom_pixel_shader(xcywm::config::DEFAULT_SHADER, BG_UNIFORMS)
+                        .compile_custom_pixel_shader(syndr::config::DEFAULT_SHADER, BG_UNIFORMS)
                         .expect("Default shader must compile");
-                    (fallback, xcywm::config::DEFAULT_SHADER)
+                    (fallback, syndr::config::DEFAULT_SHADER)
                 }
             };
 
@@ -877,7 +877,7 @@ fn init_shader_bg(
 /// silently compiling a tex-sampling shader with no texture bound. Otherwise
 /// take the normal cached/live shader path.
 fn shader_no_texture_dispatch(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -905,7 +905,7 @@ fn shader_no_texture_dispatch(
 /// fallback when a `texture` shader can't be honored. Mirrors the cross-output
 /// shader caching in [`init_shader_bg`].
 fn init_default_shader_bg(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     initial_size: Size<i32, Logical>,
     output_name: &str,
@@ -913,7 +913,7 @@ fn init_default_shader_bg(
     let shader = if let Some(ref cached) = state.render.background_shader {
         cached.clone()
     } else {
-        let src = xcywm::config::DEFAULT_SHADER;
+        let src = syndr::config::DEFAULT_SHADER;
         let compiled = renderer
             .compile_custom_pixel_shader(src, BG_UNIFORMS)
             .expect("Default shader must compile");

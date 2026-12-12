@@ -77,7 +77,9 @@ pub enum Action {
     CenterWindow,
     CenterNearest(Direction),
     FocusNearest(Direction),
-    CycleWindows { backward: bool },
+    CycleWindows {
+        backward: bool,
+    },
     HomeToggle,
     GoToBookmark(String),
     SetBookmark(String),
@@ -940,7 +942,7 @@ pub struct WindowRule {
     pub focus_on_open: Option<bool>,
     /// `Some` makes the window a widget: excluded from navigation/alt-tab,
     /// always stacked below normal windows, and repositioned by
-    /// `xcywm msg move` whatever its kind. The kind says whether it also
+    /// `syndr msg move` whatever its kind. The kind says whether it also
     /// takes hand moves and resizes.
     pub widget: Option<WidgetKind>,
     /// Pin the window to one output's screen space (ignores pan/zoom, renders

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-SESSION_FILE = "~/.local/state/xcywm/session.json"
+SESSION_FILE = "~/.local/state/syndr/session.json"
 
 
 def saved_foot(rig):

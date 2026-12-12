@@ -139,15 +139,15 @@ use smithay::wayland::seat::WaylandFocus;
 use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
 
 use crate::state::StageWindow;
-use xcywm::canvas;
-use xcywm::window_ext::WindowExt;
+use syndr::canvas;
+use syndr::window_ext::WindowExt;
 
 /// Render elements for a locked session: the lock surface, with the cursor
 /// over it. A lock client's `wl_pointer.set_cursor` arrives as a
 /// `CursorImageStatus` we composite ourselves, exactly as for any other
 /// client — nothing draws a cursor here but us.
 fn compose_lock_frame(
-    state: &crate::state::XcyWm,
+    state: &crate::state::Syndr,
     renderer: &mut GlesRenderer,
     output: &Output,
     cursor_elements: Vec<OutputRenderElements>,
@@ -283,7 +283,7 @@ fn push_plain_elements(
 /// regardless of kind (see the render-loc note below), which is what lets a
 /// `window` capture cover pinned and fullscreen windows too.
 pub(crate) fn compose_capture_elements(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     camera: Point<f64, Logical>,
     dpi_scale: f64,
@@ -359,7 +359,7 @@ pub(crate) fn compose_capture_elements(
         let opacity = if isolate.is_some() {
             applied.and_then(|r| r.opacity).unwrap_or(1.0)
         } else {
-            xcywm::config::effective_opacity(
+            syndr::config::effective_opacity(
                 applied,
                 &state.config.decorations,
                 is_focused,
@@ -438,7 +438,7 @@ pub(crate) fn compose_capture_elements(
 /// Assemble all render elements for a frame. Caller provides cursor elements
 /// (built before taking the renderer).
 pub fn compose_frame(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     output: &Output,
     cursor_elements: Vec<OutputRenderElements>,
@@ -811,13 +811,13 @@ pub fn compose_frame(
         // A frozen exit still wears the fullscreen picture over a culled canvas,
         // and an entry ramp is already fullscreen on the stage — neither may dim.
         let fullscreen_exempt = is_fullscreen || state.stage.is_fullscreen(window);
-        let window_blur = xcywm::config::effective_blur(
+        let window_blur = syndr::config::effective_blur(
             chrome.applied(),
             &state.config.decorations,
             fullscreen_exempt,
         );
         let wants_blur = blur_enabled && (window_blur || client_blur);
-        let opacity = xcywm::config::effective_opacity(
+        let opacity = syndr::config::effective_opacity(
             chrome.applied(),
             &state.config.decorations,
             is_focused,
@@ -1332,7 +1332,7 @@ fn outline_buffer(
 
 /// Thin outlines showing where other monitors' viewports sit on the canvas.
 fn build_output_outline_elements(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     output: &Output,
     camera: Point<f64, Logical>,

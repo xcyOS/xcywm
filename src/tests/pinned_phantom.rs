@@ -30,10 +30,10 @@ use smithay::input::pointer::{CursorIcon, CursorImageStatus};
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER};
 use smithay::wayland::compositor::get_parent;
+use syndr::canvas::{CanvasPos, canvas_to_screen};
+use syndr::config::{BTN_LEFT, BTN_RIGHT, BindingContext};
+use syndr::stage::PinnedSite;
 use wayland_client::protocol::wl_surface::WlSurface;
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
-use xcywm::config::{BTN_LEFT, BTN_RIGHT, BindingContext};
-use xcywm::stage::PinnedSite;
 
 use crate::decorations::DecorationHit;
 use crate::input::PinnedChrome;

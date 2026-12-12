@@ -12,7 +12,7 @@ use std::time::Duration;
 use smithay::backend::input::ButtonState;
 use smithay::desktop::Window;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER, Transform};
-use xcywm::config::{BTN_LEFT, BTN_MIDDLE, Config};
+use syndr::config::{BTN_LEFT, BTN_MIDDLE, Config};
 
 use crate::input::is_interaction_tail;
 use crate::state::StageWindow;

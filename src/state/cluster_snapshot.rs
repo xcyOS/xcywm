@@ -12,11 +12,11 @@ use smithay::{
     wayland::seat::WaylandFocus,
 };
 use std::collections::{HashMap, HashSet};
-use xcywm::window_ext::WindowExt;
+use syndr::window_ext::WindowExt;
 
 use crate::decorations::{DecorationKey, WindowDecoration};
 
-use super::{PendingRecenter, StageWindow, SuspendedId, XcyWm};
+use super::{PendingRecenter, StageWindow, SuspendedId, Syndr};
 
 /// A cluster member a grab holds across motion ticks. `PointerGrab`/`TouchGrab`
 /// require `Send`, but `StageWindow` wraps a non-`Send` `Rc`, so a grab can't
@@ -41,7 +41,7 @@ impl ClusterMember {
     /// The `Client` arm checks *liveness* (`IsAlive`); the `Suspended` arm checks
     /// *stage presence* — two different notions, so this can't be collapsed into
     /// one uniform check.
-    pub fn resolve(&self, stage: &xcywm::stage::Stage<StageWindow>) -> Option<StageWindow> {
+    pub fn resolve(&self, stage: &syndr::stage::Stage<StageWindow>) -> Option<StageWindow> {
         match self {
             Self::Client(w) => {
                 smithay::utils::IsAlive::alive(w).then(|| StageWindow::Client(w.clone()))
@@ -77,9 +77,9 @@ impl From<SuspendedId> for ClusterMember {
 pub struct ClusterResizeMember {
     pub window: ClusterMember,
     pub initial_pos: Point<i32, Logical>,
-    pub initial_rect: xcywm::layout::snap::SnapRect,
-    pub axis_x: Option<xcywm::layout::cluster::Side>,
-    pub axis_y: Option<xcywm::layout::cluster::Side>,
+    pub initial_rect: syndr::layout::snap::SnapRect,
+    pub axis_x: Option<syndr::layout::cluster::Side>,
+    pub axis_y: Option<syndr::layout::cluster::Side>,
 }
 
 impl ClusterResizeMember {
@@ -107,7 +107,7 @@ pub struct ClusterResizeSnapshot {
     /// O(1) dedup mirror of `bonds`.
     bonds_set: HashSet<(usize, usize)>,
     /// Primary's rect frozen at grab start, for primary-push encroachment.
-    pub primary_rect: xcywm::layout::snap::SnapRect,
+    pub primary_rect: syndr::layout::snap::SnapRect,
     /// Active resize edges as raw bitmask (top=1, bottom=2, left=4, right=8).
     /// Combined with `primary_rect` + current deltas, reconstructs the
     /// primary's current rect each frame.
@@ -121,7 +121,7 @@ impl ClusterResizeSnapshot {
             members: Vec::new(),
             bonds: Vec::new(),
             bonds_set: HashSet::new(),
-            primary_rect: xcywm::layout::snap::SnapRect {
+            primary_rect: syndr::layout::snap::SnapRect {
                 x_low: 0.0,
                 x_high: 0.0,
                 y_low: 0.0,
@@ -135,7 +135,7 @@ impl ClusterResizeSnapshot {
     /// exclude set for the active resize. Rebuilt per tick since a grab can't
     /// hold `StageWindow`s.
     #[allow(clippy::mutable_key_type)]
-    pub fn exclude_set(&self, stage: &xcywm::stage::Stage<StageWindow>) -> HashSet<StageWindow> {
+    pub fn exclude_set(&self, stage: &syndr::stage::Stage<StageWindow>) -> HashSet<StageWindow> {
         self.members
             .iter()
             .filter(|m| m.is_shifted())
@@ -147,7 +147,7 @@ impl ClusterResizeSnapshot {
     /// the primary so it stays on top of its own cluster: to the top of the
     /// z-order, or of the widgets for a widget. Writes go through the stage
     /// (the map_window contract, inlined here because the grab owns this
-    /// snapshot, not `XcyWm`). A member that moves takes its fit and fill
+    /// snapshot, not `Syndr`). A member that moves takes its fit and fill
     /// records and the settle it owes in `pending_recenter` along.
     ///
     /// Returns the members whose *live* position actually changed this call
@@ -158,7 +158,7 @@ impl ClusterResizeSnapshot {
     #[allow(clippy::too_many_arguments)]
     pub fn apply_member_shifts(
         &mut self,
-        stage: &mut xcywm::stage::Stage<crate::state::StageWindow>,
+        stage: &mut syndr::stage::Stage<crate::state::StageWindow>,
         pending_recenter: &mut HashMap<ObjectId, PendingRecenter>,
         primary: &StageWindow,
         initial_size: Size<i32, Logical>,
@@ -217,16 +217,16 @@ impl ClusterResizeSnapshot {
     /// than ghost-push at their frozen rect.
     pub fn compute_shifts(
         &mut self,
-        stage: &xcywm::stage::Stage<StageWindow>,
+        stage: &syndr::stage::Stage<StageWindow>,
         width_delta: i32,
         height_delta: i32,
         gap: f64,
     ) -> HashMap<usize, (i32, i32)> {
-        use xcywm::layout::cluster::{ResizeClassification, resolve_cluster_shifts};
+        use syndr::layout::cluster::{ResizeClassification, resolve_cluster_shifts};
 
         // Dead windows get a degenerate rect that can't overlap in cascade,
         // preventing ghost-rect collisions from mid-drag unmaps.
-        const DEAD_RECT: xcywm::layout::snap::SnapRect = xcywm::layout::snap::SnapRect {
+        const DEAD_RECT: syndr::layout::snap::SnapRect = syndr::layout::snap::SnapRect {
             x_low: f64::MAX / 2.0,
             x_high: f64::MAX / 2.0,
             y_low: f64::MAX / 2.0,
@@ -286,7 +286,7 @@ impl ClusterResizeSnapshot {
 /// `snap_targets` exclude set from them each tick.
 pub type ClusterDragSnapshot = Vec<(StageWindow, Point<i32, Logical>)>;
 
-impl XcyWm {
+impl Syndr {
     /// Snap target rects for all windows except `primary` and
     /// `cluster_excludes` (latter used during multi-window cluster drags to
     /// stop members snapping against each other). The targets are `primary`'s own
@@ -297,7 +297,7 @@ impl XcyWm {
         &self,
         primary: &StageWindow,
         cluster_excludes: &HashSet<StageWindow>,
-    ) -> (Vec<xcywm::layout::snap::SnapRect>, i32, i32) {
+    ) -> (Vec<syndr::layout::snap::SnapRect>, i32, i32) {
         let self_bar = self.window_ssd_bar(primary);
         let self_bw = self.element_border_width(primary);
 
@@ -321,7 +321,7 @@ impl XcyWm {
         &self,
         primary: &StageWindow,
         movable_only: bool,
-    ) -> Vec<(StageWindow, xcywm::layout::snap::SnapRect)> {
+    ) -> Vec<(StageWindow, syndr::layout::snap::SnapRect)> {
         let widgets = primary.is_widget();
         self.stage
             .windows()
@@ -346,10 +346,10 @@ impl XcyWm {
         primary: &StageWindow,
         zoom: f64,
         natural: Point<f64, Logical>,
-        snap: &mut xcywm::layout::snap::SnapState,
+        snap: &mut syndr::layout::snap::SnapState,
         excludes: &HashSet<StageWindow>,
     ) -> Point<f64, Logical> {
-        use xcywm::layout::snap::{SnapParams, update_axis};
+        use syndr::layout::snap::{SnapParams, update_axis};
 
         let effective_distance = self.config.snap_distance / zoom;
         let effective_break = self.config.snap_break_force / zoom;
@@ -409,7 +409,7 @@ impl XcyWm {
     /// suspended stand-ins traverse `cluster_of` as ordinary members. Feeds
     /// `cluster_of` at drag start; BFS needs element identity, not surface.
     #[allow(clippy::mutable_key_type)]
-    pub fn all_windows_with_snap_rects(&self) -> Vec<(StageWindow, xcywm::layout::snap::SnapRect)> {
+    pub fn all_windows_with_snap_rects(&self) -> Vec<(StageWindow, syndr::layout::snap::SnapRect)> {
         self.stage
             .windows()
             .filter_map(|w| self.snap_rect_for(w).map(|rect| (w.clone(), rect)))
@@ -424,7 +424,7 @@ impl XcyWm {
     /// on top of it. A suspended stand-in's rect mirrors its live window's:
     /// body rect + `window_ssd_bar` strip + the global-default border, so other
     /// windows snap to it exactly as they would to the window it replaced.
-    pub fn snap_rect_for(&self, w: &StageWindow) -> Option<xcywm::layout::snap::SnapRect> {
+    pub fn snap_rect_for(&self, w: &StageWindow) -> Option<syndr::layout::snap::SnapRect> {
         self.snap_rect_for_with(w, false)
     }
 
@@ -436,7 +436,7 @@ impl XcyWm {
         &self,
         w: &StageWindow,
         widgets: bool,
-    ) -> Option<xcywm::layout::snap::SnapRect> {
+    ) -> Option<syndr::layout::snap::SnapRect> {
         if self.is_pinned(w) || self.is_window_fullscreen(w) {
             return None;
         }
@@ -472,7 +472,7 @@ impl XcyWm {
     /// on the canvas — the *navigation* rect. Delegates to
     /// [`Self::snap_rect_for`] (stand-ins are snap targets too); kept as a
     /// named alias so navigation / IPC callsites read by intent.
-    pub fn visual_frame_rect(&self, w: &StageWindow) -> Option<xcywm::layout::snap::SnapRect> {
+    pub fn visual_frame_rect(&self, w: &StageWindow) -> Option<syndr::layout::snap::SnapRect> {
         self.snap_rect_for(w)
     }
 
@@ -532,7 +532,7 @@ impl XcyWm {
         primary_pos: Point<i32, Logical>,
     ) -> ClusterDragSnapshot {
         let rects = self.snap_rects_for_layer(window, true);
-        let component = xcywm::layout::cluster::cluster_of(window, &rects, self.config.snap_gap);
+        let component = syndr::layout::cluster::cluster_of(window, &rects, self.config.snap_gap);
 
         let mut members = Vec::new();
         for m in component {
@@ -580,11 +580,11 @@ impl XcyWm {
         &self,
         window: &StageWindow,
         edges: xdg_toplevel::ResizeEdge,
-        rects: &[(StageWindow, xcywm::layout::snap::SnapRect)],
+        rects: &[(StageWindow, syndr::layout::snap::SnapRect)],
     ) -> ClusterResizeSnapshot {
         use crate::grabs::{has_bottom, has_left, has_right, has_top};
-        use xcywm::layout::cluster::{Side, adjacent_side, cluster_of};
-        use xcywm::layout::snap::SnapRect;
+        use syndr::layout::cluster::{Side, adjacent_side, cluster_of};
+        use syndr::layout::snap::SnapRect;
 
         let gap = self.config.snap_gap;
         let full = cluster_of(window, rects, gap);
@@ -718,16 +718,16 @@ impl XcyWm {
 /// for SSD windows; the rect is inflated by border_width on all four sides
 /// so snap/cluster math operates on the visible footprint. `None` for
 /// unmapped / surfaceless windows, and for widgets unless `widgets` is set
-/// (the widget layer's own snapping, [`XcyWm::snap_rects_for_layer`]).
+/// (the widget layer's own snapping, [`Syndr::snap_rects_for_layer`]).
 fn window_snap_rect(
-    stage: &xcywm::stage::Stage<crate::state::StageWindow>,
+    stage: &syndr::stage::Stage<crate::state::StageWindow>,
     decorations: &HashMap<DecorationKey, WindowDecoration>,
-    decoration_config: &xcywm::config::DecorationConfig,
+    decoration_config: &syndr::config::DecorationConfig,
     w: &Window,
     widgets: bool,
-) -> Option<(WlSurface, xcywm::layout::snap::SnapRect)> {
+) -> Option<(WlSurface, syndr::layout::snap::SnapRect)> {
     let surface = w.wl_surface()?.into_owned();
-    let applied = xcywm::config::applied_rule(&surface);
+    let applied = syndr::config::applied_rule(&surface);
     if !widgets && applied.as_ref().is_some_and(|r| r.is_widget()) {
         return None;
     }
@@ -738,11 +738,11 @@ fn window_snap_rect(
     } else {
         0
     };
-    let mode = xcywm::config::effective_decoration_mode(
+    let mode = syndr::config::effective_decoration_mode(
         applied.as_ref().and_then(|r| r.decoration.as_ref()),
         &decoration_config.default_mode,
     );
-    let bw = xcywm::config::effective_border_width(applied.as_ref(), mode, decoration_config);
+    let bw = syndr::config::effective_border_width(applied.as_ref(), mode, decoration_config);
     Some((surface, super::fit::snap_rect_at(loc, size, bar, bw)))
 }
 
@@ -751,11 +751,11 @@ mod tests {
     use std::rc::Rc;
 
     use smithay::utils::{Point, Size};
-    use xcywm::desktop_entry::AppIdentity;
-    use xcywm::layout::cluster::Side;
-    use xcywm::layout::snap::SnapRect;
-    use xcywm::session::Origin;
-    use xcywm::stage::Stage;
+    use syndr::desktop_entry::AppIdentity;
+    use syndr::layout::cluster::Side;
+    use syndr::layout::snap::SnapRect;
+    use syndr::session::Origin;
+    use syndr::stage::Stage;
 
     use super::{ClusterMember, ClusterResizeMember, ClusterResizeSnapshot};
     use crate::state::{StageWindow, SuspendedId, SuspendedWindow};

@@ -7,7 +7,7 @@ use crate::decorations::DecorationHit;
 use crate::grabs::{MoveGrab, ResizeGrab, TouchGestureGrab, edge_from_origin};
 use crate::input::{DecoTarget, PinnedChrome};
 use crate::state::{
-    ClusterMember, FocusTarget, NavZoom, PointerOver, StageWindow, SuspendedWindow, XcyWm,
+    ClusterMember, FocusTarget, NavZoom, PointerOver, StageWindow, SuspendedWindow, Syndr,
     output_state,
 };
 use smithay::{
@@ -32,8 +32,8 @@ use smithay::{
     utils::{IsAlive, Logical, Point, SERIAL_COUNTER, Serial},
     wayland::{compositor::get_parent, seat::WaylandFocus},
 };
-use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
-use xcywm::window_ext::WindowExt;
+use syndr::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
+use syndr::window_ext::WindowExt;
 
 /// How long touch events are withheld from the app after each finger lands,
 /// giving the next finger of a forming multi-finger gesture time to register
@@ -44,7 +44,7 @@ use xcywm::window_ext::WindowExt;
 const HOLDBACK_MS: u64 = 40;
 
 /// A touch event withheld from the app while a higher finger-count tier may
-/// still claim the sequence (see [`XcyWm::hold_touch_event`]).
+/// still claim the sequence (see [`Syndr::hold_touch_event`]).
 pub enum HeldTouchEvent {
     Down {
         slot: TouchSlot,
@@ -142,7 +142,7 @@ pub struct TouchState {
     /// position to the app behind the lock screen.
     pub lock_slots: HashSet<TouchSlot>,
     /// A touch event reached a surface since the last `frame` went out — see
-    /// [`XcyWm::frame_touch_if_owed`].
+    /// [`Syndr::frame_touch_if_owed`].
     pub frame_owed: bool,
     /// Seat-wide slot for each live finger, keyed by (`Device::id()`, the
     /// device's own slot). libinput numbers slots per device, so two
@@ -269,7 +269,7 @@ impl TouchState {
     }
 }
 
-impl XcyWm {
+impl Syndr {
     /// Output a touch from `device` maps to. Resolved per-device so multiple
     /// touchscreens each drive their own monitor. Resolution order: a matching
     /// `[[input.touch.devices]]` entry (glob/regex on the device name) claims
@@ -348,7 +348,7 @@ impl XcyWm {
         let timer = Timer::from_duration(delay);
         let token = self
             .loop_handle
-            .insert_source(timer, move |_, _, data: &mut XcyWm| {
+            .insert_source(timer, move |_, _, data: &mut Syndr| {
                 data.touch_state.pending_center_timer = None;
                 if window.alive() && data.is_canvas_window(&window) {
                     data.navigate_to_window(&window, NavZoom::RestoreFillElseReset);
@@ -425,7 +425,7 @@ impl XcyWm {
             let timer = Timer::from_duration(Duration::from_millis(HOLDBACK_MS));
             buffer.timer = self
                 .loop_handle
-                .insert_source(timer, |_, _, data: &mut XcyWm| {
+                .insert_source(timer, |_, _, data: &mut Syndr| {
                     data.flush_touch_holdback();
                     TimeoutAction::Drop
                 })
@@ -525,7 +525,7 @@ impl XcyWm {
     pub(crate) fn build_touch_gesture_resize_grab(
         &mut self,
         origin: Point<f64, Logical>,
-        touch_start: TouchGrabStartData<XcyWm>,
+        touch_start: TouchGrabStartData<Syndr>,
         output: Output,
         slots: usize,
         snapped: bool,
@@ -552,7 +552,7 @@ impl XcyWm {
         &mut self,
         element: &StageWindow,
         edges: xdg_toplevel::ResizeEdge,
-        touch_start: TouchGrabStartData<XcyWm>,
+        touch_start: TouchGrabStartData<Syndr>,
         output: Output,
         slots: usize,
         snapped: bool,
@@ -848,7 +848,7 @@ impl XcyWm {
     pub(crate) fn build_touch_pinned_move_grab(
         &self,
         window: &Window,
-        touch_start: TouchGrabStartData<XcyWm>,
+        touch_start: TouchGrabStartData<Syndr>,
         slots: usize,
     ) -> Option<MoveGrab> {
         let site = self.stage.pin_of(window).cloned()?;
@@ -896,7 +896,7 @@ impl XcyWm {
     pub(crate) fn build_touch_move_grab(
         &mut self,
         at: Point<f64, Logical>,
-        touch_start: TouchGrabStartData<XcyWm>,
+        touch_start: TouchGrabStartData<Syndr>,
         output: Output,
         slots: usize,
         cluster: bool,
@@ -912,7 +912,7 @@ impl XcyWm {
     fn build_touch_move_grab_for(
         &mut self,
         element: &StageWindow,
-        touch_start: TouchGrabStartData<XcyWm>,
+        touch_start: TouchGrabStartData<Syndr>,
         output: Output,
         slots: usize,
         cluster: bool,
@@ -1163,11 +1163,11 @@ impl XcyWm {
 /// The slot a drag-and-drop holding the touch follows, if one does. Its source
 /// is a client's data source, or the origin surface for a drag that carries
 /// none.
-fn touch_drag_slot(touch: &TouchHandle<XcyWm>) -> Option<TouchSlot> {
+fn touch_drag_slot(touch: &TouchHandle<Syndr>) -> Option<TouchSlot> {
     touch
         .with_grab(|_, grab| {
-            (grab.is::<DnDGrab<XcyWm, WlDataSource, FocusTarget>>()
-                || grab.is::<DnDGrab<XcyWm, WlSurface, FocusTarget>>())
+            (grab.is::<DnDGrab<Syndr, WlDataSource, FocusTarget>>()
+                || grab.is::<DnDGrab<Syndr, WlSurface, FocusTarget>>())
             .then(|| grab.start_data().slot)
         })
         .flatten()

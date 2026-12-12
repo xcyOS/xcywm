@@ -13,7 +13,7 @@ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point, Rectangle};
 use smithay::wayland::shell::wlr_layer::Anchor;
 
-use super::XcyWm;
+use super::Syndr;
 
 /// Where `layer` is drawn, given `geo`, its map rect: the attached buffer's
 /// size at the location arranged for its configured size. Until the client
@@ -157,7 +157,7 @@ pub struct CanvasLayer {
     pub configured_size: Option<smithay::utils::Size<i32, Logical>>,
 }
 
-impl XcyWm {
+impl Syndr {
     /// Layer-shell surfaces of `layer` on `output` with their mapped
     /// geometries, topmost first. The protocol has no z-order within a
     /// wlr-layer, so map order decides (newest on top) unless `layer_order`
@@ -215,7 +215,7 @@ impl XcyWm {
     pub fn canvas_layer_applied_rule(
         &self,
         idx: usize,
-    ) -> Option<xcywm::config::AppliedWindowRule> {
+    ) -> Option<syndr::config::AppliedWindowRule> {
         let cl = self.canvas_layers.get(idx)?;
         let instance_idx = self.canvas_layers[..idx]
             .iter()
@@ -227,8 +227,8 @@ impl XcyWm {
 
     /// The chrome a canvas layer wears. A layer never gets a title bar and does
     /// not inherit `[decorations]`, so this is the per-rule opt-in border alone.
-    pub fn canvas_layer_chrome(&self, idx: usize) -> xcywm::canvas::Chrome {
-        xcywm::canvas::Chrome {
+    pub fn canvas_layer_chrome(&self, idx: usize) -> syndr::canvas::Chrome {
+        syndr::canvas::Chrome {
             bar: 0,
             border: self
                 .canvas_layer_applied_rule(idx)

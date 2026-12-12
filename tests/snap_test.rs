@@ -1,4 +1,4 @@
-use xcywm::layout::snap::*;
+use syndr::layout::snap::*;
 
 fn rect_h(x_low: f64, x_high: f64) -> SnapRect {
     SnapRect {

@@ -10,9 +10,9 @@ use smithay::output::Output;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point};
 
-use super::{XcyWm, output_logical_size, output_state};
+use super::{Syndr, output_logical_size, output_state};
 
-impl XcyWm {
+impl Syndr {
     pub fn mark_all_dirty(&mut self) {
         self.redraws_needed.clone_from(&self.active_outputs);
     }
@@ -44,7 +44,7 @@ impl XcyWm {
             // output it marks nothing, rather than falling through to the
             // `mark_all_dirty` path and redrawing every output for it.
             let margin = self.config.decorations.title_bar_height
-                + xcywm::config::DecorationConfig::SHADOW_RADIUS.ceil() as i32;
+                + syndr::config::DecorationConfig::SHADOW_RADIUS.ceil() as i32;
             let mut chrome_bbox = win_bbox;
             chrome_bbox.loc.x -= margin;
             chrome_bbox.loc.y -= margin;
@@ -56,7 +56,7 @@ impl XcyWm {
                     (os.camera.to_i32_round(), os.zoom)
                 };
                 let viewport = output_logical_size(output);
-                let visible = xcywm::canvas::visible_canvas_rect(cam, viewport, zoom);
+                let visible = syndr::canvas::visible_canvas_rect(cam, viewport, zoom);
                 if visible.overlaps(chrome_bbox) {
                     self.redraws_needed.insert(output.clone());
                 }
@@ -84,7 +84,7 @@ impl XcyWm {
                     (os.camera.to_i32_round(), os.zoom)
                 };
                 let viewport = output_logical_size(output);
-                let visible = xcywm::canvas::visible_canvas_rect(cam, viewport, zoom);
+                let visible = syndr::canvas::visible_canvas_rect(cam, viewport, zoom);
                 if visible.overlaps(widget_bbox) {
                     self.redraws_needed.insert(output.clone());
                 }

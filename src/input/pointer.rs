@@ -22,15 +22,15 @@ use crate::grabs::{MoveGrab, NavigateGrab, PanGrab, ResizeGrab};
 use crate::input::{DecoTarget, HitKind, PinnedChrome};
 use crate::state::{
     BindingDrag, CLICK_NAVIGATE_SLOP, ClusterResizeSnapshot, FocusTarget, HeldBackPress,
-    PendingMiddleClick, PickTarget, PressOrigin, StageWindow, SuspendedWindow, XcyWm,
+    PendingMiddleClick, PickTarget, PressOrigin, StageWindow, SuspendedWindow, Syndr,
     ZoomAnimationAnchor,
 };
 use smithay::reexports::wayland_server::Resource;
-use xcywm::canvas::{self, CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
-use xcywm::config::{self, Action, BindingContext, Direction, MouseAction};
-use xcywm::window_ext::WindowExt;
+use syndr::canvas::{self, CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
+use syndr::config::{self, Action, BindingContext, Direction, MouseAction};
+use syndr::window_ext::WindowExt;
 
-impl XcyWm {
+impl Syndr {
     /// Determine the binding context for the current pointer position.
     pub(crate) fn pointer_context(
         &self,
@@ -336,7 +336,7 @@ impl XcyWm {
                 ));
                 if let Ok(token) =
                     self.loop_handle
-                        .insert_source(timer, |_, _, data: &mut XcyWm| {
+                        .insert_source(timer, |_, _, data: &mut Syndr| {
                             data.flush_pending_middle_click();
                             TimeoutAction::Drop
                         })
@@ -758,7 +758,7 @@ impl XcyWm {
     /// would linger with no dismiss-on-click-outside.
     fn maybe_grab_screen_space_click(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         button: u32,
         serial: smithay::utils::Serial,
     ) {
@@ -780,10 +780,10 @@ impl XcyWm {
         if focus != target {
             return;
         }
-        let screen_loc = xcywm::canvas::screen_space_origin(
+        let screen_loc = syndr::canvas::screen_space_origin(
             adjusted_0,
             CanvasPos(canvas_pos_0),
-            xcywm::canvas::ScreenPos(screen_pos_0),
+            syndr::canvas::ScreenPos(screen_pos_0),
         )
         .0;
         let start_data = GrabStartData {
@@ -807,7 +807,7 @@ impl XcyWm {
     /// would replace it, orphaning the popup.
     fn layer_button_binding(
         &self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         mods: &smithay::input::keyboard::ModifiersState,
         button: u32,
     ) -> Option<MouseAction> {
@@ -831,7 +831,7 @@ impl XcyWm {
     /// its release.
     fn try_layer_button(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
         serial: Serial,
@@ -863,7 +863,7 @@ impl XcyWm {
     /// viewport drag pans over it, in which case it defers to normal dispatch.
     pub(crate) fn try_suspended_button(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
         serial: smithay::utils::Serial,
@@ -952,7 +952,7 @@ impl XcyWm {
     /// above the threshold, and empty canvas falls through to on-canvas bindings.
     pub(crate) fn try_pick_button(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
         serial: smithay::utils::Serial,
@@ -1101,7 +1101,7 @@ impl XcyWm {
     #[allow(clippy::too_many_arguments)]
     fn start_or_hold_binding_drag(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         mut drag: BindingDrag,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
@@ -1198,7 +1198,7 @@ impl XcyWm {
     /// grab was installed.
     fn start_binding_drag(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         drag: BindingDrag,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
@@ -1426,7 +1426,7 @@ impl XcyWm {
     /// avoid latching a grab icon on a move that never started.
     pub(super) fn start_suspended_move(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         s: &Rc<SuspendedWindow>,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
@@ -1468,7 +1468,7 @@ impl XcyWm {
     #[allow(clippy::too_many_arguments)]
     fn start_suspended_resize(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         s: &Rc<SuspendedWindow>,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
@@ -1529,7 +1529,7 @@ impl XcyWm {
     #[allow(clippy::too_many_arguments)]
     fn try_pinned_button(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
         button_state: ButtonState,
@@ -1689,7 +1689,7 @@ impl XcyWm {
     /// focus around the drag can hold that back until the grab is certain.
     pub(crate) fn start_pinned_move(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         window: &smithay::desktop::Window,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
@@ -1738,7 +1738,7 @@ impl XcyWm {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn start_compositor_resize_with_edge(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         window: &smithay::desktop::Window,
         pos: Point<f64, smithay::utils::Logical>,
         button: u32,
@@ -2305,7 +2305,7 @@ impl XcyWm {
     /// Start a PanGrab for click-drag viewport panning.
     fn start_pan_grab(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         canvas_pos: Point<f64, smithay::utils::Logical>,
         button: u32,
         serial: Serial,
@@ -2340,7 +2340,7 @@ impl XcyWm {
 
     fn start_navigate_grab(
         &mut self,
-        pointer: &smithay::input::pointer::PointerHandle<XcyWm>,
+        pointer: &smithay::input::pointer::PointerHandle<Syndr>,
         canvas_pos: Point<f64, smithay::utils::Logical>,
         button: u32,
         serial: Serial,
@@ -2366,7 +2366,7 @@ impl XcyWm {
         pointer.button(
             self,
             &smithay::input::pointer::ButtonEvent {
-                button: xcywm::config::BTN_MIDDLE,
+                button: syndr::config::BTN_MIDDLE,
                 state: smithay::backend::input::ButtonState::Pressed,
                 serial,
                 time: press_time,
@@ -2378,7 +2378,7 @@ impl XcyWm {
             pointer.button(
                 self,
                 &smithay::input::pointer::ButtonEvent {
-                    button: xcywm::config::BTN_MIDDLE,
+                    button: syndr::config::BTN_MIDDLE,
                     state: smithay::backend::input::ButtonState::Released,
                     serial,
                     time: rt,

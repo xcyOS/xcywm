@@ -74,7 +74,7 @@ def reset(rig, camera):
     rig.msg("zoom", ZOOMED)
     rig.wait_for(lambda: rig.output_info()["zoom"] == ZOOMED, f"zoom {ZOOMED}")
     rig.settle(rig.state)
-    trace = rig.trace(TRACE_SECONDS, launch="xcywm msg action zoom-reset", flips=True)
+    trace = rig.trace(TRACE_SECONDS, launch="syndr msg action zoom-reset", flips=True)
     (launched,) = [r["t"] for r in trace if "launched" in r]
     views = [(t, rig.output_info(s)["zoom"], tuple(rig.output_info(s)["camera"]))
              for t, s in trace.states() if t >= launched]

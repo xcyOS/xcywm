@@ -217,7 +217,7 @@ impl Scene {
         // Text rasterizes empty until the background font scan lands, which could
         // otherwise happen between two renders.
         let (fonts_loaded, loaded) = std::sync::mpsc::channel();
-        xcywm::text::warm_fonts(move || {
+        syndr::text::warm_fonts(move || {
             let _ = fonts_loaded.send(());
         });
         loaded

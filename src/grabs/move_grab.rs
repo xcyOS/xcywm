@@ -14,10 +14,10 @@ use smithay::{
 };
 
 use crate::state::{
-    ClusterMember, StageWindow, XcyWm, edge_pan_velocity, output_logical_size, output_state,
+    ClusterMember, StageWindow, Syndr, edge_pan_velocity, output_logical_size, output_state,
 };
-use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
-use xcywm::layout::snap::SnapState;
+use syndr::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
+use syndr::layout::snap::SnapState;
 
 /// Convert a drag snapshot's `StageWindow` members into the `Send`-safe handles
 /// a grab holds across ticks.
@@ -40,11 +40,11 @@ enum Edge {
 }
 
 pub struct MoveGrab {
-    start_data: GrabStartData<XcyWm>,
+    start_data: GrabStartData<Syndr>,
     /// Touch grab start data, present only for touch-initiated moves. The
     /// shared move logic reads `start_canvas` instead of either start_data, so
     /// pointer and touch follow the same path.
-    touch_start: Option<TouchGrabStartData<XcyWm>>,
+    touch_start: Option<TouchGrabStartData<Syndr>>,
     /// Fingers currently down for a touch move. Seeded at creation (1 for a
     /// titlebar drag, the live finger count for a double-tap-drag handoff); the
     /// grab unsets only when this reaches zero, so extra fingers don't leak.
@@ -86,7 +86,7 @@ pub struct MoveGrab {
 
 impl MoveGrab {
     pub fn new(
-        start_data: GrabStartData<XcyWm>,
+        start_data: GrabStartData<Syndr>,
         target: impl Into<ClusterMember>,
         initial_window_location: Point<i32, Logical>,
         output: Output,
@@ -114,7 +114,7 @@ impl MoveGrab {
     /// `cluster_members` for a single-window move. For a pin, use
     /// [`Self::new_pinned_touch`].
     pub fn new_touch(
-        touch_start: TouchGrabStartData<XcyWm>,
+        touch_start: TouchGrabStartData<Syndr>,
         target: impl Into<ClusterMember>,
         initial_window_location: Point<i32, Logical>,
         output: Output,
@@ -141,7 +141,7 @@ impl MoveGrab {
 
     /// Touch move grab for a screen-pinned window (see [`Self::new_pinned`]).
     pub fn new_pinned_touch(
-        touch_start: TouchGrabStartData<XcyWm>,
+        touch_start: TouchGrabStartData<Syndr>,
         target: impl Into<ClusterMember>,
         output: Output,
         grab_offset: Point<f64, Logical>,
@@ -163,7 +163,7 @@ impl MoveGrab {
     /// Move grab for a screen-pinned window. `grab_offset` is the screen-space
     /// offset from the cursor to the window's top-left at grab start.
     pub fn new_pinned(
-        start_data: GrabStartData<XcyWm>,
+        start_data: GrabStartData<Syndr>,
         target: impl Into<ClusterMember>,
         output: Output,
         grab_offset: Point<f64, Logical>,
@@ -261,12 +261,12 @@ impl MoveGrab {
     }
 }
 
-impl PointerGrab<XcyWm> for MoveGrab {
+impl PointerGrab<Syndr> for MoveGrab {
     fn motion(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
-        _focus: Option<(<XcyWm as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
+        _focus: Option<(<Syndr as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
         event: &MotionEvent,
     ) {
         // A fullscreen output renders only its fullscreen window — everything
@@ -366,8 +366,8 @@ impl PointerGrab<XcyWm> for MoveGrab {
 
     fn button(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
         event: &ButtonEvent,
     ) {
         handle.button(data, event);
@@ -387,7 +387,7 @@ impl PointerGrab<XcyWm> for MoveGrab {
         }
     }
 
-    fn unset(&mut self, data: &mut XcyWm) {
+    fn unset(&mut self, data: &mut Syndr) {
         data.clear_edge_pan(&self.output);
         // Both arms armed `interactive_move` at grab install (guarding relaunch
         // adoption and animation starts); balance it here.
@@ -417,7 +417,7 @@ impl MoveGrab {
     /// client-only, so `element` here is always a `Client`.
     fn apply_pinned_move(
         &mut self,
-        data: &mut XcyWm,
+        data: &mut Syndr,
         element: &StageWindow,
         location: Point<f64, Logical>,
         grab_offset: Point<f64, Logical>,
@@ -448,7 +448,7 @@ impl MoveGrab {
         if data.stage.is_pinned(element) {
             data.stage.set_pin(
                 element,
-                xcywm::stage::PinnedSite {
+                syndr::stage::PinnedSite {
                     output: output.name(),
                     screen_pos: new_screen_pos,
                 },
@@ -466,7 +466,7 @@ impl MoveGrab {
 
     /// Live `(StageWindow, offset)` pairs for the cluster members that still
     /// resolve — members closed mid-drag drop out.
-    fn resolved_members(&self, data: &XcyWm) -> Vec<(StageWindow, Point<i32, Logical>)> {
+    fn resolved_members(&self, data: &Syndr) -> Vec<(StageWindow, Point<i32, Logical>)> {
         self.cluster_members
             .iter()
             .filter_map(|(m, off)| m.resolve(&data.stage).map(|sw| (sw, *off)))
@@ -479,7 +479,7 @@ impl MoveGrab {
     /// resolved for this tick.
     fn apply_move(
         &mut self,
-        data: &mut XcyWm,
+        data: &mut Syndr,
         element: &StageWindow,
         location: Point<f64, Logical>,
     ) {
@@ -529,7 +529,7 @@ impl MoveGrab {
     }
 
     /// Update edge auto-pan velocity from the cursor/finger screen position.
-    fn update_edge_pan(&mut self, data: &mut XcyWm, location: Point<f64, Logical>) {
+    fn update_edge_pan(&mut self, data: &mut Syndr, location: Point<f64, Logical>) {
         let (camera, zoom) = {
             let os = output_state(&self.output);
             (os.camera, os.zoom)
@@ -569,12 +569,12 @@ impl MoveGrab {
     }
 }
 
-impl TouchGrab<XcyWm> for MoveGrab {
+impl TouchGrab<Syndr> for MoveGrab {
     fn down(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
-        _focus: Option<(<XcyWm as SeatHandler>::TouchFocus, Point<f64, Logical>)>,
+        data: &mut Syndr,
+        handle: &mut TouchInnerHandle<'_, Syndr>,
+        _focus: Option<(<Syndr as SeatHandler>::TouchFocus, Point<f64, Logical>)>,
         event: &DownEvent,
     ) {
         // Extra fingers during a touch move are ignored — no cluster on touch.
@@ -582,7 +582,7 @@ impl TouchGrab<XcyWm> for MoveGrab {
         handle.down(data, None, event);
     }
 
-    fn up(&mut self, data: &mut XcyWm, handle: &mut TouchInnerHandle<'_, XcyWm>, event: &UpEvent) {
+    fn up(&mut self, data: &mut Syndr, handle: &mut TouchInnerHandle<'_, Syndr>, event: &UpEvent) {
         handle.up(data, event);
         self.touch_slots = self.touch_slots.saturating_sub(1);
         // The window follows the start finger; once it lifts the move is done,
@@ -606,9 +606,9 @@ impl TouchGrab<XcyWm> for MoveGrab {
 
     fn motion(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
-        _focus: Option<(<XcyWm as SeatHandler>::TouchFocus, Point<f64, Logical>)>,
+        data: &mut Syndr,
+        handle: &mut TouchInnerHandle<'_, Syndr>,
+        _focus: Option<(<Syndr as SeatHandler>::TouchFocus, Point<f64, Logical>)>,
         event: &TouchMotionEvent,
     ) {
         if event.slot != self.touch_start.as_ref().expect("touch move grab").slot {
@@ -652,11 +652,11 @@ impl TouchGrab<XcyWm> for MoveGrab {
                 });
     }
 
-    fn frame(&mut self, data: &mut XcyWm, handle: &mut TouchInnerHandle<'_, XcyWm>) {
+    fn frame(&mut self, data: &mut Syndr, handle: &mut TouchInnerHandle<'_, Syndr>) {
         handle.frame(data);
     }
 
-    fn cancel(&mut self, data: &mut XcyWm, handle: &mut TouchInnerHandle<'_, XcyWm>) {
+    fn cancel(&mut self, data: &mut Syndr, handle: &mut TouchInnerHandle<'_, Syndr>) {
         data.clear_edge_pan(&self.output);
         handle.cancel(data);
         handle.unset_grab(self, data);
@@ -664,8 +664,8 @@ impl TouchGrab<XcyWm> for MoveGrab {
 
     fn shape(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut TouchInnerHandle<'_, Syndr>,
         event: &ShapeEvent,
     ) {
         handle.shape(data, event);
@@ -673,18 +673,18 @@ impl TouchGrab<XcyWm> for MoveGrab {
 
     fn orientation(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut TouchInnerHandle<'_, Syndr>,
         event: &OrientationEvent,
     ) {
         handle.orientation(data, event);
     }
 
-    fn start_data(&self) -> &TouchGrabStartData<XcyWm> {
+    fn start_data(&self) -> &TouchGrabStartData<Syndr> {
         self.touch_start.as_ref().expect("touch move grab")
     }
 
-    fn unset(&mut self, data: &mut XcyWm) {
+    fn unset(&mut self, data: &mut Syndr) {
         data.clear_edge_pan(&self.output);
         data.touch_state.edge_pan = None;
         data.disarm_interactive_move(&self.target);

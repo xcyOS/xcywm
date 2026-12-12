@@ -11,7 +11,7 @@ use crate::ipc::dispatch;
 use crate::ipc::protocol::{Request, Response, WindowSelector};
 use crate::state::FocusTarget;
 use smithay::utils::SERIAL_COUNTER;
-use xcywm::window_ext::WindowExt;
+use syndr::window_ext::WindowExt;
 
 fn read_opacity(f: &mut Fixture, window: Option<WindowSelector>) -> f64 {
     match dispatch(
@@ -195,7 +195,7 @@ opacity = 0.3
     let reply = set(&mut f, 0.7);
     assert!(reply.is_err(), "got {reply:?}");
     assert_eq!(
-        xcywm::config::applied_rule(&server_surface(&server)).and_then(|r| r.opacity),
+        syndr::config::applied_rule(&server_surface(&server)).and_then(|r| r.opacity),
         Some(0.3),
         "the stored record keeps the rule's opacity"
     );

@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=xcywm
+Name=syndr
 Comment=A trackpad-first infinite canvas Wayland compositor
-Exec=xcywm-session
+Exec=syndr-session
 Type=Application
-DesktopNames=xcywm
+DesktopNames=syndr

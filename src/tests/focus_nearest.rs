@@ -9,7 +9,7 @@
 
 use smithay::desktop::Window;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER, Size};
-use xcywm::config::{Action, BTN_LEFT, Direction};
+use syndr::config::{Action, BTN_LEFT, Direction};
 
 use crate::state::{FocusIntent, StageWindow};
 

@@ -7,10 +7,10 @@ use smithay::{
     wayland::seat::WaylandFocus,
 };
 
-use super::{PendingView, StageWindow, XcyWm, ZoomAnimationAnchor, output_state};
-use xcywm::config;
-use xcywm::stage::{ElementId, FitPush};
-use xcywm::window_ext::WindowExt;
+use super::{PendingView, StageWindow, Syndr, ZoomAnimationAnchor, output_state};
+use syndr::config;
+use syndr::stage::{ElementId, FitPush};
+use syndr::window_ext::WindowExt;
 
 /// Build a `SnapRect` from a hypothetical canvas position, size, SSD
 /// bar, and border width — used by `fit_window_snapped` /
@@ -28,9 +28,9 @@ pub(super) fn snap_rect_at(
     size: Size<i32, Logical>,
     bar: i32,
     border_width: i32,
-) -> xcywm::layout::snap::SnapRect {
+) -> syndr::layout::snap::SnapRect {
     let bw = border_width as f64;
-    xcywm::layout::snap::SnapRect {
+    syndr::layout::snap::SnapRect {
         x_low: loc.x as f64 - bw,
         x_high: loc.x as f64 + size.w as f64 + bw,
         y_low: loc.y as f64 - bar as f64 - bw,
@@ -41,8 +41,8 @@ pub(super) fn snap_rect_at(
 /// How far each edge moves from `from` to `to` — left, top, right, bottom — or
 /// `None` when none does.
 fn edge_deltas(
-    from: xcywm::layout::snap::SnapRect,
-    to: xcywm::layout::snap::SnapRect,
+    from: syndr::layout::snap::SnapRect,
+    to: syndr::layout::snap::SnapRect,
 ) -> Option<(i32, i32, i32, i32)> {
     let deltas = (
         (to.x_low - from.x_low) as i32,
@@ -69,7 +69,7 @@ struct FitGeometry {
     anchor_canvas: Point<f64, Logical>,
 }
 
-impl XcyWm {
+impl Syndr {
     fn compute_fit_geometry(&self, window: &Window) -> FitGeometry {
         let usable = self.get_usable_area();
         let chrome = self.element_chrome(window);
@@ -262,8 +262,8 @@ impl XcyWm {
     fn snap_rects_with_primary(
         &self,
         primary: &StageWindow,
-        rect: xcywm::layout::snap::SnapRect,
-    ) -> Vec<(StageWindow, xcywm::layout::snap::SnapRect)> {
+        rect: syndr::layout::snap::SnapRect,
+    ) -> Vec<(StageWindow, syndr::layout::snap::SnapRect)> {
         let mut rects = self.all_windows_with_snap_rects();
         // A primary with no rect of its own (widget, pinned, unmapped) stays
         // absent, which is what degrades its cluster to `{self}`.
@@ -285,8 +285,8 @@ impl XcyWm {
     fn shift_cluster_around_primary(
         &mut self,
         primary: &Window,
-        old_rect: xcywm::layout::snap::SnapRect,
-        new_rect: xcywm::layout::snap::SnapRect,
+        old_rect: syndr::layout::snap::SnapRect,
+        new_rect: syndr::layout::snap::SnapRect,
     ) {
         use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 
@@ -360,9 +360,9 @@ impl XcyWm {
     pub(super) fn cluster_shift_plan(
         &self,
         window: &Window,
-        from: xcywm::layout::snap::SnapRect,
-        to: xcywm::layout::snap::SnapRect,
-        layout: &mut Vec<(StageWindow, xcywm::layout::snap::SnapRect)>,
+        from: syndr::layout::snap::SnapRect,
+        to: syndr::layout::snap::SnapRect,
+        layout: &mut Vec<(StageWindow, syndr::layout::snap::SnapRect)>,
     ) -> HashMap<StageWindow, Point<i32, Logical>> {
         use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge;
 
@@ -494,8 +494,8 @@ impl XcyWm {
     pub(crate) fn shift_fit_cluster(
         &mut self,
         window: &Window,
-        from: xcywm::layout::snap::SnapRect,
-        to: xcywm::layout::snap::SnapRect,
+        from: syndr::layout::snap::SnapRect,
+        to: syndr::layout::snap::SnapRect,
         waits_for: Option<ElementId>,
     ) -> bool {
         let primary = StageWindow::Client(window.clone());
@@ -505,7 +505,7 @@ impl XcyWm {
         #[allow(clippy::mutable_key_type)]
         let cluster_members: Vec<StageWindow> = {
             let rects = self.snap_rects_with_primary(&primary, from);
-            xcywm::layout::cluster::cluster_of(&primary, &rects, self.config.snap_gap)
+            syndr::layout::cluster::cluster_of(&primary, &rects, self.config.snap_gap)
                 .into_iter()
                 .filter(|w| w != window)
                 .collect()

@@ -89,7 +89,7 @@ def test_from_inside_a_process_with_two_windows_it_asks_for_an_id(rig):
            "setsid -f footclient --app-id rig-shared-a >/dev/null 2>&1")
     rig.wait_window(app_id="rig-shared-a")
     rig.sh("setsid -f footclient --app-id rig-shared-b sh -c "
-           f"'xcywm msg relaunch-command -- kitty htop > {out} 2>&1; exec sleep 1000' "
+           f"'syndr msg relaunch-command -- kitty htop > {out} 2>&1; exec sleep 1000' "
            ">/dev/null 2>&1")
     rig.wait_window(app_id="rig-shared-b")
 

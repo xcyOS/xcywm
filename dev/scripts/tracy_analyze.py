@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Analyze a xcywm Tracy capture: frame cadence and per-zone timing.
+"""Analyze a syndr Tracy capture: frame cadence and per-zone timing.
 
 Exports CSVs from a .tracy file via `tracy-csvexport`, then reports:
   - exec-time stats for each Tracy zone (span)
   - frame-to-frame interval cadence during *active* rendering (idle gaps
-    filtered out — xcywm parks the render loop when nothing moves, so raw
+    filtered out — syndr parks the render loop when nothing moves, so raw
     intervals are dominated by multi-second idle pauses)
   - the frames in the capture, and the gaps the cadence leaves out: how many,
     the longest, their total

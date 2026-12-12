@@ -14,9 +14,9 @@
 # It runs as root, and a checkout is writable by its user, so never run it
 # from there. Copy it, read the copy, run the copy:
 #
-#   sudo install -o root -g root -m 0755 dev/rig/hw-setup /usr/local/sbin/xcywm-rig-setup
-#   less /usr/local/sbin/xcywm-rig-setup
-#   sudo /usr/local/sbin/xcywm-rig-setup install --for "$USER"
+#   sudo install -o root -g root -m 0755 dev/rig/hw-setup /usr/local/sbin/syndr-rig-setup
+#   less /usr/local/sbin/syndr-rig-setup
+#   sudo /usr/local/sbin/syndr-rig-setup install --for "$USER"
 #
 # dev/docs/rig.md has the rest.
 set -euo pipefail
@@ -26,22 +26,22 @@ set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
 RIG_USER=driftrig
-RIG_HOME=/var/lib/xcywm-rig
-MARKER='xcywm rig test sessions'
-OPT=/opt/xcywm-rig
+RIG_HOME=/var/lib/syndr-rig
+MARKER='syndr rig test sessions'
+OPT=/opt/syndr-rig
 BIN_DIR=$OPT/bin
-LOG_DIR=/var/log/xcywm-rig
-LIBEXEC=/usr/local/libexec/xcywm-rig
+LOG_DIR=/var/log/syndr-rig
+LIBEXEC=/usr/local/libexec/syndr-rig
 # The test user's uid as install made it: remove and a later install know
 # the user by it, since its GECOS is the user's own to change.
 UID_RECORD=$LIBEXEC/uid
-RUN_DIR=/run/xcywm-rig
-UNIT=xcywm-rig.service
+RUN_DIR=/run/syndr-rig
+UNIT=syndr-rig.service
 UNIT_FILE=/etc/systemd/system/$UNIT
-WATCH_UNIT=xcywm-rig-watch.service
+WATCH_UNIT=syndr-rig-watch.service
 WATCH_UNIT_FILE=/etc/systemd/system/$WATCH_UNIT
-SUDOERS=/etc/sudoers.d/xcywm-rig
-COPY=/usr/local/sbin/xcywm-rig-setup
+SUDOERS=/etc/sudoers.d/syndr-rig
+COPY=/usr/local/sbin/syndr-rig-setup
 FCONTEXT="$BIN_DIR(/.*)?"
 # What the setup, its helpers and remove run by name. GNU coreutils, sed,
 # awk, grep and getent are taken as given.
@@ -94,15 +94,15 @@ EOF
 text_session_pre() {
     cat <<'EOF'
 #!/bin/bash
-# xcywm-rig: the unit's start step, as root. Switches the screen to the
+# syndr-rig: the unit's start step, as root. Switches the screen to the
 # rig's VT, but only away from the owner's session, a greeter or a login
 # prompt, and remembers where it came from. Usage: session-pre N OWNER
 set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 N=$1
 OWNER=$2
-LOG=/var/log/xcywm-rig/xcywm.log
-RUN=/run/xcywm-rig
+LOG=/var/log/syndr-rig/syndr.log
+RUN=/run/syndr-rig
 
 # One log per run: this step's lines, the compositor's and the stop step's.
 # systemd opens the file again for each step, so the new one starts here.
@@ -111,7 +111,7 @@ exec >>"$LOG" 2>&1
 
 say() {
     echo "session-pre: $*"
-    logger -t xcywm-rig "session-pre: $*" || true
+    logger -t syndr-rig "session-pre: $*" || true
 }
 
 refuse() {
@@ -172,7 +172,7 @@ EOF
 text_session_post() {
     cat <<'EOF'
 #!/bin/bash
-# xcywm-rig: the unit's stop step, as root, on every exit path. Ends every
+# syndr-rig: the unit's stop step, as root, on every exit path. Ends every
 # process of the test user, then gives the screen back to the VT the run
 # started from, but only while the rig's VT is still in front: whoever
 # switched away keeps the screen where they put it. systemd gives this step
@@ -183,12 +183,12 @@ set -uo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 N=$1
 RIG_USER=driftrig
-RUN=/run/xcywm-rig
+RUN=/run/syndr-rig
 decided=0
 
 say() {
     echo "session-post: $*" 2>/dev/null || true
-    logger -t xcywm-rig "session-post: $*" 2>/dev/null || true
+    logger -t syndr-rig "session-post: $*" 2>/dev/null || true
 }
 
 alive() {
@@ -278,7 +278,7 @@ EOF
 text_session_watch() {
     cat <<'EOF'
 #!/bin/bash
-# xcywm-rig: runs beside each run, as root (xcywm-rig-watch.service,
+# syndr-rig: runs beside each run, as root (syndr-rig-watch.service,
 # which starts before the run and stops after it). Stops the run once the
 # foreground VT has left the rig's on two polls in a row, so a run nobody
 # drives any more cannot stay alive behind the desktop, and once it is 10 s
@@ -290,15 +290,15 @@ set -uo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 N=$1
 MAX=$2
-UNIT=xcywm-rig.service
-LOG=/var/log/xcywm-rig/xcywm.log
+UNIT=syndr-rig.service
+LOG=/var/log/syndr-rig/syndr.log
 seen=0 armed=0 off=0 stopped=0 stopping=0
 
 # Straight to the file, not through systemd's: the start step makes a new
 # log, which may be after this unit started.
 say() {
     echo "session-watch: $*" >>"$LOG" 2>/dev/null || true
-    logger -t xcywm-rig "session-watch: $*" 2>/dev/null || true
+    logger -t syndr-rig "session-watch: $*" 2>/dev/null || true
 }
 
 stop_run() {
@@ -344,7 +344,7 @@ EOF
 text_unit() {
     cat <<EOF
 [Unit]
-Description=xcywm rig test session on tty$VT
+Description=syndr rig test session on tty$VT
 After=systemd-user-sessions.service
 Wants=$WATCH_UNIT
 
@@ -358,8 +358,8 @@ TTYVHangup=yes
 TTYVTDisallocate=yes
 StandardInput=tty-fail
 # Not the journal: its tag would be shared with a desktop session's own
-# xcywm, and the test user may not be able to read it.
-StandardOutput=append:$LOG_DIR/xcywm.log
+# syndr, and the test user may not be able to read it.
+StandardOutput=append:$LOG_DIR/syndr.log
 StandardError=inherit
 UtmpIdentifier=tty$VT
 UtmpMode=user
@@ -372,7 +372,7 @@ TimeoutStartSec=60s
 TimeoutStopSec=5s
 RuntimeMaxSec=$SPAN
 ExecStartPre=+$LIBEXEC/session-pre $VT $FOR
-ExecStart=$BIN_DIR/xcywm --backend udev
+ExecStart=$BIN_DIR/syndr --backend udev
 ExecStopPost=+$LIBEXEC/session-post $VT
 EOF
 }
@@ -384,7 +384,7 @@ EOF
 text_watch_unit() {
     cat <<EOF
 [Unit]
-Description=Stop the xcywm rig test session once tty$VT leaves the screen
+Description=Stop the syndr rig test session once tty$VT leaves the screen
 BindsTo=$UNIT
 Before=$UNIT
 
@@ -395,7 +395,7 @@ EOF
 
 text_sudoers() {
     cat <<EOF
-# xcywm-rig-setup: $FOR drives the rig's test user; !pam_session keeps those commands out of logind, so its session ends with each run.
+# syndr-rig-setup: $FOR drives the rig's test user; !pam_session keeps those commands out of logind, so its session ends with each run.
 Defaults>$RIG_USER !pam_session
 Defaults>$RIG_USER use_pty
 $FOR ALL=($RIG_USER) NOPASSWD: ALL
@@ -643,11 +643,11 @@ setup_dirs() {
     selinux_on || return 0
     # A binary moved in keeps the label it was made with and fails with
     # 203/EXEC; one written in the directory gets the directory's rule.
-    if [[ $(matchpathcon -n "$BIN_DIR/xcywm" 2>/dev/null | cut -d: -f3) == bin_t ]]; then
-        ok "SELinux labels $BIN_DIR/xcywm bin_t"
+    if [[ $(matchpathcon -n "$BIN_DIR/syndr" 2>/dev/null | cut -d: -f3) == bin_t ]]; then
+        ok "SELinux labels $BIN_DIR/syndr bin_t"
     else
         command -v semanage >/dev/null ||
-            die "SELinux would not label $BIN_DIR/xcywm bin_t, and adding the rule needs semanage (Fedora ships it in policycoreutils-python-utils)"
+            die "SELinux would not label $BIN_DIR/syndr bin_t, and adding the rule needs semanage (Fedora ships it in policycoreutils-python-utils)"
         act "add the SELinux file-context rule bin_t for $FCONTEXT" \
             semanage fcontext -a -t bin_t "$FCONTEXT"
     fi
@@ -686,7 +686,7 @@ setup_logs() {
     fi
     # Logs of runs from before a change of USER.
     want=$(printf '%s\n' user::rw- "user:$FOR:r--" group::r-- mask::r-- other::--- | sort)
-    for f in "$LOG_DIR/xcywm.log" "$LOG_DIR/xcywm.log.prev"; do
+    for f in "$LOG_DIR/syndr.log" "$LOG_DIR/syndr.log.prev"; do
         [[ -f $f && ! -L $f ]] || continue
         if [[ $(acl_text "$f") != "$want" ]]; then
             act "let $FOR read $f" setfacl --set "u::rw-,u:$FOR:r--,g::r--,m::r--,o::---" "$f"

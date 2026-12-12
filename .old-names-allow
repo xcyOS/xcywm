@@ -1,0 +1,5 @@
+# Files allowed to name xcywm/xcyshell; see dev/scripts/check-old-names.
+src/legacy_names.rs   # moves ~/.config/xcywm and ~/.local/state/xcywm once
+NOTICE                # records the earlier name
+.old-names-allow
+dev/scripts/check-old-names

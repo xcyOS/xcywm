@@ -3,14 +3,14 @@
 <!-- Generated from the clap command tree — do not edit by hand.
      Regenerate with: UPDATE_CLI_DOCS=1 cargo test docs_cli_md_is_up_to_date -->
 
-xcywm's command-line interface: the root command that starts the compositor,
-and every `xcywm msg` subcommand for controlling a running one. For the raw
+syndr's command-line interface: the root command that starts the compositor,
+and every `syndr msg` subcommand for controlling a running one. For the raw
 JSON wire protocol behind `msg`, see [ipc.md](ipc.md).
 
-## `xcywm`
+## `syndr`
 
 ```
-xcywm [OPTIONS] [COMMAND]
+syndr [OPTIONS] [COMMAND]
 ```
 
 A trackpad-first infinite canvas Wayland compositor.
@@ -24,18 +24,18 @@ With no subcommand, starts the compositor, auto-detecting the backend (udev on a
 - `-V, --version` — Print version
 
 ```bash
-xcywm --backend winit --config ~/dev.toml
+syndr --backend winit --config ~/dev.toml
 ```
 
-### `xcywm msg`
+### `syndr msg`
 
 ```
-xcywm msg [OPTIONS] <COMMAND>
+syndr msg [OPTIONS] <COMMAND>
 ```
 
 Send a command to the running compositor over its IPC socket.
 
-Auto-targets the instance named by `WAYLAND_DISPLAY` (override with `XCYWM_SOCKET`).
+Auto-targets the instance named by `WAYLAND_DISPLAY` (override with `SYNDR_SOCKET`).
 
 A window command selects its target by `app_id` substring (case-insensitive) or by `--id <n>`, the stable id `state` prints. Widgets match no `app_id` search — reach one by `--id`.
 
@@ -44,37 +44,37 @@ Add `--json` for the raw JSON reply. A command that fails (bad value, no match, 
 - `--json` — Print the raw JSON reply
 
 ```bash
-xcywm msg state
-xcywm msg --json focus --id 5
+syndr msg state
+syndr msg --json focus --id 5
 ```
 
 | Command | Description |
 | --- | --- |
-| [`state`](#xcywm-msg-state) | Dump camera, zoom, and the window inventory |
-| [`bindings`](#xcywm-msg-bindings) | List the effective bindings: built-in defaults merged with the config |
-| [`subscribe`](#xcywm-msg-subscribe) | Stream state snapshots as they change (one JSON line per event with --json) |
-| [`focus`](#xcywm-msg-focus) | Print the focused window, or focus one by `app_id` substring or `--id` |
-| [`move`](#xcywm-msg-move) | Get a window's position, or move it to `<x> <y>` (visible-frame center, Y-up) |
-| [`resize`](#xcywm-msg-resize) | Get a window's size, or resize it to `<width> <height>` |
-| [`close`](#xcywm-msg-close) | Close the focused window, or one by `app_id` substring or `--id` |
-| [`opacity`](#xcywm-msg-opacity) | Get a window's opacity, or set it with `<value>` — `0` transparent, `1` opaque |
-| [`pin`](#xcywm-msg-pin) | Get whether a window is pinned to the screen, or set it with `on`/`off` |
-| [`suspend`](#xcywm-msg-suspend) | Suspend the focused window, or one by `app_id` substring or `--id` |
-| [`relaunch`](#xcywm-msg-relaunch) | Relaunch a suspended window: the focused stand-in, or one by `app_id` substring or `--id` |
-| [`relaunch-command`](#xcywm-msg-relaunch-command) | Get, set, or clear the command a window relaunches with |
-| [`camera`](#xcywm-msg-camera) | Get the camera position, or pan the viewport to `<x> <y>` (canvas point, Y-up) |
-| [`zoom`](#xcywm-msg-zoom) | Get the zoom level, or set it with `<level>` |
-| [`bookmark`](#xcywm-msg-bookmark) | List bookmarks, get or set one by `<name>`, or delete with `--delete` |
-| [`layout`](#xcywm-msg-layout) | Print the active keyboard layout (full XKB name, e.g. `English (US)`) |
-| [`cursor`](#xcywm-msg-cursor) | Print the pointer position in the global output layout (logical pixels, Y-down, the space slurp prints) and the output it is on |
-| [`action`](#xcywm-msg-action) | Run a config action, e.g. `action close-window`, `action switch-layout next` |
-| [`screenshot`](#xcywm-msg-screenshot) | Capture a canvas PNG. With no subcommand, captures the active output's current view of the canvas |
-| [`debug-counters`](#xcywm-msg-debug-counters) | Print internal collection sizes for leak diagnosis (unstable keys) |
+| [`state`](#syndr-msg-state) | Dump camera, zoom, and the window inventory |
+| [`bindings`](#syndr-msg-bindings) | List the effective bindings: built-in defaults merged with the config |
+| [`subscribe`](#syndr-msg-subscribe) | Stream state snapshots as they change (one JSON line per event with --json) |
+| [`focus`](#syndr-msg-focus) | Print the focused window, or focus one by `app_id` substring or `--id` |
+| [`move`](#syndr-msg-move) | Get a window's position, or move it to `<x> <y>` (visible-frame center, Y-up) |
+| [`resize`](#syndr-msg-resize) | Get a window's size, or resize it to `<width> <height>` |
+| [`close`](#syndr-msg-close) | Close the focused window, or one by `app_id` substring or `--id` |
+| [`opacity`](#syndr-msg-opacity) | Get a window's opacity, or set it with `<value>` — `0` transparent, `1` opaque |
+| [`pin`](#syndr-msg-pin) | Get whether a window is pinned to the screen, or set it with `on`/`off` |
+| [`suspend`](#syndr-msg-suspend) | Suspend the focused window, or one by `app_id` substring or `--id` |
+| [`relaunch`](#syndr-msg-relaunch) | Relaunch a suspended window: the focused stand-in, or one by `app_id` substring or `--id` |
+| [`relaunch-command`](#syndr-msg-relaunch-command) | Get, set, or clear the command a window relaunches with |
+| [`camera`](#syndr-msg-camera) | Get the camera position, or pan the viewport to `<x> <y>` (canvas point, Y-up) |
+| [`zoom`](#syndr-msg-zoom) | Get the zoom level, or set it with `<level>` |
+| [`bookmark`](#syndr-msg-bookmark) | List bookmarks, get or set one by `<name>`, or delete with `--delete` |
+| [`layout`](#syndr-msg-layout) | Print the active keyboard layout (full XKB name, e.g. `English (US)`) |
+| [`cursor`](#syndr-msg-cursor) | Print the pointer position in the global output layout (logical pixels, Y-down, the space slurp prints) and the output it is on |
+| [`action`](#syndr-msg-action) | Run a config action, e.g. `action close-window`, `action switch-layout next` |
+| [`screenshot`](#syndr-msg-screenshot) | Capture a canvas PNG. With no subcommand, captures the active output's current view of the canvas |
+| [`debug-counters`](#syndr-msg-debug-counters) | Print internal collection sizes for leak diagnosis (unstable keys) |
 
-#### `xcywm msg state`
+#### `syndr msg state`
 
 ```
-xcywm msg state
+syndr msg state
 ```
 
 Dump camera, zoom, and the window inventory.
@@ -84,13 +84,13 @@ Also prints the keyboard layout, the fullscreen and pinned screen-space inventor
 `--json` reply: `{"Ok":{"State":{"camera":[..],"zoom":1.0,"windows":[..],"outputs":[..]}}}`.
 
 ```bash
-xcywm msg --json state | jq '.Ok.State.windows'
+syndr msg --json state | jq '.Ok.State.windows'
 ```
 
-#### `xcywm msg bindings`
+#### `syndr msg bindings`
 
 ```
-xcywm msg bindings
+syndr msg bindings
 ```
 
 List the effective bindings: built-in defaults merged with the config.
@@ -100,13 +100,13 @@ Prints keyboard, tap, mouse, gesture and touch bindings in config syntax; mouse,
 `--json` reply: `{"Ok":{"Bindings":{"mod_key":"super","keys":[{"trigger":"super+Return","action":"exec-terminal"}],"taps":[..],"mouse":[..],"gestures":[..],"touch":[..]}}}`.
 
 ```bash
-xcywm msg --json bindings | jq -r '.Ok.Bindings.keys[] | "\(.trigger)\t\(.action)"'
+syndr msg --json bindings | jq -r '.Ok.Bindings.keys[] | "\(.trigger)\t\(.action)"'
 ```
 
-#### `xcywm msg subscribe`
+#### `syndr msg subscribe`
 
 ```
-xcywm msg subscribe
+syndr msg subscribe
 ```
 
 Stream state snapshots as they change (one JSON line per event with --json).
@@ -116,13 +116,13 @@ The server acks, pushes the current state immediately, then pushes a fresh snaps
 Each event is `{"State":{..}}` — the whole snapshot, same shape as the `state` reply, and not wrapped in `Ok`/`Err`. A slow subscriber never blocks the compositor: it drops snapshots and catches up in full on the next change.
 
 ```bash
-xcywm msg --json subscribe | jq --unbuffered -r '.State.zoom'
+syndr msg --json subscribe | jq --unbuffered -r '.State.zoom'
 ```
 
-#### `xcywm msg focus`
+#### `syndr msg focus`
 
 ```
-xcywm msg focus [OPTIONS] [APP_ID]
+syndr msg focus [OPTIONS] [APP_ID]
 ```
 
 Print the focused window, or focus one by `app_id` substring or `--id`.
@@ -134,14 +134,14 @@ Focusing pans the camera to the window unless it is already fully visible. Widge
 - `--id <ID>` — Target this window id
 
 ```bash
-xcywm msg focus firefox
-xcywm msg focus --id 5
+syndr msg focus firefox
+syndr msg focus --id 5
 ```
 
-#### `xcywm msg move`
+#### `syndr msg move`
 
 ```
-xcywm msg move [OPTIONS] [X] [Y]
+syndr msg move [OPTIONS] [X] [Y]
 ```
 
 Get a window's position, or move it to `<x> <y>` (visible-frame center, Y-up).
@@ -153,14 +153,14 @@ Pinned and fullscreen windows live in screen space, not on the canvas, so `move`
 - `--id <ID>` — Target this window id
 
 ```bash
-xcywm msg move
-xcywm msg move -400 200 --id 5
+syndr msg move
+syndr msg move -400 200 --id 5
 ```
 
-#### `xcywm msg resize`
+#### `syndr msg resize`
 
 ```
-xcywm msg resize [OPTIONS] [WIDTH] [HEIGHT]
+syndr msg resize [OPTIONS] [WIDTH] [HEIGHT]
 ```
 
 Get a window's size, or resize it to `<width> <height>`.
@@ -172,14 +172,14 @@ Dimensions are the visible frame, including any compositor-drawn title bar and b
 - `--id <ID>` — Target this window id
 
 ```bash
-xcywm msg resize
-xcywm msg resize 800 600 --id 5
+syndr msg resize
+syndr msg resize 800 600 --id 5
 ```
 
-#### `xcywm msg close`
+#### `syndr msg close`
 
 ```
-xcywm msg close [OPTIONS] [APP_ID]
+syndr msg close [OPTIONS] [APP_ID]
 ```
 
 Close the focused window, or one by `app_id` substring or `--id`.
@@ -191,13 +191,13 @@ Errors when nothing matches.
 - `--id <ID>` — Target this window id
 
 ```bash
-xcywm msg close firefox
+syndr msg close firefox
 ```
 
-#### `xcywm msg opacity`
+#### `syndr msg opacity`
 
 ```
-xcywm msg opacity [OPTIONS] [VALUE]
+syndr msg opacity [OPTIONS] [VALUE]
 ```
 
 Get a window's opacity, or set it with `<value>` — `0` transparent, `1` opaque.
@@ -209,13 +209,13 @@ A get returns the value the window draws at right now — the `[decorations]` fo
 - `--id <ID>` — Target this window id
 
 ```bash
-xcywm msg opacity 0.85 --id 5
+syndr msg opacity 0.85 --id 5
 ```
 
-#### `xcywm msg pin`
+#### `syndr msg pin`
 
 ```
-xcywm msg pin [OPTIONS] [on|off]
+syndr msg pin [OPTIONS] [on|off]
 ```
 
 Get whether a window is pinned to the screen, or set it with `on`/`off`.
@@ -227,32 +227,32 @@ The pin `toggle-pin-to-screen` sets: neither direction moves the window visually
 - `--id <ID>` — Target this window id
 
 ```bash
-xcywm msg pin
-xcywm msg pin on --id 5
+syndr msg pin
+syndr msg pin on --id 5
 ```
 
-#### `xcywm msg suspend`
+#### `syndr msg suspend`
 
 ```
-xcywm msg suspend [OPTIONS] [APP_ID]
+syndr msg suspend [OPTIONS] [APP_ID]
 ```
 
 Suspend the focused window, or one by `app_id` substring or `--id`.
 
-The same conversion as the `suspend-window` action: the client goes away and a compositor-drawn stand-in holds its place, to be brought back with `relaunch`, `Enter`, or a click. A window xcywm cannot relaunch is closed instead.
+The same conversion as the `suspend-window` action: the client goes away and a compositor-drawn stand-in holds its place, to be brought back with `relaunch`, `Enter`, or a click. A window syndr cannot relaunch is closed instead.
 
 `--json` reply: `{"Ok":"Ok"}`.
 
 - `--id <ID>` — Target this window id
 
 ```bash
-xcywm msg suspend firefox
+syndr msg suspend firefox
 ```
 
-#### `xcywm msg relaunch`
+#### `syndr msg relaunch`
 
 ```
-xcywm msg relaunch [OPTIONS] [APP_ID]
+syndr msg relaunch [OPTIONS] [APP_ID]
 ```
 
 Relaunch a suspended window: the focused stand-in, or one by `app_id` substring or `--id`.
@@ -264,13 +264,13 @@ Spawns the app from its relaunch command, else its `.desktop` entry, and adopts 
 - `--id <ID>` — Target this window id
 
 ```bash
-xcywm msg relaunch firefox
+syndr msg relaunch firefox
 ```
 
-#### `xcywm msg relaunch-command`
+#### `syndr msg relaunch-command`
 
 ```
-xcywm msg relaunch-command [OPTIONS] [APP_ID] [COMMAND]...
+syndr msg relaunch-command [OPTIONS] [APP_ID] [COMMAND]...
 ```
 
 Get, set, or clear the command a window relaunches with.
@@ -287,15 +287,15 @@ With neither `--id` nor `APP_ID`, the target is the window whose client process 
 - `[COMMAND]...` — The relaunch command and its arguments
 
 ```bash
-xcywm msg relaunch-command -- kitty --directory ~/src claude --resume abc123
-xcywm msg relaunch-command --label notes -- kitty nvim notes.md
-xcywm msg relaunch-command --clear
+syndr msg relaunch-command -- kitty --directory ~/src claude --resume abc123
+syndr msg relaunch-command --label notes -- kitty nvim notes.md
+syndr msg relaunch-command --clear
 ```
 
-#### `xcywm msg camera`
+#### `syndr msg camera`
 
 ```
-xcywm msg camera [X] [Y]
+syndr msg camera [X] [Y]
 ```
 
 Get the camera position, or pan the viewport to `<x> <y>` (canvas point, Y-up).
@@ -307,14 +307,14 @@ A fullscreen window parks the viewport, so setting a position exits fullscreen f
 `--json` reply: `{"Ok":{"Camera":{"x":500.0,"y":300.0}}}`.
 
 ```bash
-xcywm msg camera
-xcywm msg camera 500 300
+syndr msg camera
+syndr msg camera 500 300
 ```
 
-#### `xcywm msg zoom`
+#### `syndr msg zoom`
 
 ```
-xcywm msg zoom [LEVEL]
+syndr msg zoom [LEVEL]
 ```
 
 Get the zoom level, or set it with `<level>`.
@@ -324,13 +324,13 @@ Setting is animated and clamped: out to fit-all, in to native resolution (no mag
 `--json` reply: `{"Ok":{"Zoom":0.5}}`.
 
 ```bash
-xcywm msg zoom 0.5
+syndr msg zoom 0.5
 ```
 
-#### `xcywm msg bookmark`
+#### `syndr msg bookmark`
 
 ```
-xcywm msg bookmark [OPTIONS] [NAME] [X] [Y]
+syndr msg bookmark [OPTIONS] [NAME] [X] [Y]
 ```
 
 List bookmarks, get or set one by `<name>`, or delete with `--delete`.
@@ -345,15 +345,15 @@ Coordinates are canvas points, Y-up and window-center, the same convention as `m
 - `--delete` — Delete the named bookmark
 
 ```bash
-xcywm msg bookmark
-xcywm msg bookmark inbox 500 300
-xcywm msg bookmark inbox --delete
+syndr msg bookmark
+syndr msg bookmark inbox 500 300
+syndr msg bookmark inbox --delete
 ```
 
-#### `xcywm msg layout`
+#### `syndr msg layout`
 
 ```
-xcywm msg layout [OPTIONS]
+syndr msg layout [OPTIONS]
 ```
 
 Print the active keyboard layout (full XKB name, e.g. `English (US)`).
@@ -363,13 +363,13 @@ Print the active keyboard layout (full XKB name, e.g. `English (US)`).
 - `--short` — Print the configured code for the active group instead (e.g. `us`, `ru`)
 
 ```bash
-xcywm msg layout --short
+syndr msg layout --short
 ```
 
-#### `xcywm msg cursor`
+#### `syndr msg cursor`
 
 ```
-xcywm msg cursor
+syndr msg cursor
 ```
 
 Print the pointer position in the global output layout (logical pixels, Y-down, the space slurp prints) and the output it is on.
@@ -379,13 +379,13 @@ Print the pointer position in the global output layout (logical pixels, Y-down, 
 `--json` reply: `{"Ok":{"Cursor":{"x":2600.5,"y":12.0,"output":"DP-1","canvas":{"x":-40.5,"y":310.0}}}}`.
 
 ```bash
-xcywm msg --json cursor
+syndr msg --json cursor
 ```
 
-#### `xcywm msg action`
+#### `syndr msg action`
 
 ```
-xcywm msg action <SPEC>...
+syndr msg action <SPEC>...
 ```
 
 Run a config action, e.g. `action close-window`, `action switch-layout next`.
@@ -401,14 +401,14 @@ The socket is a full control surface: `action` can `exec`/`spawn`, `quit`, and `
 - `<SPEC>...` — Action and arguments, exactly as written in config (e.g. `nudge-window up`)
 
 ```bash
-xcywm msg action switch-layout next
-xcywm msg action toggle-fullscreen
+syndr msg action switch-layout next
+syndr msg action toggle-fullscreen
 ```
 
-#### `xcywm msg screenshot`
+#### `syndr msg screenshot`
 
 ```
-xcywm msg screenshot [OPTIONS] [COMMAND]
+syndr msg screenshot [OPTIONS] [COMMAND]
 ```
 
 Capture a canvas PNG. With no subcommand, captures the active output's current view of the canvas.
@@ -420,16 +420,16 @@ Blur caveat: a scene capture (viewport/`all`/`region`) shows a translucent windo
 `--json` reply: `{"Ok":{"Screenshot":{"path":"/abs/shot.png","width":1920,"height":1080}}}`.
 
 - `--scale <SCALE>` — Pixels per canvas unit — higher captures more detail than the screen shows, independent of zoom (default: `1`)
-- `-o, --output <OUTPUT>` — Output PNG path, or `-` for stdout (default: `./xcywm-screenshot-<time>.png`)
+- `-o, --output <OUTPUT>` — Output PNG path, or `-` for stdout (default: `./syndr-screenshot-<time>.png`)
 
 ```bash
-xcywm msg screenshot --scale 2 -o ~/canvas.png
+syndr msg screenshot --scale 2 -o ~/canvas.png
 ```
 
-##### `xcywm msg screenshot window`
+##### `syndr msg screenshot window`
 
 ```
-xcywm msg screenshot window [OPTIONS] [APP_ID]
+syndr msg screenshot window [OPTIONS] [APP_ID]
 ```
 
 The focused window, or one by `app_id` substring or `--id`.
@@ -439,13 +439,13 @@ Composed alone on transparency, so overlapping windows never appear; pinned and 
 - `--id <ID>` — Target this window id
 
 ```bash
-xcywm msg screenshot window -o - | wl-copy
+syndr msg screenshot window -o - | wl-copy
 ```
 
-##### `xcywm msg screenshot all`
+##### `syndr msg screenshot all`
 
 ```
-xcywm msg screenshot all
+syndr msg screenshot all
 ```
 
 The bounding box of all non-widget windows.
@@ -453,13 +453,13 @@ The bounding box of all non-widget windows.
 A scene with the canvas background plus every window's chrome, framed with a `[zoom] fit_padding` margin. `--json` reply shape is the shared `Screenshot` reply above.
 
 ```bash
-xcywm msg screenshot all --scale 0.5
+syndr msg screenshot all --scale 0.5
 ```
 
-##### `xcywm msg screenshot region`
+##### `syndr msg screenshot region`
 
 ```
-xcywm msg screenshot region [OPTIONS] <COORDS>...
+syndr msg screenshot region [OPTIONS] <COORDS>...
 ```
 
 A rectangle — `X Y W H` (canvas coords, center/Y-up) or slurp's native `X,Y WxH`. Commas and the `x` separator are tolerated, so `$(slurp)` drops in directly. Treated as output-screen pixels with `--from-screen`.
@@ -470,14 +470,14 @@ Captures a scene (canvas background plus window chrome) over the rectangle. `--j
 - `--from-screen` — Treat the rectangle as output-screen pixels mapped via the active viewport
 
 ```bash
-xcywm msg screenshot region -1000 -500 2000 1000
-xcywm msg screenshot region "$(slurp)" --from-screen
+syndr msg screenshot region -1000 -500 2000 1000
+syndr msg screenshot region "$(slurp)" --from-screen
 ```
 
-#### `xcywm msg debug-counters`
+#### `syndr msg debug-counters`
 
 ```
-xcywm msg debug-counters
+syndr msg debug-counters
 ```
 
 Print internal collection sizes for leak diagnosis (unstable keys).
@@ -487,5 +487,5 @@ Keys are internal field names and change between releases; don't script against 
 `--json` reply: `{"Ok":{"DebugCounters":{"decorations":2,"stage_entries":2}}}`.
 
 ```bash
-xcywm msg debug-counters
+syndr msg debug-counters
 ```

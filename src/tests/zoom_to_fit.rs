@@ -4,7 +4,7 @@
 //! instead of restoring the saved one.
 
 use smithay::utils::{Logical, Point};
-use xcywm::config::{Action, Direction};
+use syndr::config::{Action, Direction};
 
 use crate::state::StageWindow;
 

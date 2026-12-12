@@ -1,6 +1,6 @@
 //! In-process compositor test harness.
 //!
-//! A real [`XcyWm`](crate::state::XcyWm) runs on its own headless calloop
+//! A real [`Syndr`](crate::state::Syndr) runs on its own headless calloop
 //! loop with no backend (no renderer, no DRM, no sockets). Real wayland test
 //! clients connect over socket pairs, and an outer calloop loop nests both the
 //! server loop and every client loop by their epoll fds, so one
@@ -127,9 +127,9 @@ use smithay::input::pointer::MotionEvent;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER};
 use smithay::wayland::seat::WaylandFocus;
+use syndr::config::Config;
+use syndr::window_ext::WindowExt;
 use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
-use xcywm::config::Config;
-use xcywm::window_ext::WindowExt;
 
 const TICK: Duration = Duration::from_millis(16);
 const MAX_TICKS: usize = 600;
@@ -548,7 +548,7 @@ fn server_surface(window: &Window) -> WlSurface {
 /// Canvas-space point that maps to output-relative screen position `screen`.
 fn to_canvas(f: &mut Fixture, screen: Point<f64, Logical>) -> Point<f64, Logical> {
     let (camera, zoom) = (f.state().camera(), f.state().zoom());
-    xcywm::canvas::screen_to_canvas(xcywm::canvas::ScreenPos(screen), camera, zoom).0
+    syndr::canvas::screen_to_canvas(syndr::canvas::ScreenPos(screen), camera, zoom).0
 }
 
 /// Register an SSD title bar for `window` alone, as the compositor does on the
@@ -626,8 +626,8 @@ fn fit_and_frame(
 /// or `window_inventory()`) between seeding and the clearing entry point.
 fn seed_fit_and_fill(f: &mut Fixture, window: &Window) {
     use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
-    use xcywm::layout::snap::SnapRect;
-    use xcywm::stage::FillSaved;
+    use syndr::layout::snap::SnapRect;
+    use syndr::stage::FillSaved;
 
     let loc = f.state().stage.position_of(window).expect("staged");
     let size = window.geometry().size;
@@ -671,7 +671,7 @@ impl PartialEq for Edges {
 }
 
 impl Edges {
-    fn of(r: &xcywm::layout::snap::SnapRect) -> Self {
+    fn of(r: &syndr::layout::snap::SnapRect) -> Self {
         Self([r.x_low, r.y_low, r.x_high, r.y_high])
     }
 
@@ -835,7 +835,7 @@ fn install_client_resize_grab(
     let grab = ResizeGrab::new(
         GrabStartData {
             focus: None,
-            button: xcywm::config::BTN_LEFT,
+            button: syndr::config::BTN_LEFT,
             location: start,
         },
         window.clone(),

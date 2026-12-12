@@ -12,15 +12,15 @@ use smithay::{
     utils::{IsAlive, Logical, Point},
     wayland::seat::WaylandFocus,
 };
-use xcywm::canvas::{
+use syndr::canvas::{
     CanvasPos, ScreenPos, canvas_to_screen, closest_point_on_rect, leading_edge_camera,
     minimal_reveal_camera, screen_to_canvas,
 };
-use xcywm::layout::snap::SnapRect;
-use xcywm::window_ext::WindowExt;
+use syndr::layout::snap::SnapRect;
+use syndr::window_ext::WindowExt;
 
 use super::{
-    PendingClickNavigate, PendingPick, PickTarget, StageWindow, XcyWm, ZoomAnimationAnchor,
+    PendingClickNavigate, PendingPick, PickTarget, StageWindow, Syndr, ZoomAnimationAnchor,
     output_state,
 };
 
@@ -89,7 +89,7 @@ impl NavZoom {
     }
 }
 
-/// How [`XcyWm::reveal_element`] pans to a target that isn't fully on
+/// How [`Syndr::reveal_element`] pans to a target that isn't fully on
 /// screen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RevealPan {
@@ -111,7 +111,7 @@ pub(crate) enum MinimalPan {
     LeadingEdge { horizontal: bool, forward: bool },
 }
 
-impl XcyWm {
+impl Syndr {
     /// Navigate the active output's viewport to a window: raise, focus, animate
     /// the camera until the window sits on the `focus_placement` point (the
     /// usable-area center by default).
@@ -490,7 +490,7 @@ impl XcyWm {
         ));
         self.click_navigate_timer = self
             .loop_handle
-            .insert_source(timer, move |_, _, data: &mut XcyWm| {
+            .insert_source(timer, move |_, _, data: &mut Syndr| {
                 data.click_navigate_timer = None;
                 data.fire_click_navigate(&window);
                 TimeoutAction::Drop
@@ -751,7 +751,7 @@ impl XcyWm {
     /// Allows zooming out far enough to see all windows.
     pub fn min_zoom(&self) -> f64 {
         let viewport = self.get_usable_area().size;
-        xcywm::canvas::dynamic_min_zoom(
+        syndr::canvas::dynamic_min_zoom(
             self.stage
                 .windows()
                 .filter(|w| self.is_canvas_window(*w))
@@ -789,7 +789,7 @@ impl XcyWm {
     pub(crate) fn enters_focus_history(&self, window: &StageWindow) -> bool {
         !window
             .wl_surface()
-            .and_then(|s| xcywm::config::applied_rule(&s))
+            .and_then(|s| syndr::config::applied_rule(&s))
             .is_some_and(|r| r.is_widget())
             && !self.is_pinned(window)
             && !window.is_modal()
@@ -1026,7 +1026,7 @@ impl XcyWm {
         }
         // Members may traverse through a suspended stand-in, so a client on the
         // far side of a stand-in it was snapped to still resolves as related.
-        let mut related = xcywm::layout::cluster::cluster_of(of, &rects, self.config.snap_gap);
+        let mut related = syndr::layout::cluster::cluster_of(of, &rects, self.config.snap_gap);
         related.extend(
             rects
                 .into_iter()

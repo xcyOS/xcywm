@@ -10,7 +10,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 use smithay::wayland::seat::WaylandFocus;
-use xcywm::window_ext::WindowExt;
+use syndr::window_ext::WindowExt;
 
 use super::Fixture;
 use super::real::{TempDir, ipc_request};

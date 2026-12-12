@@ -5,8 +5,8 @@
 
 use std::collections::BTreeMap;
 
-use xcywm::config::Action;
-use xcywm::session::{self, SessionEnvelope};
+use syndr::config::Action;
+use syndr::session::{self, SessionEnvelope};
 
 use super::real::TempDir;
 use super::{Fixture, config, map_window, window_by_app_id, window_position};

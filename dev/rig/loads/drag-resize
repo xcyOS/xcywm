@@ -35,7 +35,7 @@ s_setup() {
         | (.outputs[0].size) as [$w, $h] | .windows[] | select(.app_id == "rig-load-1")
         | "\(.id) \($l + .size[0] / 2 - $w / 2 | round) \($h / 2 - $t - .size[1] / 2 | round)"')
     read -r id x y <<<"$place"
-    xcywm msg move --id "$id" -- "$x" "$y" >/dev/null
+    syndr msg move --id "$id" -- "$x" "$y" >/dev/null
     echo "setup: rig-load-1 placed at ($x, $y), its top-left at ($left, $top) on the output"
     s_view 0 0 1
 }
@@ -43,7 +43,7 @@ s_setup() {
 # s_frame ID: "size WxH, top-left (X, Y)", the size as the client committed
 # it, read back.
 s_frame() {
-    echo "size $(xcywm msg resize --id "$1" | tr ' ' x), top-left $(s_state | jq -r --argjson id "$1" '.Ok.State.windows[]
+    echo "size $(syndr msg resize --id "$1" | tr ' ' x), top-left $(s_state | jq -r --argjson id "$1" '.Ok.State.windows[]
         | select(.id == $id) | "(\(.position[0] - .size[0] / 2), \(.position[1] + .size[1] / 2))"')"
 }
 

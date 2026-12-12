@@ -15,8 +15,8 @@ use smithay::backend::renderer::gles::{GlesPixelProgram, GlesRenderer};
 use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Physical, Point, Rectangle, Scale, Size};
-use xcywm::canvas::Coverage;
-use xcywm::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
+use syndr::canvas::Coverage;
+use syndr::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
 
 use super::shaders::{
     FillCacheEntry, fill_element, outer_corner_radius, push_border_element, push_shadow_element,
@@ -77,15 +77,15 @@ impl DrawnChrome {
         config: &DecorationConfig,
         ssd_bar: bool,
     ) -> Self {
-        let mode = xcywm::config::effective_decoration_mode(
+        let mode = syndr::config::effective_decoration_mode(
             applied.and_then(|r| r.decoration.as_ref()),
             &config.default_mode,
         );
         Self {
             ssd_bar,
-            border_width: xcywm::config::effective_border_width(applied, mode, config),
-            corner_radius: xcywm::config::effective_corner_radius(applied, mode, config),
-            shadow: xcywm::config::effective_shadow_enabled(applied, mode, config),
+            border_width: syndr::config::effective_border_width(applied, mode, config),
+            corner_radius: syndr::config::effective_corner_radius(applied, mode, config),
+            shadow: syndr::config::effective_shadow_enabled(applied, mode, config),
         }
     }
 
@@ -366,7 +366,7 @@ impl WindowChrome {
         ssd_bar: bool,
         fullscreen: bool,
     ) -> Self {
-        let mode = xcywm::config::effective_decoration_mode(
+        let mode = syndr::config::effective_decoration_mode(
             applied.as_ref().and_then(|r| r.decoration.as_ref()),
             &config.default_mode,
         );
@@ -377,8 +377,8 @@ impl WindowChrome {
             frame,
             drawn: frame,
             bare: matches!(mode, DecorationMode::None),
-            border_color: xcywm::config::effective_border_color(applied.as_ref(), config),
-            border_color_focused: xcywm::config::effective_border_color_focused(
+            border_color: syndr::config::effective_border_color(applied.as_ref(), config),
+            border_color_focused: syndr::config::effective_border_color_focused(
                 applied.as_ref(),
                 config,
             ),
@@ -392,14 +392,14 @@ impl WindowChrome {
     /// A client window's chrome. `fullscreen` is the pass's own reading of it:
     /// stage membership for a capture, the chrome ramp for a live frame.
     pub(crate) fn resolve(
-        state: &crate::state::XcyWm,
+        state: &crate::state::Syndr,
         surface: &WlSurface,
         fullscreen: bool,
     ) -> Self {
         let key = DecorationKey::Surface(surface.id());
         let ssd_bar = state.decorations.contains_key(&key);
         Self::new(
-            xcywm::config::applied_rule(surface),
+            syndr::config::applied_rule(surface),
             key,
             &state.config.decorations,
             ssd_bar,
@@ -474,8 +474,8 @@ mod tests {
     use crate::decorations::DecorationKey;
     use crate::state::SuspendedId;
     use smithay::utils::Rectangle;
-    use xcywm::canvas::Coverage;
-    use xcywm::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
+    use syndr::canvas::Coverage;
+    use syndr::config::{AppliedWindowRule, DecorationConfig, DecorationMode};
 
     fn configured() -> DrawnChrome {
         DrawnChrome {

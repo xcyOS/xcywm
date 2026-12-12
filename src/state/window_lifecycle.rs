@@ -16,12 +16,12 @@ use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point};
 use smithay::wayland::seat::WaylandFocus;
-use xcywm::config::AppliedWindowRule;
-use xcywm::window_ext::WindowExt;
+use syndr::config::AppliedWindowRule;
+use syndr::window_ext::WindowExt;
 
-use super::{RevealCause, StageWindow, XcyWm};
+use super::{RevealCause, StageWindow, Syndr};
 
-impl XcyWm {
+impl Syndr {
     /// Push any `below` windows to the bottom of the z-order.
     /// Called after every raise to maintain stacking.
     pub fn enforce_below_windows(&mut self) {

@@ -10,11 +10,11 @@ use smithay::{
     utils::SERIAL_COUNTER,
 };
 
-use xcywm::config::Modifiers;
+use syndr::config::Modifiers;
 
-use crate::state::XcyWm;
+use crate::state::Syndr;
 
-impl XcyWm {
+impl Syndr {
     /// Drop the input state that only a release event would otherwise clear,
     /// for the moments where releases stop being delivered: a VT switch, and a
     /// session pause. `held_action` above all — its repeat would go on firing,
@@ -42,7 +42,7 @@ impl XcyWm {
 
         // A virtual keyboard may have left the focused client on its own keymap.
         let seat = self.seat.clone();
-        xcywm::protocols::virtual_keyboard::restore_seat_keymap(self, &seat);
+        syndr::protocols::virtual_keyboard::restore_seat_keymap(self, &seat);
 
         // When session is locked, only allow VT switching — forward everything else
         if self.session_lock.is_locked() {

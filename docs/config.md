@@ -3,11 +3,11 @@
 <!-- Generated from config.reference.toml — do not edit by hand.
      Regenerate with: UPDATE_CONFIG_DOCS=1 cargo test docs_config_md_is_up_to_date -->
 
-xcywm reads its configuration from `~/.config/xcywm/config.toml` (respecting
+syndr reads its configuration from `~/.config/syndr/config.toml` (respecting
 `XDG_CONFIG_HOME`). Every field is optional — anything you omit uses the built-in
 default shown below. Copy [`config.reference.toml`](../config.reference.toml) to
 get started, then uncomment and edit only the lines you want to change. Validate a
-config with `xcywm --check-config`.
+config with `syndr --check-config`.
 
 ## General
 
@@ -47,7 +47,7 @@ Default: `[]`
 
 Commands run at startup, each through sh -c.
 
-A systemd session (xcywm-session or a display manager) also starts XDG autostart entries. To skip one, copy its .desktop file into ~/.config/autostart and add Hidden=true. To skip them all (needs root, and applies to every user and desktop on the machine):
+A systemd session (syndr-session or a display manager) also starts XDG autostart entries. To skip one, copy its .desktop file into ~/.config/autostart and add Hidden=true. To skip them all (needs root, and applies to every user and desktop on the machine):
 
 ```text
 sudo mkdir -p /etc/systemd/user-generators
@@ -63,7 +63,7 @@ autostart = ["waybar", "swaync"]
 
 ## `[session]`
 
-Your canvas, saved to ~/.local/state/xcywm/session.json. Suspended windows are always saved; these flags cover the rest. See docs/session.md.
+Your canvas, saved to ~/.local/state/syndr/session.json. Suspended windows are always saved; these flags cover the rest. See docs/session.md.
 
 ### `suspend_on_close`
 
@@ -95,7 +95,7 @@ Keep bookmarks changed at runtime (set-bookmark, `msg bookmark`) across restarts
 
 ## `[env]`
 
-Environment variables set before any client starts; autostart and exec inherit them. They override xcywm's own toolkit defaults (MOZ_ENABLE_WAYLAND, QT_QPA_PLATFORM, SDL_VIDEODRIVER, GDK_BACKEND, ELECTRON_OZONE_PLATFORM_HINT).
+Environment variables set before any client starts; autostart and exec inherit them. They override syndr's own toolkit defaults (MOZ_ENABLE_WAYLAND, QT_QPA_PLATFORM, SDL_VIDEODRIVER, GDK_BACKEND, ELECTRON_OZONE_PLATFORM_HINT).
 
 **Example:**
 
@@ -572,7 +572,7 @@ drop shadow; off while the window covers the usable area
 
 Default: `25`
 
-xcywm's own title bars (server decorations). The font comes from fontconfig; install `adwaita-fonts` for the default look.
+syndr's own title bars (server decorations). The font comes from fontconfig; install `adwaita-fonts` for the default look.
 
 title bar height in px
 
@@ -607,12 +607,12 @@ Default: `"client"`
 Decoration mode for windows without a rule:
 
 - `"client"` — the app draws its own title bar (CSD)
-- `"minimal"` — no title bar; xcywm's shadow, corners and border
+- `"minimal"` — no title bar; syndr's shadow, corners and border
 - `"none"` — no chrome at all, per-window chrome rules included
 
-"server" (xcywm's title bar) is per window only, via [[window_rules]]: many toolkits draw their own anyway, which would double the title bar.
+"server" (syndr's title bar) is per window only, via [[window_rules]]: many toolkits draw their own anyway, which would double the title bar.
 
-GTK apps without a header bar hide their own title bar under "minimal" and "none". xcywm tells GTK the mode when the app starts, so a reload reaches only apps started after it; window rules can't change what GTK draws.
+GTK apps without a header bar hide their own title bar under "minimal" and "none". syndr tells GTK the mode when the app starts, so a reload reaches only apps started after it; window rules can't change what GTK draws.
 
 ### `border_width`
 
@@ -705,7 +705,7 @@ Default: `"default"`
 
 ```toml
 type = "shader"  # procedural GLSL (scrolls with canvas)
-path = "/usr/local/share/xcywm/wallpapers/animated/fast_smoke.glsl"
+path = "/usr/local/share/syndr/wallpapers/animated/fast_smoke.glsl"
 
 type = "tile"  # image tiled across the canvas
 path = "~/Pictures/Wallpapers/tile.png"
@@ -724,7 +724,7 @@ A shader can also sample an image through `texture`. See docs/shaders.md.
 
 ```toml
 type = "shader"
-path = "/usr/local/share/xcywm/wallpapers/textured/ripple.glsl"
+path = "/usr/local/share/syndr/wallpapers/textured/ripple.glsl"
 texture = "~/Pictures/Wallpapers/photo.jpg"
 ```
 
@@ -885,7 +885,7 @@ Directions: up, down, left, right, up-left, up-right, down-left, down-right
 **Example: built-in window capture (isolated window + shadow) to clipboard**
 
 ```toml
-"ctrl+Print" = "spawn xcywm msg screenshot window -o - | wl-copy"
+"ctrl+Print" = "spawn syndr msg screenshot window -o - | wl-copy"
 ```
 
 **Example: center-nearest, which parks the target even when it's on screen**
@@ -1214,7 +1214,7 @@ path to xwayland-satellite binary ($PATH lookup works)
 
 Default: `false`
 
-Hardware workarounds, all off by default. Try them on flicker, crashes or rendering glitches, especially with NVIDIA's driver. NVIDIA users can also export these before starting xcywm:
+Hardware workarounds, all off by default. Try them on flicker, crashes or rendering glitches, especially with NVIDIA's driver. NVIDIA users can also export these before starting syndr:
 
 ```text
 export SMITHAY_USE_LEGACY=1          # legacy DRM API instead of atomic modesetting
@@ -1321,7 +1321,7 @@ Supported fields:
 - `app_id` — match: Wayland app_id (X11 apps: their WM_CLASS instance, usually lowercase). Needs app_id or title; every criterion given must match.
 - `title` — match: window title.
 - `position` — [x, y] of the visual frame's center, Y-up: canvas coords, or output-relative (origin at the output center) when pinned_to_screen.
-- `size` — [width, height] of the visual frame (content plus xcywm's title bar and border) at open; you and the app can resize it later (widget = true blocks resizing by hand).
+- `size` — [width, height] of the visual frame (content plus syndr's title bar and border) at open; you and the app can resize it later (widget = true blocks resizing by hand).
 - `fullscreen` — true: open the window fullscreen.
 - `focus_on_open` — false: map the window without focusing it or moving the camera to it (default: true).
 - `widget` — a widget sits below normal windows, skipped by navigation and Alt-Tab:
@@ -1337,7 +1337,7 @@ Supported fields:
 - `preserve_aspect_ratio` — true: keep the aspect ratio while resizing by hand (default: false).
 - `decoration` — overrides [decorations] default_mode (toggle-decoration switches a live window between server, minimal and none):
   - "client"  — the app's own title bar
-  - "server"  — xcywm's title bar
+  - "server"  — syndr's title bar
   - "minimal" — no title bar; shadow, corners and border apply
   - "none"    — no chrome, per-window chrome rules included
 - `blur` — true: frost the backdrop behind the window (default: false). Costs GPU time, less when zoomed out.
@@ -1347,7 +1347,7 @@ Supported fields:
 - `border_color_focused` — focused border color, "#rrggbb" or "#rrggbbaa".
 - `corner_radius` — corner radius in px. Ignored for decoration = "none".
 - `shadow` — shadow on or off. Ignored for decoration = "none".
-- `output` — output name (e.g. "DP-1") for the window's fullscreen and its first screen pin; dragging or send-to-output moves it later. Names are under `outputs.*` in `xcywm msg state`. (default: unset)
+- `output` — output name (e.g. "DP-1") for the window's fullscreen and its first screen pin; dragging or send-to-output moves it later. Names are under `outputs.*` in `syndr msg state`. (default: unset)
 - `pass_keys` — compositor keybindings to forward to the app:
   - pass_keys = true — forward ALL keys (game-friendly)
   - pass_keys = ["mod+q", "ctrl+q"] — forward ONLY these combos
@@ -1369,7 +1369,7 @@ Pattern syntax (applies to all match fields):
 To find a window's identifiers, run while the window is open:
 
 ```text
-`xcywm msg state`
+`syndr msg state`
 ```
 
 Layer surfaces (bars, notifications) match their namespace against `app_id`. `decoration` doesn't apply, and chrome (border_width, corner_radius, shadow) is opt-in per rule, never inherited from [decorations].

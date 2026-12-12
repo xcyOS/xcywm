@@ -12,16 +12,16 @@ use smithay::{
     utils::{Logical, Point, SERIAL_COUNTER},
 };
 
-use xcywm::canvas::{self, CanvasPos, canvas_to_screen};
-use xcywm::config::{
+use syndr::canvas::{self, CanvasPos, canvas_to_screen};
+use syndr::config::{
     BindingContext, ContinuousAction, GestureConfigEntry, GestureTrigger, ThresholdAction,
 };
 
-use crate::state::XcyWm;
+use crate::state::Syndr;
 
 use super::GestureState;
 
-impl XcyWm {
+impl Syndr {
     pub fn on_gesture_pinch_begin<I: InputBackend>(&mut self, event: I::GesturePinchBeginEvent) {
         let fingers = event.fingers();
         let time = Event::time_msec(&event);

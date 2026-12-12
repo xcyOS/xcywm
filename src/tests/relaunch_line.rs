@@ -9,7 +9,7 @@
 use std::rc::Rc;
 
 use smithay::utils::{Logical, Point, Rectangle, Size};
-use xcywm::config::Config;
+use syndr::config::Config;
 
 use super::{Fixture, gl};
 use crate::decorations::DecorationHit;
@@ -28,13 +28,13 @@ const SIDE_PAD: i32 = 24;
 /// which case the caller returns early: nothing can rasterize.
 fn fonts_loaded() -> bool {
     let (tx, rx) = std::sync::mpsc::channel();
-    xcywm::text::warm_fonts(move || {
+    syndr::text::warm_fonts(move || {
         let _ = tx.send(());
     });
     rx.recv_timeout(std::time::Duration::from_secs(60))
         .expect("the font scan finishes");
     let config = Config::default().decorations;
-    let drawn = xcywm::text::fit_text("x", &config.font, 13.0, config.font_weight, 1000).0;
+    let drawn = syndr::text::fit_text("x", &config.font, 13.0, config.font_weight, 1000).0;
     if drawn.is_empty() {
         eprintln!("skipping: no fonts installed");
     }

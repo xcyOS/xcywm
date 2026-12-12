@@ -74,8 +74,8 @@ def test_the_wallpaper_glows_while_the_view_pans_and_is_back_to_rest_soon_after(
 
 @pytest.mark.config(GLOW_CONFIG)
 def test_with_a_motion_shader_the_compositor_idles_once_the_view_stops(glow, rig):
-    # `xcywm msg` clients are named xcywm too: the compositor is the oldest.
-    pid = int(rig.sh("pgrep -xo xcywm"))
+    # `syndr msg` clients are named syndr too: the compositor is the oldest.
+    pid = int(rig.sh("pgrep -xo syndr"))
     rig.inp("goto 1919 540")
     panning = busy_share(rig, pid, 2.0)
     rig.inp("goto 960 540 , sleep 0.5")

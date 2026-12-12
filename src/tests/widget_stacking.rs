@@ -4,7 +4,7 @@
 //! leaves it below the window it overlaps.
 
 use smithay::utils::{Logical, Point, Size};
-use xcywm::config::BTN_RIGHT;
+use syndr::config::BTN_RIGHT;
 
 use crate::state::StageWindow;
 

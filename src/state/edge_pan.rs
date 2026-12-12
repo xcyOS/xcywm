@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 use smithay::output::Output;
 use smithay::utils::{Logical, Point, Rectangle, Size};
 
-use super::{XcyWm, output_logical_size, output_state};
+use super::{Syndr, output_logical_size, output_state};
 
 #[derive(Clone, Copy)]
 pub(crate) struct EdgePanDelay {
@@ -206,7 +206,7 @@ pub(crate) fn layer_map_output_size(output: &Output) -> Size<i32, Logical> {
         .unwrap_or_default()
 }
 
-impl XcyWm {
+impl Syndr {
     const EDGE_LEFT: u8 = 1 << 0;
     const EDGE_RIGHT: u8 = 1 << 1;
     const EDGE_TOP: u8 = 1 << 2;
@@ -742,25 +742,25 @@ mod tests {
         let other_size = Size::from((1280, 600));
 
         let edges =
-            |y| XcyWm::shared_edges_at(loc, size, Point::from((1919.0, y)), other_loc, other_size);
+            |y| Syndr::shared_edges_at(loc, size, Point::from((1919.0, y)), other_loc, other_size);
         assert_eq!(edges(299.999), 0);
-        assert_eq!(edges(300.0), XcyWm::EDGE_RIGHT);
-        assert_eq!(edges(899.999), XcyWm::EDGE_RIGHT);
+        assert_eq!(edges(300.0), Syndr::EDGE_RIGHT);
+        assert_eq!(edges(899.999), Syndr::EDGE_RIGHT);
         assert_eq!(edges(900.0), 0);
     }
 
     #[test]
     fn edge_pan_delay_only_covers_shared_horizontal_segment() {
-        let edges = XcyWm::shared_edges_at(
+        let edges = Syndr::shared_edges_at(
             Point::from((-1000, 200)),
             Size::from((1600, 900)),
             Point::from((750.0, 0.0)),
             Point::from((-500, -700)),
             Size::from((600, 900)),
         );
-        assert_eq!(edges, XcyWm::EDGE_TOP);
+        assert_eq!(edges, Syndr::EDGE_TOP);
 
-        let outside = XcyWm::shared_edges_at(
+        let outside = Syndr::shared_edges_at(
             Point::from((-1000, 200)),
             Size::from((1600, 900)),
             Point::from((1100.0, 0.0)),
@@ -772,7 +772,7 @@ mod tests {
 
     #[test]
     fn edge_pan_delay_ignores_corner_only_contact() {
-        let edges = XcyWm::shared_edges_at(
+        let edges = Syndr::shared_edges_at(
             Point::from((0, 0)),
             Size::from((1000, 1000)),
             Point::from((999.0, 999.0)),
@@ -787,14 +787,14 @@ mod tests {
         let loc = Point::from((0, 0));
         let size = Size::from((1000, 1000));
         let screen_pos = Point::from((999.0, 500.0));
-        let upper = XcyWm::shared_edges_at(
+        let upper = Syndr::shared_edges_at(
             loc,
             size,
             screen_pos,
             Point::from((1000, 0)),
             Size::from((500, 500)),
         );
-        let lower = XcyWm::shared_edges_at(
+        let lower = Syndr::shared_edges_at(
             loc,
             size,
             screen_pos,
@@ -802,12 +802,12 @@ mod tests {
             Size::from((500, 500)),
         );
         assert_eq!(upper, 0);
-        assert_eq!(lower, XcyWm::EDGE_RIGHT);
+        assert_eq!(lower, Syndr::EDGE_RIGHT);
     }
 
     #[test]
     fn edge_pan_delay_geometry_does_not_overflow_extreme_positions() {
-        let edges = XcyWm::shared_edges_at(
+        let edges = Syndr::shared_edges_at(
             Point::from((i32::MAX - 10, i32::MIN)),
             Size::from((100, 100)),
             Point::from((99.0, 50.0)),

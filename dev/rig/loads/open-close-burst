@@ -70,7 +70,7 @@ s_timed() {
         t1=$(s_now)
         s_find rig-burst- "$burst"
         for id in "${IDS[@]}"; do
-            xcywm msg close --id "$id" >/dev/null
+            syndr msg close --id "$id" >/dev/null
         done
         s_gone $((t0 + budget)) "${IDS[@]}"
         t2=$(s_now)

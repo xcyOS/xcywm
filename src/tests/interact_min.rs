@@ -8,9 +8,9 @@ use smithay::backend::input::AxisSource;
 use smithay::input::keyboard::ModifiersState;
 use smithay::input::pointer::{CursorIcon, CursorImageStatus};
 use smithay::utils::{IsAlive, Point, Rectangle, SERIAL_COUNTER, Size};
+use syndr::canvas::{CanvasPos, canvas_to_screen};
+use syndr::config::{BTN_LEFT, BTN_RIGHT, BindingContext, Config, MouseAction};
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_shell_v1;
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
-use xcywm::config::{BTN_LEFT, BTN_RIGHT, BindingContext, Config, MouseAction};
 
 use crate::state::{PickTarget, StageWindow};
 
@@ -94,7 +94,7 @@ fn clear_targets(f: &mut Fixture) {
     });
 }
 
-fn pointer(f: &mut Fixture) -> smithay::input::pointer::PointerHandle<crate::state::XcyWm> {
+fn pointer(f: &mut Fixture) -> smithay::input::pointer::PointerHandle<crate::state::Syndr> {
     f.state().seat.get_pointer().unwrap()
 }
 
@@ -219,7 +219,7 @@ fn stand_in_press_bypasses_relaunch_label() {
     .unwrap();
     let mut f = Fixture::with_config(config_pick());
     f.add_output(1, (1920, 1080));
-    f.state().desktop_entry_cache = Some(xcywm::desktop_entry::DesktopEntryCache::new(vec![
+    f.state().desktop_entry_cache = Some(syndr::desktop_entry::DesktopEntryCache::new(vec![
         tmp.path().to_path_buf(),
     ]));
     let sid = f.state().insert_suspended_for_test(

@@ -7,7 +7,7 @@
 //! `Config::from_toml("")`.
 
 use std::collections::{BTreeMap, BTreeSet};
-use xcywm::config::{ACTION_NAMES, Config};
+use syndr::config::{ACTION_NAMES, Config};
 
 const REFERENCE: &str = include_str!("../config.reference.toml");
 

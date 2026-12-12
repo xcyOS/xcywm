@@ -1,4 +1,4 @@
-//! `xcywm msg cursor` reports the pointer in the global output layout: screen
+//! `syndr msg cursor` reports the pointer in the global output layout: screen
 //! space, Y-down, offset by its output's layout position, whatever camera and
 //! zoom that output views the canvas through. Unless the session is locked, it
 //! also reports the pointer's canvas point, Y-up.
@@ -6,7 +6,7 @@
 use smithay::output::Output;
 use smithay::utils::Point;
 use smithay::wayland::session_lock::SessionLockHandler;
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
+use syndr::canvas::{CanvasPos, canvas_to_screen};
 
 use crate::ipc::dispatch;
 use crate::ipc::protocol::{Request, Response};

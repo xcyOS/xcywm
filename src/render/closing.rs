@@ -18,7 +18,7 @@ use smithay::utils::user_data::UserDataMap;
 use smithay::utils::{Logical, Physical, Point, Rectangle, Scale, Size, Transform};
 use smithay::wayland::compositor::{TraversalAction, with_surface_tree_downward};
 
-use xcywm::stage::ElementId;
+use syndr::stage::ElementId;
 
 use crate::state::SuspendedWindow;
 
@@ -1026,12 +1026,12 @@ mod standin_fade_tests {
             suspended: Rc::new(crate::state::SuspendedWindow::new(
                 crate::state::SuspendedId(1),
                 Size::from((400, 300)),
-                xcywm::desktop_entry::AppIdentity {
+                syndr::desktop_entry::AppIdentity {
                     app_id: "a".into(),
                     desktop_id: "a".into(),
                     display_name: "a".into(),
                 },
-                xcywm::session::Origin::Explicit,
+                syndr::session::Origin::Explicit,
                 false,
             )),
             loc: Point::from((0, 0)),

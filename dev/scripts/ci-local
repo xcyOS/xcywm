@@ -2,7 +2,7 @@
 # The checks every push must pass (xcyOS runs no hosted CI), in order.
 #
 #     dev/scripts/ci-local              # every stage
-#     dev/scripts/ci-local clippy       # one stage: fmt | lock | clippy | test | soak
+#     dev/scripts/ci-local clippy       # one stage: fmt | names | lock | clippy | test | soak
 #     CI_LOW_MEM=1 dev/scripts/ci-local # same checks, one link at a time
 #
 # By default this runs CI's own invocations verbatim, so a green run here means
@@ -53,6 +53,10 @@ stage_fmt() {
 	run cargo fmt --check
 }
 
+stage_names() {
+	run dev/scripts/check-old-names
+}
+
 stage_lock() {
 	if [[ -n $LOW_MEM ]]; then
 		run cargo check --locked --jobs "$JOBS"
@@ -83,30 +87,31 @@ stage_test() {
 			--test-threads="$TEST_THREADS" --include-ignored
 	done
 
-	run_bounded cargo test --bin xcywm --jobs "$JOBS" -- \
+	run_bounded cargo test --bin syndr --jobs "$JOBS" -- \
 		--test-threads="$TEST_THREADS" --include-ignored --skip soak
 }
 
 stage_soak() {
 	if [[ -n $LOW_MEM ]]; then
-		run_bounded cargo test --bin xcywm --jobs "$JOBS" -- \
+		run_bounded cargo test --bin syndr --jobs "$JOBS" -- \
 			--include-ignored --test-threads=1 soak
 	else
-		run_bounded cargo test --bin xcywm -- --include-ignored --test-threads=1 soak
+		run_bounded cargo test --bin syndr -- --include-ignored --test-threads=1 soak
 	fi
 }
 
 case "$STAGE" in
-fmt | lock | clippy | test | soak) "stage_$STAGE" ;;
+fmt | names | lock | clippy | test | soak) "stage_$STAGE" ;;
 all)
 	stage_fmt
+	stage_names
 	stage_lock
 	stage_clippy
 	stage_test
 	stage_soak
 	;;
 *)
-	echo "unknown stage: $STAGE (want: fmt | lock | clippy | test | soak | all)" >&2
+	echo "unknown stage: $STAGE (want: fmt | names | lock | clippy | test | soak | all)" >&2
 	exit 2
 	;;
 esac

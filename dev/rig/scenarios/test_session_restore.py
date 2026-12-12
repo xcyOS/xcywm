@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-SESSION_FILE = "~/.local/state/xcywm/session.json"
+SESSION_FILE = "~/.local/state/syndr/session.json"
 GAP = 12
 RELAUNCH = {"session": {"restore_windows": "relaunch"}}
 TOGGLE = {

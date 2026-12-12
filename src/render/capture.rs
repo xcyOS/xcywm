@@ -59,13 +59,13 @@ fn stamp_capture_submit(
 
 /// Fulfill pending screencopy requests by rendering to offscreen textures.
 pub fn render_screencopy(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     output: &Output,
     elements: &[OutputRenderElements],
 ) {
     use smithay::backend::renderer::{ExportMem, Renderer};
-    use xcywm::protocols::screencopy::ScreencopyBuffer;
+    use syndr::protocols::screencopy::ScreencopyBuffer;
 
     let timestamp = crate::state::monotonic_now();
     let min_interval = capture_min_interval(state.config.backend.max_capture_fps);
@@ -392,7 +392,7 @@ fn render_to_dmabuf<E: RenderElement<GlesRenderer>>(
 
 /// Fulfill pending ext-image-copy-capture frames by rendering to offscreen textures.
 pub fn render_capture_frames(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     output: &Output,
     elements: &[OutputRenderElements],
@@ -417,7 +417,7 @@ pub fn render_capture_frames(
     while i < state.pending_captures.len() {
         let matches = matches!(
             &state.pending_captures[i].kind,
-            xcywm::protocols::image_copy_capture::PendingCaptureKind::Output(o) if o == output,
+            syndr::protocols::image_copy_capture::PendingCaptureKind::Output(o) if o == output,
         );
         if matches {
             pending.push(state.pending_captures.swap_remove(i));
@@ -541,7 +541,7 @@ pub fn render_capture_frames(
 
             let frame_data = capture
                 .frame
-                .data::<std::sync::Mutex<xcywm::protocols::image_copy_capture::CaptureFrameData>>();
+                .data::<std::sync::Mutex<syndr::protocols::image_copy_capture::CaptureFrameData>>();
             if let Some(fd) = frame_data {
                 let fd = fd.lock().unwrap();
                 state.image_copy_capture_state.frame_done(&fd.session);
@@ -561,13 +561,13 @@ pub fn render_capture_frames(
 /// compositing the cursor onto a window-relative buffer requires intersecting
 /// the cursor position against the captured window's geometry, which isn't
 /// wired in yet. Per-window screencast clients typically don't request it.
-pub fn render_toplevel_captures(state: &mut crate::state::XcyWm, renderer: &mut GlesRenderer) {
+pub fn render_toplevel_captures(state: &mut crate::state::Syndr, renderer: &mut GlesRenderer) {
     use smithay::backend::renderer::element::Kind;
     use smithay::backend::renderer::element::surface::WaylandSurfaceRenderElement;
     use smithay::backend::renderer::element::surface::render_elements_from_surface_tree;
     use smithay::backend::renderer::{ExportMem, Renderer};
     use smithay::utils::Point;
-    use xcywm::protocols::image_copy_capture::PendingCaptureKind;
+    use syndr::protocols::image_copy_capture::PendingCaptureKind;
 
     let timestamp = crate::state::monotonic_now();
     let min_interval = capture_min_interval(state.config.backend.max_capture_fps);
@@ -621,7 +621,7 @@ pub fn render_toplevel_captures(state: &mut crate::state::XcyWm, renderer: &mut 
         let origin = Point::<i32, smithay::utils::Logical>::from((-geo.loc.x, -geo.loc.y))
             .to_physical_precise_round(scale);
 
-        let opacity = xcywm::config::applied_rule(surface)
+        let opacity = syndr::config::applied_rule(surface)
             .and_then(|r| r.opacity)
             .unwrap_or(1.0) as f32;
 
@@ -745,7 +745,7 @@ pub fn render_toplevel_captures(state: &mut crate::state::XcyWm, renderer: &mut 
 
             let frame_data = capture
                 .frame
-                .data::<std::sync::Mutex<xcywm::protocols::image_copy_capture::CaptureFrameData>>();
+                .data::<std::sync::Mutex<syndr::protocols::image_copy_capture::CaptureFrameData>>();
             if let Some(fd) = frame_data {
                 let fd = fd.lock().unwrap();
                 state.image_copy_capture_state.frame_done(&fd.session);

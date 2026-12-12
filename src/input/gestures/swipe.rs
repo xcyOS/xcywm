@@ -18,15 +18,15 @@ use smithay::{
     wayland::seat::WaylandFocus,
 };
 
-use xcywm::canvas::{self, CanvasPos, canvas_to_screen};
-use xcywm::config::{
+use syndr::canvas::{self, CanvasPos, canvas_to_screen};
+use syndr::config::{
     Action, BindingContext, ContinuousAction, GestureConfigEntry, GestureTrigger, ThresholdAction,
 };
-use xcywm::window_ext::WindowExt;
+use syndr::window_ext::WindowExt;
 
 use crate::grabs::{MoveGrab, ResizeGrab};
 use crate::input::pointer::{edges_from_position, resize_cursor};
-use crate::state::{ClusterMember, StageWindow, XcyWm};
+use crate::state::{ClusterMember, StageWindow, Syndr};
 
 use super::{GestureState, direction_from_vector};
 
@@ -37,7 +37,7 @@ enum GestureTarget {
     Canvas(StageWindow),
 }
 
-impl XcyWm {
+impl Syndr {
     pub fn on_gesture_swipe_begin<I: InputBackend>(&mut self, event: I::GestureSwipeBeginEvent) {
         let fingers = event.fingers();
         let time = Event::time_msec(&event);

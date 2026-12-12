@@ -17,11 +17,11 @@
 
 use smithay::utils::{Logical, Point};
 use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
+use syndr::canvas::{CanvasPos, canvas_to_screen};
 use wayland_client::protocol::wl_surface::WlSurface;
 use wayland_protocols::wp::pointer_constraints::zv1::client::zwp_confined_pointer_v1::ZwpConfinedPointerV1;
 use wayland_protocols::wp::pointer_constraints::zv1::client::zwp_locked_pointer_v1::ZwpLockedPointerV1;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
 
 use super::client::{ClientId, ConstraintEvent};
 use super::input_backend::{
@@ -1060,9 +1060,9 @@ fn a_grab_released_over_a_confined_subsurface_reenters_it_at_its_own_coordinates
 
     f.client(id).state.pointer_positions.clear();
     key_press(&mut f, KEY_LEFTALT);
-    press(&mut f, &mouse, xcywm::config::BTN_LEFT);
+    press(&mut f, &mouse, syndr::config::BTN_LEFT);
     f.double_roundtrip(id);
-    release(&mut f, &mouse, xcywm::config::BTN_LEFT);
+    release(&mut f, &mouse, syndr::config::BTN_LEFT);
     f.double_roundtrip(id);
     key_release(&mut f, KEY_LEFTALT);
     f.double_roundtrip(id);
@@ -1273,13 +1273,13 @@ fn a_held_click_over_a_detached_subsurface_keeps_the_lock() {
     f.double_roundtrip(id);
 
     let mouse = FakeDevice::mouse();
-    press(&mut f, &mouse, xcywm::config::BTN_LEFT);
+    press(&mut f, &mouse, syndr::config::BTN_LEFT);
     f.double_roundtrip(id);
     role.destroy();
     f.client(id).window(&surface).commit();
     f.double_roundtrip(id);
     let during_click = f.client(id).state.constraint_events.clone();
-    release(&mut f, &mouse, xcywm::config::BTN_LEFT);
+    release(&mut f, &mouse, syndr::config::BTN_LEFT);
     f.double_roundtrip(id);
 
     assert_eq!(
@@ -1377,7 +1377,7 @@ fn a_click_racing_the_session_lock_does_not_keep_the_game_lock() {
         "the session must lock before the press, or this scenario tests nothing"
     );
     let mouse = FakeDevice::mouse();
-    press(&mut f, &mouse, xcywm::config::BTN_LEFT);
+    press(&mut f, &mouse, syndr::config::BTN_LEFT);
     f.double_roundtrip(game_id);
 
     let cursor = f.state().seat.get_pointer().unwrap().current_location();
@@ -1395,7 +1395,7 @@ fn a_click_racing_the_session_lock_does_not_keep_the_game_lock() {
         cursor,
         "the game's hint must not move the lock screen's cursor"
     );
-    release(&mut f, &mouse, xcywm::config::BTN_LEFT);
+    release(&mut f, &mouse, syndr::config::BTN_LEFT);
 }
 
 /// Relative motion under a lock skips the blanket redraw mark, since the

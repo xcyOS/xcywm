@@ -12,16 +12,16 @@ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point, Rectangle, Size};
 use smithay::wayland::seat::WaylandFocus;
 
-use xcywm::canvas::Chrome;
-use xcywm::config::{AppliedWindowRule, DecorationMode, OpenedDecoration};
-use xcywm::layout::snap::SnapRect;
-use xcywm::window_ext::{WindowExt, decoration_mode_to_wire};
+use syndr::canvas::Chrome;
+use syndr::config::{AppliedWindowRule, DecorationMode, OpenedDecoration};
+use syndr::layout::snap::SnapRect;
+use syndr::window_ext::{WindowExt, decoration_mode_to_wire};
 
 use crate::grabs::ResizeState;
 
-use super::{StageWindow, XcyWm};
+use super::{StageWindow, Syndr};
 
-/// See [`XcyWm::decoration_undo_plan`].
+/// See [`Syndr::decoration_undo_plan`].
 pub(crate) struct DecorationUndo {
     pub worn: SnapRect,
     pub opened: SnapRect,
@@ -30,20 +30,20 @@ pub(crate) struct DecorationUndo {
 }
 
 /// Mutate the window's stored rule in place, creating it if the window has none.
-fn update_applied_rule(surface: &WlSurface, f: impl FnOnce(&mut xcywm::config::AppliedWindowRule)) {
+fn update_applied_rule(surface: &WlSurface, f: impl FnOnce(&mut syndr::config::AppliedWindowRule)) {
     smithay::wayland::compositor::with_states(surface, |states| {
         states.data_map.insert_if_missing_threadsafe(|| {
-            std::sync::Mutex::new(xcywm::config::AppliedWindowRule::default())
+            std::sync::Mutex::new(syndr::config::AppliedWindowRule::default())
         });
         let rule = states
             .data_map
-            .get::<std::sync::Mutex<xcywm::config::AppliedWindowRule>>()
+            .get::<std::sync::Mutex<syndr::config::AppliedWindowRule>>()
             .unwrap();
         f(&mut rule.lock().unwrap());
     });
 }
 
-impl XcyWm {
+impl Syndr {
     pub fn window_ssd_bar<W: WaylandFocus + WindowExt>(&self, window: &W) -> i32 {
         // Every stand-in draws the same textless bar (a CSD-origin one shrinks
         // its body under it), so a suspended element always carries the bar
@@ -77,7 +77,7 @@ impl XcyWm {
         if current == DecorationMode::Client || mode == DecorationMode::Client {
             return;
         }
-        let applied = xcywm::config::applied_rule(&surface);
+        let applied = syndr::config::applied_rule(&surface);
         let opened = applied
             .as_ref()
             .and_then(|r| r.opened_decoration.clone())
@@ -208,7 +208,7 @@ impl XcyWm {
         content: Rectangle<i32, Logical>,
     ) -> Option<DecorationUndo> {
         let surface = window.wl_surface()?;
-        let applied = xcywm::config::applied_rule(&surface)?;
+        let applied = syndr::config::applied_rule(&surface)?;
         let opened = applied.opened_decoration.as_ref()?;
         if self.stage.is_fit(window) || self.stage.is_fill(window) {
             return None;
@@ -243,11 +243,11 @@ impl XcyWm {
         } else {
             0
         };
-        let mode = xcywm::config::effective_decoration_mode(
+        let mode = syndr::config::effective_decoration_mode(
             decoration,
             &self.config.decorations.default_mode,
         );
-        let border = xcywm::config::effective_border_width(applied, mode, &self.config.decorations);
+        let border = syndr::config::effective_border_width(applied, mode, &self.config.decorations);
         super::fit::snap_rect_at(content.loc, content.size, bar, border)
     }
 
@@ -262,7 +262,7 @@ impl XcyWm {
         {
             return DecorationMode::Server;
         }
-        match self.mapping_decoration_mode(window, xcywm::config::applied_rule(surface).as_ref()) {
+        match self.mapping_decoration_mode(window, syndr::config::applied_rule(surface).as_ref()) {
             // No bar on screen: the frame is a minimal one, whatever it is called.
             DecorationMode::Server => DecorationMode::Minimal,
             m => m,
@@ -275,13 +275,13 @@ impl XcyWm {
     /// re-applies.
     pub fn default_border_width(&self) -> i32 {
         let mode =
-            xcywm::config::effective_decoration_mode(None, &self.config.decorations.default_mode);
-        xcywm::config::effective_border_width(None, mode, &self.config.decorations)
+            syndr::config::effective_decoration_mode(None, &self.config.decorations.default_mode);
+        syndr::config::effective_border_width(None, mode, &self.config.decorations)
     }
 
     /// The chrome an element wears. Every user-facing size and position is
     /// expressed against this frame, not the content rect the compositor stores —
-    /// see [`xcywm::canvas::Chrome`].
+    /// see [`syndr::canvas::Chrome`].
     ///
     /// The bar's authority is the decorations map rather than the decoration mode
     /// a rule or a negotiation *implies*, because a client that calls `set_mode`
@@ -365,10 +365,10 @@ impl XcyWm {
     pub(crate) fn mapping_chrome(
         &self,
         surface: &WlSurface,
-        effective: &xcywm::config::DecorationMode,
+        effective: &syndr::config::DecorationMode,
     ) -> Chrome {
         Chrome {
-            bar: if matches!(effective, xcywm::config::DecorationMode::Server) {
+            bar: if matches!(effective, syndr::config::DecorationMode::Server) {
                 self.config.decorations.title_bar_height
             } else {
                 0
@@ -400,12 +400,12 @@ impl XcyWm {
     /// `[decorations] border_width`. Returns 0 when the effective decoration
     /// mode is `None` (hard veto — per-window overrides ignored).
     pub fn window_border_width(&self, surface: &WlSurface) -> i32 {
-        let applied = xcywm::config::applied_rule(surface);
-        let mode = xcywm::config::effective_decoration_mode(
+        let applied = syndr::config::applied_rule(surface);
+        let mode = syndr::config::effective_decoration_mode(
             applied.as_ref().and_then(|r| r.decoration.as_ref()),
             &self.config.decorations.default_mode,
         );
-        xcywm::config::effective_border_width(applied.as_ref(), mode, &self.config.decorations)
+        syndr::config::effective_border_width(applied.as_ref(), mode, &self.config.decorations)
     }
 
     /// Visual center accounting for SSD title bar above content. Sized from

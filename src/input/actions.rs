@@ -10,10 +10,10 @@ use std::collections::HashMap;
 use std::ffi::{OsStr, OsString};
 use std::os::unix::fs::PermissionsExt;
 
-use crate::state::{HomeReturn, NavZoom, RevealPan, StageWindow, XcyWm};
-use xcywm::canvas::{self};
-use xcywm::config::{Action, Direction, LayoutSwitch, Modifiers, SendEvents, TrackpadState};
-use xcywm::window_ext::WindowExt;
+use crate::state::{HomeReturn, NavZoom, RevealPan, StageWindow, Syndr};
+use syndr::canvas::{self};
+use syndr::config::{Action, Direction, LayoutSwitch, Modifiers, SendEvents, TrackpadState};
+use syndr::window_ext::WindowExt;
 
 /// Use the focused window as the cone-search origin only when it's fully
 /// inside the viewport (or, too big for that, shown as fully as it fits). Any
@@ -30,7 +30,7 @@ enum NavTarget {
     Anchor(Point<f64, Logical>),
 }
 
-impl XcyWm {
+impl Syndr {
     /// The cone search shared by `center-nearest` and `focus-nearest`: the
     /// nearest canvas element or `navigation.anchors` point in `dir`, searched
     /// from the focused element when in view, else the viewport center — both
@@ -522,7 +522,7 @@ impl XcyWm {
                     // interior mutability. Same allow as cluster_snapshot.rs.
                     #[allow(clippy::mutable_key_type)]
                     let cluster =
-                        xcywm::layout::cluster::cluster_of(&focused, &rects, self.config.snap_gap);
+                        syndr::layout::cluster::cluster_of(&focused, &rects, self.config.snap_gap);
                     // Suspended stand-ins in the cluster are fit alongside the
                     // live members.
                     let members = self
@@ -744,7 +744,9 @@ impl XcyWm {
                 // dark and the next input event wakes it (wake_dpms_off_outputs).
                 let outputs: Vec<_> = self.space.outputs().cloned().collect();
                 for output in &outputs {
-                    xcywm::protocols::output_power::OutputPowerHandler::set_dpms(self, output, false);
+                    syndr::protocols::output_power::OutputPowerHandler::set_dpms(
+                        self, output, false,
+                    );
                 }
             }
             Action::Quit => {

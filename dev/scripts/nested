@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Run a nested xcywm (--backend winit) inside the current Wayland session and
+# Run a nested syndr (--backend winit) inside the current Wayland session and
 # drive it over its IPC socket. dev/docs/nested.md has the how-to.
 #
-# Every `msg` is pinned to the nested instance through XCYWM_SOCKET: an
-# unpinned `xcywm msg` targets $WAYLAND_DISPLAY, which is the caller's own
+# Every `msg` is pinned to the nested instance through SYNDR_SOCKET: an
+# unpinned `syndr msg` targets $WAYLAND_DISPLAY, which is the caller's own
 # session, so an action meant for the nest would land on the desktop when that
-# desktop is xcywm.
+# desktop is syndr.
 set -euo pipefail
 shopt -s inherit_errexit
 
 REPO=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)
-BIN=${NESTED_BIN:-$REPO/target/debug/xcywm}
-STATE=${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is not set}/xcywm-nested
-SOCKETS=$XDG_RUNTIME_DIR/xcywm
+BIN=${NESTED_BIN:-$REPO/target/debug/syndr}
+STATE=${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is not set}/syndr-nested
+SOCKETS=$XDG_RUNTIME_DIR/syndr
 # In each client's command line, so `down` can tell its clients from a process
 # that inherited a recorded pid.
-CLIENT_MARK=xcywm-nested-client
+CLIENT_MARK=syndr-nested-client
 
 die() {
     echo "nested: $*" >&2
@@ -32,10 +32,10 @@ usage: nested <command>
   act <action> [args]       run a config action, settled
   setview <x> <y> <zoom>    zoom, then park the camera, settled
   focus <id>                focus a window, settled (focusing pans the camera)
-  shot <path>               canvas screenshot (xcywm msg screenshot)
-  msg <args>                xcywm msg, pinned to the nested instance, not settled
+  shot <path>               canvas screenshot (syndr msg screenshot)
+  msg <args>                syndr msg, pinned to the nested instance, not settled
 
-NESTED_BIN  the xcywm binary (default: target/debug/xcywm of this checkout)
+NESTED_BIN  the syndr binary (default: target/debug/syndr of this checkout)
 NESTED_TERM foot or alacritty (default: the first one installed)
 EOF
 }
@@ -95,7 +95,7 @@ pin() {
     fi
     running "$pid" "$STATE/config.toml" || die "the nested instance died; see $STATE/log"
     serves "$pid" "$display" || die "refusing: pid $pid does not serve $display"
-    export XCYWM_SOCKET=$SOCKETS/ipc-$display.sock
+    export SYNDR_SOCKET=$SOCKETS/ipc-$display.sock
 }
 
 cmd_msg() {
@@ -116,8 +116,8 @@ query() {
 cmd_up() {
     [[ -n ${WAYLAND_DISPLAY:-} ]] ||
         die "WAYLAND_DISPLAY is not set: a nested instance opens as a window in a running Wayland session"
-    command -v jq >/dev/null || die "jq is not installed: the reads parse xcywm msg's JSON with it"
-    [[ -x $BIN ]] || die "no xcywm binary at $BIN: cargo build --bin xcywm, or set NESTED_BIN"
+    command -v jq >/dev/null || die "jq is not installed: the reads parse syndr msg's JSON with it"
+    [[ -x $BIN ]] || die "no syndr binary at $BIN: cargo build --bin syndr, or set NESTED_BIN"
     if [[ -f $STATE/pid ]]; then
         if running "$(<"$STATE/pid")" "$STATE/config.toml"; then
             die "already up on $(cat "$STATE/display" 2>/dev/null) (nested down first)"
@@ -152,7 +152,7 @@ cmd_up() {
         sleep 0.25
     done
     if [[ -n $display ]] &&
-        ! XCYWM_SOCKET=$SOCKETS/ipc-$display.sock timeout 10 "$BIN" msg state >/dev/null 2>&1; then
+        ! SYNDR_SOCKET=$SOCKETS/ipc-$display.sock timeout 10 "$BIN" msg state >/dev/null 2>&1; then
         display=
     fi
     if [[ -z $display ]]; then

@@ -1,10 +1,10 @@
 # Writing background shaders
 
-xcywm renders the canvas background using a GLSL fragment shader. You can
+syndr renders the canvas background using a GLSL fragment shader. You can
 write your own to replace the default dot grid.
 
 > [!TIP]
-> Ready-made shaders ship in [`extras/wallpapers/`](../extras/wallpapers/). The upstream driftwm community keeps a larger [gallery](https://github.com/malbiruk/driftwm/discussions/143); its shaders work in xcywm unchanged.
+> Ready-made shaders ship in [`extras/wallpapers/`](../extras/wallpapers/). The upstream driftwm community keeps a larger [gallery](https://github.com/malbiruk/driftwm/discussions/143); its shaders work in syndr unchanged.
 
 ## Your first shader
 
@@ -29,12 +29,12 @@ type = "shader"
 path = "~/shaders/my_bg.glsl"
 ```
 
-xcywm watches the config file, so saving it applies the background. The shader
+syndr watches the config file, so saving it applies the background. The shader
 is re-read from disk on every config reload, so after editing the `.glsl` itself,
 trigger one:
 
 ```bash
-touch ~/.config/xcywm/config.toml
+touch ~/.config/syndr/config.toml
 ```
 
 > [!NOTE]
@@ -57,7 +57,7 @@ The result covers the entire output behind all windows.
 | `v_coords` | `vec2` | Normalized position within the output, 0.0–1.0    |
 | `size`     | `vec2` | Output dimensions in pixels (e.g. 1920.0, 1080.0) |
 
-### Custom (provided by xcywm)
+### Custom (provided by syndr)
 
 | Name                | Type    | Description                                                       |
 | ------------------- | ------- | ----------------------------------------------------------------- |
@@ -161,7 +161,7 @@ void main() {
   using `floor()`/`fract()` internally are naturally resilient since the hash
   functions wrap.
 - **Animated shaders**: `u_time` gives seconds since compositor start, enabling
-  time-driven animations. xcywm re-renders every frame when a shader uses
+  time-driven animations. syndr re-renders every frame when a shader uses
   `u_time`, unless `animate_fps` caps the rate.
 - **Motion-driven shaders**: a shader that reads `u_camera_velocity` or
   `u_zoom_velocity` but not `u_time` re-renders only while the view moves and
@@ -181,13 +181,13 @@ void main() {
   `static/` (`blue_drift`, `compass_grid`, `dark_sea`, `pink_cloud`),
   `animated/` (`acid_lava`, `dense_clouds`, `fast_smoke`), and `textured/`
   (`mirrored_parallax`, `ripple`). `make install` copies them to
-  `$(PREFIX)/share/xcywm/wallpapers/` — `/usr/local/share/xcywm/wallpapers/`
-  by default, `/usr/share/xcywm/wallpapers/` from a distro package.
+  `$(PREFIX)/share/syndr/wallpapers/` — `/usr/local/share/syndr/wallpapers/`
+  by default, `/usr/share/syndr/wallpapers/` from a distro package.
 
 ## Sampling an image (textured shaders)
 
 A `type = "shader"` background can sample a single image by adding a `texture`
-path. xcywm loads the image and binds it to the shader's `tex` sampler:
+path. syndr loads the image and binds it to the shader's `tex` sampler:
 
 ```toml
 [background]
@@ -202,13 +202,13 @@ Adding a `texture` compiles the shader as a _texture_ shader, whose input set is
 | ------------------- | ----------- | ----------- | ------------------------------------------------------ |
 | `tex`               | `sampler2D` | smithay     | The configured image. Sample with `texture2D`          |
 | `v_coords`          | `vec2`      | smithay     | Normalized position within the output, 0.0–1.0         |
-| `u_texture_size`    | `vec2`      | xcywm     | Image dimensions in pixels                             |
-| `u_output_size`     | `vec2`      | xcywm     | Viewport dimensions in pixels (= output / zoom)        |
-| `u_camera`          | `vec2`      | xcywm     | Canvas→screen offset in canvas pixels                  |
-| `u_zoom`            | `float`     | xcywm     | Canvas→screen scale                                    |
-| `u_time`            | `float`     | xcywm     | Seconds since compositor start                         |
-| `u_camera_velocity` | `vec2`      | xcywm     | How fast `u_camera` moves, in canvas pixels per second |
-| `u_zoom_velocity`   | `float`     | xcywm     | How fast `u_zoom` changes, per second                  |
+| `u_texture_size`    | `vec2`      | syndr     | Image dimensions in pixels                             |
+| `u_output_size`     | `vec2`      | syndr     | Viewport dimensions in pixels (= output / zoom)        |
+| `u_camera`          | `vec2`      | syndr     | Canvas→screen offset in canvas pixels                  |
+| `u_zoom`            | `float`     | syndr     | Canvas→screen scale                                    |
+| `u_time`            | `float`     | syndr     | Seconds since compositor start                         |
+| `u_camera_velocity` | `vec2`      | syndr     | How fast `u_camera` moves, in canvas pixels per second |
+| `u_zoom_velocity`   | `float`     | syndr     | How fast `u_zoom` changes, per second                  |
 
 Notes on the texture path:
 
@@ -305,7 +305,7 @@ live, so the flag costs nothing there.
 
 ## Transparent backgrounds
 
-By default xcywm composites the background as fully opaque, a fast path that
+By default syndr composites the background as fully opaque, a fast path that
 skips blending and skips redrawing anything beneath it. The background sits
 _above_ any `wlr-layer-shell` **Background**-layer surface, so making it
 see-through lets an external wallpaper engine (a QuickShell or `swaybg` setup,
@@ -315,7 +315,7 @@ built-in background entirely instead, use `type = "none"` (below).
 Two ways to opt in, depending on background type:
 
 **Images (`tile` / `wallpaper`)** — automatic. If the PNG carries an alpha
-channel with any transparent pixels, xcywm honors it: transparent areas blend
+channel with any transparent pixels, syndr honors it: transparent areas blend
 to whatever's below. A fully opaque image keeps the fast path. No config needed.
 
 ```toml
@@ -356,13 +356,13 @@ Notes:
 
 `type = "none"` renders no built-in background at all, so whatever sits on the
 `wlr-layer-shell` **Background** layer becomes the wallpaper — letting you use a
-standard Wayland wallpaper daemon instead of xcywm's shader/image modes:
+standard Wayland wallpaper daemon instead of syndr's shader/image modes:
 
 - `swaybg` — static images
 - `swww` / `wpaperd` — animated wallpapers and transitions
 - `mpvpaper` — **live video** wallpapers (mpv on a layer surface)
 
-Launch the daemon yourself (e.g. from `autostart`); xcywm just gets out of the
+Launch the daemon yourself (e.g. from `autostart`); syndr just gets out of the
 way. With nothing on the Background layer, you'll see the clear color (black).
 
 Notes:
@@ -373,7 +373,7 @@ Notes:
 
 ## Reloading after edits
 
-xcywm reloads the config automatically when the file changes, and re-reads the
+syndr reloads the config automatically when the file changes, and re-reads the
 shader from disk on every reload. Bind the reload action to pick up shader edits
 without editing the config:
 
@@ -385,10 +385,10 @@ without editing the config:
 Without a keybinding, touching the config file has the same effect:
 
 ```bash
-touch ~/.config/xcywm/config.toml
+touch ~/.config/syndr/config.toml
 ```
 
-If the shader can't be read or fails to compile, xcywm falls back to the
+If the shader can't be read or fails to compile, syndr falls back to the
 built-in dot grid and reports the reason on the error bar
 (`background shader: compile error: …`). A dot grid after an edit means the
 shader was rejected, not that the config was ignored. The error clears on the

@@ -12,9 +12,9 @@ use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
 use super::constraint::{ConstraintKind, find_constraint};
 use super::{event_screen_pos, window_origin_for_surface};
 use crate::grabs::MoveGrab;
-use crate::state::{FocusTarget, XcyWm, cursor_edge_pan_velocity, layer_map_output_size};
-use xcywm::canvas::{ScreenPos, clamp_to_output, screen_to_canvas};
-use xcywm::config::HotCorner;
+use crate::state::{FocusTarget, Syndr, cursor_edge_pan_velocity, layer_map_output_size};
+use syndr::canvas::{ScreenPos, clamp_to_output, screen_to_canvas};
+use syndr::config::HotCorner;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum PointerMotionKind {
@@ -86,7 +86,7 @@ fn advance_hot_corner_latch(
     active
 }
 
-impl XcyWm {
+impl Syndr {
     /// Fire any hot-corner action the cursor is currently inside.
     /// `screen_pos` is output-local screen-space. `output` is the output the
     /// cursor is on (the caller knows — for absolute motion it's `active_output()`,
@@ -350,8 +350,8 @@ impl XcyWm {
         let output_size = crate::state::output_logical_size(&cur_output);
 
         // Convert old canvas pos to screen pos, add layout_position → old layout pos
-        let old_screen = xcywm::canvas::canvas_to_screen(
-            xcywm::canvas::CanvasPos(old_canvas),
+        let old_screen = syndr::canvas::canvas_to_screen(
+            syndr::canvas::CanvasPos(old_canvas),
             cur_camera,
             cur_zoom,
         )
@@ -408,7 +408,7 @@ impl XcyWm {
             (os.camera, os.zoom)
         };
         let mut canvas_pos =
-            xcywm::canvas::screen_to_canvas(ScreenPos(screen_pos), target_camera, target_zoom).0;
+            syndr::canvas::screen_to_canvas(ScreenPos(screen_pos), target_camera, target_zoom).0;
 
         let prev_focused_output = self.focused_output.clone();
         let prev_pointer_over = self.pointer_over;
@@ -579,7 +579,7 @@ impl XcyWm {
         };
         let canvas_pos = pointer.current_location();
         let screen_pos =
-            xcywm::canvas::canvas_to_screen(xcywm::canvas::CanvasPos(canvas_pos), camera, zoom).0;
+            syndr::canvas::canvas_to_screen(syndr::canvas::CanvasPos(canvas_pos), camera, zoom).0;
 
         // Floating bars/docks may reserve no exclusive zone, so there's nothing
         // to measure against -- hit-test directly instead, or hovering the bar

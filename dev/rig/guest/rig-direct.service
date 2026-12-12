@@ -1,5 +1,5 @@
 [Unit]
-Description=xcywm on tty1, started directly
+Description=syndr on tty1, started directly
 After=systemd-user-sessions.service getty@tty1.service
 Conflicts=getty@tty1.service rig-login.service
 
@@ -15,8 +15,8 @@ TTYVTDisallocate=yes
 StandardInput=tty-fail
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=xcywm
+SyslogIdentifier=syndr
 UtmpIdentifier=tty1
 UtmpMode=user
 Environment=XDG_SESSION_TYPE=wayland
-ExecStart=/usr/local/bin/xcywm --backend udev
+ExecStart=/usr/local/bin/syndr --backend udev

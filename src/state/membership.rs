@@ -2,7 +2,7 @@
 //! the outputs each window overlaps, and the `wp_fractional_scale_v1` scale of
 //! the output each window overlaps most. Replaces the membership half of
 //! `Space::refresh`, driven from `post_render` and the idle turn via
-//! [`XcyWm::refresh_window_outputs`].
+//! [`Syndr::refresh_window_outputs`].
 //!
 //! Two behaviours differ from `Space`'s geometric-overlap default: a
 //! fullscreen or pinned window belongs only to its single home output, and
@@ -17,7 +17,7 @@ use smithay::output::Output;
 use smithay::utils::{Logical, Rectangle};
 use smithay::wayland::fractional_scale::with_fractional_scale;
 
-use super::XcyWm;
+use super::Syndr;
 
 /// Which outputs a window bbox belongs to: geometric overlap, restricted to a
 /// single allowed output when the window is bound to one (fullscreen home /
@@ -47,7 +47,7 @@ fn desired_memberships(
 #[derive(Default)]
 struct WindowOutputs(RefCell<HashMap<Output, Rectangle<i32, Logical>>>);
 
-impl XcyWm {
+impl Syndr {
     /// Update every window's output membership, sending `wl_surface.enter`/
     /// `leave` as it changes.
     pub fn refresh_window_outputs(&self) {

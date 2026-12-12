@@ -15,15 +15,15 @@ use super::{
 use crate::decorations::DecorationHit;
 use crate::grabs::{MoveGrab, NavigateGrab, PanGrab, ResizeGrab};
 use crate::input::DecoTarget;
-use crate::state::{FocusTarget, StageWindow, XcyWm};
+use crate::state::{FocusTarget, StageWindow, Syndr};
 use smithay::backend::input::{ButtonState, InputEvent};
 use smithay::desktop::Window;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER, Size};
 use smithay::wayland::session_lock::SessionLockHandler;
+use syndr::config::{BTN_BACK, BTN_EXTRA, BTN_FORWARD, BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, BTN_SIDE};
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_shell_v1::Layer;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1::KeyboardInteractivity;
-use xcywm::config::{BTN_BACK, BTN_EXTRA, BTN_FORWARD, BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, BTN_SIDE};
 
 /// `wl_pointer.button_state` on the wire, as the client records it.
 const PRESSED: u32 = 1;
@@ -93,7 +93,7 @@ fn client_buttons(f: &mut Fixture, id: ClientId) -> Vec<(u32, u32)> {
     f.client(id).state.pointer_buttons.clone()
 }
 
-fn grab_is<G: smithay::input::pointer::PointerGrab<XcyWm>>(f: &mut Fixture) -> bool {
+fn grab_is<G: smithay::input::pointer::PointerGrab<Syndr>>(f: &mut Fixture) -> bool {
     f.state()
         .seat
         .get_pointer()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inject real input into xcywm inside the rig VM.
+"""Inject real input into syndr inside the rig VM.
 
 Creates /dev/uinput devices, so libinput sees genuine hardware and every
 event takes the path a real device takes. It refuses to create a device
@@ -26,7 +26,7 @@ Ops run in order, separated by a lone `,`:
                                  N fingers tap around a position on an output
                                  (the first one by default), in its logical
                                  pixels, held T ms (default 60); each output
-                                 gets its own touchscreen, xcywm-rig-touch-NAME
+                                 gets its own touchscreen, syndr-rig-touch-NAME
     touch-down F X Y [--output NAME]
                                  finger F (a short name: a, b, ...) touches a
                                  position on an output, as touch-tap does, and
@@ -95,7 +95,7 @@ import subprocess
 import sys
 import time
 
-RIG_PRODUCT = "xcywm-rig"
+RIG_PRODUCT = "syndr-rig"
 
 EV_SYN, EV_KEY, EV_REL = 0, 1, 2
 REL_X, REL_Y, REL_HWHEEL, REL_WHEEL = 0, 1, 6, 8
@@ -110,13 +110,13 @@ BTN_TOOL_DOUBLETAP, BTN_TOOL_TRIPLETAP, BTN_TOOL_QUADTAP = 0x14D, 0x14E, 0x14F
 INPUT_PROP_POINTER, INPUT_PROP_DIRECT, INPUT_PROP_BUTTONPAD = 0, 1, 2
 BUS_USB = 0x03
 
-TOUCH_NAME = "xcywm-rig-touch"
+TOUCH_NAME = "syndr-rig-touch"
 # Touch coordinates are sent in tenths of a logical pixel.
 TOUCH_UNITS = 10
 TOUCH_SLOTS = 10
 TOUCH_FRAME = 0.010
 
-PAD_NAME = "xcywm-rig-touchpad"
+PAD_NAME = "syndr-rig-touchpad"
 PAD_MM = (100, 70)
 PAD_RES = 40
 PAD_SLOTS = 5
@@ -272,7 +272,7 @@ def live_ipc_socket():
     """The IPC socket a running compositor answers on: after a session
     restart the one this process started with may be gone."""
     runtime = os.environ.get("XDG_RUNTIME_DIR", "")
-    for path in sorted(glob.glob(os.path.join(runtime, "xcywm", "ipc-*.sock"))):
+    for path in sorted(glob.glob(os.path.join(runtime, "syndr", "ipc-*.sock"))):
         probe = socket.socket(socket.AF_UNIX)
         try:
             probe.connect(path)
@@ -286,14 +286,14 @@ def live_ipc_socket():
 
 def msg(*args):
     for attempt in range(2):
-        out = subprocess.run(["xcywm", "msg", *args, "--json"],
+        out = subprocess.run(["syndr", "msg", *args, "--json"],
                              capture_output=True, text=True, timeout=5)
         if out.returncode == 0:
             return json.loads(out.stdout)["Ok"]
         if attempt == 0 and (path := live_ipc_socket()):
-            os.environ["XCYWM_SOCKET"] = path
+            os.environ["SYNDR_SOCKET"] = path
             continue
-        raise RuntimeError(f"xcywm msg {' '.join(args)}: {(out.stderr or out.stdout).strip()}")
+        raise RuntimeError(f"syndr msg {' '.join(args)}: {(out.stderr or out.stdout).strip()}")
 
 
 def canvas_error(x, y, state):
@@ -322,10 +322,10 @@ class Driver:
         self.pad_fingers = 0
         self.next_tracking_id = 1
         self.host = None
-        self.mouse = Device("xcywm-rig-mouse", BUTTONS.values(),
+        self.mouse = Device("syndr-rig-mouse", BUTTONS.values(),
                             [REL_X, REL_Y, REL_HWHEEL, REL_WHEEL,
                              REL_WHEEL_HI_RES, REL_HWHEEL_HI_RES], dry)
-        self.kbd = Device("xcywm-rig-keyboard", KEYS.values(), [], dry, product=0x5D10)
+        self.kbd = Device("syndr-rig-keyboard", KEYS.values(), [], dry, product=0x5D10)
         self.held = set()
         self.wait_for_devices()
 
@@ -340,7 +340,7 @@ class Driver:
             time.sleep(seconds)
 
     def touchscreen(self, output):
-        """The touchscreen for `output` (the first output when None). xcywm
+        """The touchscreen for `output` (the first output when None). syndr
         maps each touchscreen to one output, by its name in the config, so
         every output gets a device of its own."""
         outputs = [] if self.dry else msg("state")["State"]["outputs"]

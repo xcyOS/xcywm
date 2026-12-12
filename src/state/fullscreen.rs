@@ -6,11 +6,11 @@ use smithay::{
 };
 
 use super::window_animation::{AnimSpace, ContentPolicy, GeometryRole};
-use super::{FocusTarget, StageWindow, XcyWm};
+use super::{FocusTarget, StageWindow, Syndr};
 use crate::input::constraint::{deactivate_constraint, find_constraint};
-use xcywm::window_ext::WindowExt;
+use syndr::window_ext::WindowExt;
 
-impl XcyWm {
+impl Syndr {
     pub fn is_fullscreen(&self) -> bool {
         self.active_output()
             .is_some_and(|o| self.is_output_fullscreen(&o))
@@ -65,7 +65,7 @@ impl XcyWm {
             return Some(current);
         }
 
-        xcywm::config::applied_rule(surface)
+        syndr::config::applied_rule(surface)
             .and_then(|r| r.output)
             .and_then(|name| self.space.outputs().find(|o| o.name() == name).cloned())
             .or(client_output)
@@ -90,7 +90,7 @@ impl XcyWm {
         if window
             .wl_surface()
             .as_ref()
-            .and_then(|s| xcywm::config::applied_rule(s))
+            .and_then(|s| syndr::config::applied_rule(s))
             .is_some_and(|r| r.is_widget())
         {
             return;

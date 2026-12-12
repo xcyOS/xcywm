@@ -8,7 +8,7 @@
 //! (assert `camera_target`).
 
 use smithay::utils::{Point, SERIAL_COUNTER};
-use xcywm::config::{Action, BTN_LEFT, BTN_RIGHT, Config};
+use syndr::config::{Action, BTN_LEFT, BTN_RIGHT, Config};
 
 use crate::state::StageWindow;
 

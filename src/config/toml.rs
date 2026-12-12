@@ -489,7 +489,7 @@ impl Default for XwaylandConfig {
 }
 
 /// Set by `--config`, held in-process so children don't inherit it the way they
-/// would a `XCYWM_CONFIG` set on the process env.
+/// would a `SYNDR_CONFIG` set on the process env.
 static CONFIG_PATH_OVERRIDE: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 
 /// Point [`config_path`] at `path` for the rest of the process. Only the first
@@ -502,19 +502,19 @@ pub fn config_path() -> std::path::PathBuf {
     if let Some(path) = CONFIG_PATH_OVERRIDE.get() {
         return path.clone();
     }
-    if let Some(p) = std::env::var_os("XCYWM_CONFIG") {
+    if let Some(p) = std::env::var_os("SYNDR_CONFIG") {
         return expand_config_path(p);
     }
     let config_dir = std::env::var("XDG_CONFIG_HOME").unwrap_or_else(|_| {
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
         format!("{home}/.config")
     });
-    std::path::PathBuf::from(config_dir).join("xcywm/config.toml")
+    std::path::PathBuf::from(config_dir).join("syndr/config.toml")
 }
 
 /// The file the config is actually read from. The user file
 /// ([`config_path`]) wins when it exists. Without one, and without
-/// `--config` or `XCYWM_CONFIG`, the first `xcywm/config.toml` found in
+/// `--config` or `SYNDR_CONFIG`, the first `syndr/config.toml` found in
 /// `$XDG_CONFIG_DIRS` (default `/etc/xdg`) is used: that is the system tier
 /// a distribution ships (xcyOS puts its session autostart there), so a fresh
 /// account starts with the distribution's defaults instead of bare built-ins.
@@ -524,7 +524,7 @@ pub fn config_path() -> std::path::PathBuf {
 /// takes over from the system one at once.
 pub fn effective_config_path() -> std::path::PathBuf {
     let user = config_path();
-    if CONFIG_PATH_OVERRIDE.get().is_some() || std::env::var_os("XCYWM_CONFIG").is_some() {
+    if CONFIG_PATH_OVERRIDE.get().is_some() || std::env::var_os("SYNDR_CONFIG").is_some() {
         return user;
     }
     if user.exists() {
@@ -538,7 +538,7 @@ pub fn effective_config_path() -> std::path::PathBuf {
 }
 
 /// `$XDG_CONFIG_DIRS` entries (only absolute ones, as the spec requires)
-/// joined with `xcywm/config.toml`; empty or unset means `/etc/xdg`.
+/// joined with `syndr/config.toml`; empty or unset means `/etc/xdg`.
 pub fn system_config_candidates(xdg_config_dirs: &str) -> Vec<std::path::PathBuf> {
     let mut dirs: Vec<&str> = xdg_config_dirs
         .split(':')
@@ -548,7 +548,7 @@ pub fn system_config_candidates(xdg_config_dirs: &str) -> Vec<std::path::PathBuf
         dirs.push("/etc/xdg");
     }
     dirs.into_iter()
-        .map(|d| std::path::Path::new(d).join("xcywm/config.toml"))
+        .map(|d| std::path::Path::new(d).join("syndr/config.toml"))
         .collect()
 }
 

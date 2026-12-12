@@ -4,13 +4,13 @@
 # it through sudo. dev/docs/rig.md has the how-to and the rules.
 
 HW_USER=driftrig
-HW_HOME=/var/lib/xcywm-rig
-HW_BIN_DIR=/opt/xcywm-rig/bin
-HW_BIN=$HW_BIN_DIR/xcywm
-HW_UNIT=xcywm-rig.service
-HW_WATCH_UNIT=xcywm-rig-watch.service
-HW_LOG=/var/log/xcywm-rig/xcywm.log
-HW_LIBEXEC=/usr/local/libexec/xcywm-rig
+HW_HOME=/var/lib/syndr-rig
+HW_BIN_DIR=/opt/syndr-rig/bin
+HW_BIN=$HW_BIN_DIR/syndr
+HW_UNIT=syndr-rig.service
+HW_WATCH_UNIT=syndr-rig-watch.service
+HW_LOG=/var/log/syndr-rig/syndr.log
+HW_LIBEXEC=/usr/local/libexec/syndr-rig
 HW_STATE=$STATE/hw
 SYSTEMCTL=/usr/bin/systemctl
 # Beside dev/rig/ rather than under $REPO, so a copy of dev/ alone works.
@@ -44,13 +44,13 @@ driftrig on a spare VT of this machine. Set up once as dev/docs/rig.md describes
 start a run only when the machine's owner has said it is free.
 
   doctor                     check the setup, what runs need and the VTs
-  up [--bin PATH]            install PATH (default target/debug/xcywm) and
+  up [--bin PATH]            install PATH (default target/debug/syndr) and
                              start it on the rig's VT
   status                     exit 0 when a run is up and in front
   restart [--keep-state]     stop and start again; clears saved session state
                              unless --keep-state
   sh CMD...                  run CMD in the session as driftrig
-  msg ARGS...                xcywm msg ARGS in the session
+  msg ARGS...                syndr msg ARGS in the session
   logs [--prev] [-n N]       the compositor's log of this run (or the one
                              before), control characters stripped
   shot NAME [--output NAME]  grim inside the session (NAME.png or NAME.ppm)
@@ -60,7 +60,7 @@ start a run only when the machine's owner has said it is free.
                              when none is up and stops only a run it started
   profile LOAD [--seconds N] [--bin PATH] [--compare DIR]
                              a Tracy capture of a profiled build (default
-                             target/release/xcywm, built with
+                             target/release/syndr, built with
                              tracy-client/only-localhost) under a load, its
                              analysis, and optionally DIR's numbers beside it;
                              the load's setup phase, when it has one, runs
@@ -75,7 +75,7 @@ EOF
 }
 
 hw_uid() {
-    id -u "$HW_USER" 2>/dev/null || die "no test user $HW_USER: run xcywm-rig-setup install (dev/docs/rig.md)"
+    id -u "$HW_USER" 2>/dev/null || die "no test user $HW_USER: run syndr-rig-setup install (dev/docs/rig.md)"
 }
 
 # as_rig SECONDS CMD: CMD as driftrig in the session's environment, stdin
@@ -110,7 +110,7 @@ foreground_vt() {
 hw_vt() {
     local path
     path=$(timeout 10 systemctl show -p TTYPath --value "$HW_UNIT" 2>/dev/null)
-    [[ $path =~ ^/dev/tty([0-9]+)$ ]] || die "no rig unit $HW_UNIT: run xcywm-rig-setup install (dev/docs/rig.md)"
+    [[ $path =~ ^/dev/tty([0-9]+)$ ]] || die "no rig unit $HW_UNIT: run syndr-rig-setup install (dev/docs/rig.md)"
     echo "${BASH_REMATCH[1]}"
 }
 
@@ -226,7 +226,7 @@ wait_ready() {
         [[ $UNIT_ACTIVE == active ]] || die "the run ended while starting ($HW_UNIT is $UNIT_ACTIVE)"
         sleep 0.2
     done
-    die "xcywm did not answer within $1 s"
+    die "syndr did not answer within $1 s"
 }
 
 # Nothing a run leaves in driftrig's home or beside the binary reaches the
@@ -253,7 +253,7 @@ install_bin() {
 }
 
 clear_state() {
-    as_rig 30 '/usr/bin/rm -rf ~/.local/state/xcywm' </dev/null || die "clearing driftrig's saved session state failed"
+    as_rig 30 '/usr/bin/rm -rf ~/.local/state/syndr' </dev/null || die "clearing driftrig's saved session state failed"
 }
 
 linger_off() {
@@ -288,14 +288,14 @@ hw_up() {
     trap '[[ $UP_DONE == 1 ]] || { say "up failed, stopping the run"; hw_down >/dev/null 2>&1 || true; hw_log_tail; }' EXIT
     t0=$(now_ms)
     install_bin "$bin"
-    out=$(printf '%s' "$HW_CONFIG" | as_rig 60 "/usr/bin/mkdir -p ~/.config/xcywm &&
-        /usr/bin/cat > ~/.config/xcywm/config.toml &&
-        $HW_BIN --check-config --config ~/.config/xcywm/config.toml" 2>&1) ||
+    out=$(printf '%s' "$HW_CONFIG" | as_rig 60 "/usr/bin/mkdir -p ~/.config/syndr &&
+        /usr/bin/cat > ~/.config/syndr/config.toml &&
+        $HW_BIN --check-config --config ~/.config/syndr/config.toml" 2>&1) ||
         die "writing the base config failed: $out"
     [[ $(tail -n 1 <<<"$out") == "Config OK" ]] || die "the base config is not clean: $out"
     hw_start
     UP_DONE=1
-    say "xcywm answering on tty$vt after $(($(now_ms) - t0)) ms (the run started from tty$(cat "$HW_STATE/start-vt"))"
+    say "syndr answering on tty$vt after $(($(now_ms) - t0)) ms (the run started from tty$(cat "$HW_STATE/start-vt"))"
 }
 
 unit_down() {
@@ -408,7 +408,7 @@ hw_logs() {
         shift
     done
     [[ -z $count || $count =~ ^[0-9]+$ ]] || die "logs: -n takes a whole number"
-    [[ -r $file ]] || die "cannot read $file: no run yet, or xcywm-rig-setup was run for another user"
+    [[ -r $file ]] || die "cannot read $file: no run yet, or syndr-rig-setup was run for another user"
     python3 -I -c '
 import re, sys
 data = open(sys.argv[1], "rb").read()
@@ -501,7 +501,7 @@ hw_test() {
         trap - EXIT
         hw_down || true
     fi
-    (hw_logs) >"$run/xcywm.log" 2>&1 || true
+    (hw_logs) >"$run/syndr.log" 2>&1 || true
     exit "$status"
 }
 
@@ -562,7 +562,7 @@ hw_profile() {
     read_unit
     [[ $UNIT_ACTIVE == inactive || $UNIT_ACTIVE == failed ]] ||
         die "a rig run is up: a profile is a run of its own, rig --hw down first"
-    bin=$(resolve_bin "${bin:-$REPO/target/release/xcywm}")
+    bin=$(resolve_bin "${bin:-$REPO/target/release/syndr}")
     grep -qaF 127.255.255.255 "$bin" ||
         die "$bin would announce itself to the whole network: build it with --features profile-with-tracy-ondemand,tracy-client/only-localhost"
     [[ -z $(ss -Hltn "sport = :$TRACY_PORT") ]] ||
@@ -575,8 +575,8 @@ hw_profile() {
     # The trap may run after this function's locals are gone.
     trap '[[ -z ${cpid-} ]] || kill "$cpid" 2>/dev/null; [[ -z ${lpid-} ]] || kill -- "-$lpid" 2>/dev/null; hw_down' EXIT
     check_tracy_loopback
-    (hw_logs) >"$dir/xcywm.log" || die "reading $HW_LOG failed"
-    check_one_output "$dir/xcywm.log"
+    (hw_logs) >"$dir/syndr.log" || die "reading $HW_LOG failed"
+    check_one_output "$dir/syndr.log"
     # A reaped pid can be handed out again: the trap must not kill it. A
     # failed hw_watch has ended the setup or the load already.
     if load_says "$RIG/loads/$load" rig-setup; then
@@ -607,9 +607,9 @@ hw_profile() {
     # The analysis takes a while, and needs no run.
     trap - EXIT
     hw_down || die "stopping the run failed"
-    (hw_logs) >"$dir/xcywm.log" || die "reading $HW_LOG failed"
-    check_one_output "$dir/xcywm.log"
-    hz=$(sed -nE 's/.*Output [^ ]+: mode [0-9]+x[0-9]+@([0-9.]+)Hz.*/\1/p' "$dir/xcywm.log" | head -n 1)
+    (hw_logs) >"$dir/syndr.log" || die "reading $HW_LOG failed"
+    check_one_output "$dir/syndr.log"
+    hz=$(sed -nE 's/.*Output [^ ]+: mode [0-9]+x[0-9]+@([0-9.]+)Hz.*/\1/p' "$dir/syndr.log" | head -n 1)
     [[ -n $hz ]] || { hz=60; say "no output mode line in the log: judging frames against 60 Hz"; }
     TRACY_CSVEXPORT=$(tracy_tool csvexport) timeout 600 python3 "$ANALYZE" \
         "$dir/capture.tracy" --refresh-hz "$hz" --json "$dir/summary.json" | tee "$dir/summary.txt" ||
@@ -652,19 +652,19 @@ hw_doctor() {
     }
     pw=$(getent passwd "$HW_USER" || true)
     listing=$(sudo -n -l 2>/dev/null || true)
-    echo "setup (xcywm-rig-setup install):"
-    check "test user $HW_USER" '[[ $(cut -d: -f5 <<<"$pw") == "xcywm rig test sessions" && $(cut -d: -f3 <<<"$pw") -lt 1000 ]]' "xcywm-rig-setup install"
-    check "unit $HW_UNIT" '[[ $(stat -c %U /etc/systemd/system/$HW_UNIT) == root ]] && grep -qx "ExecStart=$HW_BIN --backend udev" /etc/systemd/system/$HW_UNIT' "xcywm-rig-setup install"
-    check "unit xcywm-rig-watch.service" '[[ $(stat -c %U /etc/systemd/system/xcywm-rig-watch.service) == root ]] && grep -qx "BindsTo=$HW_UNIT" /etc/systemd/system/xcywm-rig-watch.service' "xcywm-rig-setup install"
+    echo "setup (syndr-rig-setup install):"
+    check "test user $HW_USER" '[[ $(cut -d: -f5 <<<"$pw") == "syndr rig test sessions" && $(cut -d: -f3 <<<"$pw") -lt 1000 ]]' "syndr-rig-setup install"
+    check "unit $HW_UNIT" '[[ $(stat -c %U /etc/systemd/system/$HW_UNIT) == root ]] && grep -qx "ExecStart=$HW_BIN --backend udev" /etc/systemd/system/$HW_UNIT' "syndr-rig-setup install"
+    check "unit syndr-rig-watch.service" '[[ $(stat -c %U /etc/systemd/system/syndr-rig-watch.service) == root ]] && grep -qx "BindsTo=$HW_UNIT" /etc/systemd/system/syndr-rig-watch.service' "syndr-rig-setup install"
     check "no drop-ins of $HW_UNIT's own" '[[ $(systemctl show -p DropInPaths --value $HW_UNIT) != *$HW_UNIT.d/* ]]' "remove them: they change what root runs"
-    check "helpers root's alone" 'helpers_ok' "xcywm-rig-setup install"
-    check "$(dirname "$HW_BIN") owned by $HW_USER" '[[ -d $(dirname $HW_BIN) && ! -L $(dirname $HW_BIN) && $(stat -c %U $(dirname $HW_BIN)) == $HW_USER ]]' "xcywm-rig-setup install"
+    check "helpers root's alone" 'helpers_ok' "syndr-rig-setup install"
+    check "$(dirname "$HW_BIN") owned by $HW_USER" '[[ -d $(dirname $HW_BIN) && ! -L $(dirname $HW_BIN) && $(stat -c %U $(dirname $HW_BIN)) == $HW_USER ]]' "syndr-rig-setup install"
     if [[ -f /sys/fs/selinux/enforce ]]; then
         context=$(stat -c %C "$(dirname "$HW_BIN")" 2>/dev/null || true)
-        check "$(dirname "$HW_BIN") labelled bin_t" '[[ $context == *:bin_t:* ]]' "xcywm-rig-setup install; restorecon"
+        check "$(dirname "$HW_BIN") labelled bin_t" '[[ $context == *:bin_t:* ]]' "syndr-rig-setup install; restorecon"
     fi
-    check "$(dirname "$HW_LOG") readable" '[[ -r $(dirname $HW_LOG) && -x $(dirname $HW_LOG) ]]' "sudo /usr/local/sbin/xcywm-rig-setup install --for $(id -un)"
-    check "sudo rules for $(id -un)" 'grep -qF "($HW_USER) NOPASSWD: ALL" <<<"$listing" && grep -qF "$SYSTEMCTL start $HW_UNIT" <<<"$listing" && grep -qF "$SYSTEMCTL stop $HW_UNIT" <<<"$listing" && grep -qF "!pam_session" <<<"$listing"' "sudo /usr/local/sbin/xcywm-rig-setup install --for $(id -un)"
+    check "$(dirname "$HW_LOG") readable" '[[ -r $(dirname $HW_LOG) && -x $(dirname $HW_LOG) ]]' "sudo /usr/local/sbin/syndr-rig-setup install --for $(id -un)"
+    check "sudo rules for $(id -un)" 'grep -qF "($HW_USER) NOPASSWD: ALL" <<<"$listing" && grep -qF "$SYSTEMCTL start $HW_UNIT" <<<"$listing" && grep -qF "$SYSTEMCTL stop $HW_UNIT" <<<"$listing" && grep -qF "!pam_session" <<<"$listing"' "sudo /usr/local/sbin/syndr-rig-setup install --for $(id -un)"
     check "$HW_USER does not linger" 'linger_off' "sudo loginctl disable-linger $HW_USER"
     echo "runs:"
     check "grim" '[[ -x /usr/bin/grim ]]' "grim"
@@ -683,7 +683,7 @@ hw_doctor() {
     fi
     auto=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
         org.freedesktop.login1.Manager NAutoVTs 2>/dev/null | cut -d' ' -f2)
-    check "the rig's tty$vt above logind's NAutoVTs (${auto:-unknown})" '[[ $vt =~ ^[0-9]+$ && $auto =~ ^[0-9]+$ ]] && ((vt > auto))' "xcywm-rig-setup install --vt N with N above it"
+    check "the rig's tty$vt above logind's NAutoVTs (${auto:-unknown})" '[[ $vt =~ ^[0-9]+$ && $auto =~ ^[0-9]+$ ]] && ((vt > auto))' "syndr-rig-setup install --vt N with N above it"
     fg=$(foreground_vt)
     active=$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null || true)
     if [[ -n $active ]]; then

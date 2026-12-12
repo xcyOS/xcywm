@@ -3,11 +3,11 @@
 
 use smithay::input::keyboard::XkbConfig;
 
-use super::{ErrorSource, XcyWm, output_state};
+use super::{ErrorSource, Syndr, output_state};
 
-impl XcyWm {
+impl Syndr {
     pub fn reload_config(&mut self) {
-        let config_path = xcywm::config::effective_config_path();
+        let config_path = syndr::config::effective_config_path();
         let contents = match std::fs::read_to_string(&config_path) {
             Ok(c) => c,
             Err(e) => {
@@ -29,7 +29,7 @@ impl XcyWm {
     /// drive reload without a config file.
     pub fn reload_config_from_contents(&mut self, contents: &str) {
         let (mut new_config, config_errors) =
-            match xcywm::config::Config::from_toml_collect(contents) {
+            match syndr::config::Config::from_toml_collect(contents) {
                 Ok((c, errs)) => (c, errs),
                 Err(e) => {
                     tracing::error!("Config reload: parse error: {e}");
@@ -68,7 +68,7 @@ impl XcyWm {
                 new_config.keyboard_layout = self.config.keyboard_layout.clone();
             } else {
                 tracing::info!("Config reload: keyboard layout updated");
-                xcywm::protocols::virtual_keyboard::seat_keymap_changed(self, &keyboard);
+                syndr::protocols::virtual_keyboard::seat_keymap_changed(self, &keyboard);
                 let mut mods = keyboard.modifier_state();
                 if mods.num_lock != num_lock {
                     mods.num_lock = num_lock;
@@ -79,7 +79,7 @@ impl XcyWm {
                 // virtual keyboard's keymap survives an unchanged one, so put
                 // the seat's back first or its modifiers land on the wrong keymap.
                 let seat = self.seat.clone();
-                xcywm::protocols::virtual_keyboard::restore_seat_keymap(self, &seat);
+                syndr::protocols::virtual_keyboard::restore_seat_keymap(self, &seat);
                 keyboard.advertise_modifier_state(self);
             }
         }
@@ -239,7 +239,7 @@ impl XcyWm {
             self.set_cursor_edge_pan(self.config.edge_pan_cursor);
         }
 
-        let kde_mode = xcywm::window_ext::decoration_mode_to_kde_manager(
+        let kde_mode = syndr::window_ext::decoration_mode_to_kde_manager(
             &self.config.decorations.default_mode,
         );
         self.kde_decoration_state.set_default_mode(kde_mode);
@@ -289,7 +289,7 @@ impl XcyWm {
     /// `output_connected` so reload and startup place outputs identically.
     fn apply_output_rules_after_reload(&mut self) {
         use smithay::utils::Transform;
-        use xcywm::config::{OutputMode as ConfigOutputMode, OutputPosition};
+        use syndr::config::{OutputMode as ConfigOutputMode, OutputPosition};
 
         let outputs: Vec<smithay::output::Output> = self.space.outputs().cloned().collect();
         // Cumulative width for auto-positioning, mirroring `output_connected`.

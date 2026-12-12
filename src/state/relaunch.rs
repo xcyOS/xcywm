@@ -8,15 +8,15 @@ use std::time::{Duration, Instant};
 use smithay::desktop::Window;
 use smithay::wayland::xdg_activation::XdgActivationToken;
 
-use xcywm::desktop_entry::DesktopEntryCache;
-use xcywm::window_ext::WindowExt;
+use syndr::desktop_entry::DesktopEntryCache;
+use syndr::window_ext::WindowExt;
 
-use crate::state::{SuspendedId, XcyWm};
+use crate::state::{SuspendedId, Syndr};
 
 /// How long the identity fallback (Signal B) keeps matching a token-less new
 /// window to a pending relaunch. Kept tight — token-ignoring clients map
 /// quickly, and a short window shrinks the same-app capture hazard. Start-up
-/// relaunches may outlast it, see [`XcyWm::relaunch_at_startup`].
+/// relaunches may outlast it, see [`Syndr::relaunch_at_startup`].
 const FALLBACK_WINDOW: Duration = Duration::from_secs(5);
 
 /// How long a pending relaunch lives before it is garbage-collected: the token
@@ -41,7 +41,7 @@ pub struct PendingRelaunch {
     deadline: Instant,
 }
 
-impl XcyWm {
+impl Syndr {
     /// Relaunch the app behind a suspended window: resolve its `Exec=`, mint a
     /// compositor-owned activation token stamped so the new window can be
     /// matched back, spawn the app with that token in the child env, and record
@@ -285,7 +285,7 @@ thread_local! {
 }
 
 #[cfg(test)]
-impl XcyWm {
+impl Syndr {
     /// The activation-token string minted for a pending relaunch, for a fixture
     /// client to present via `xdg_activation.activate`.
     pub fn pending_relaunch_token_for_test(&self, id: SuspendedId) -> Option<String> {

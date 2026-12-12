@@ -306,7 +306,7 @@ pub struct Config {
     pub output_outline: OutputOutlineSettings,
     pub nav_anchors: Vec<Point<f64, Logical>>,
     /// The bookmark registry seed: named canvas points (Y-up, window-center
-    /// convention) that populate `XcyWm::bookmarks` at startup. This is a
+    /// convention) that populate `Syndr::bookmarks` at startup. This is a
     /// seed only — the live registry is the source of truth once running.
     pub navigation_bookmarks: BTreeMap<String, [f64; 2]>,
     pub backend: BackendConfig,
@@ -479,7 +479,7 @@ impl Config {
         Ok(Self::from_raw_collect(raw))
     }
 
-    /// Load config from `$XDG_CONFIG_HOME/xcywm/config.toml` (or `~/.config/xcywm/config.toml`),
+    /// Load config from `$XDG_CONFIG_HOME/syndr/config.toml` (or `~/.config/syndr/config.toml`),
     /// else the system tier in `$XDG_CONFIG_DIRS` (see [`effective_config_path`]).
     /// Missing file → all defaults. Parse failure → error log + all defaults.
     pub fn load() -> Self {

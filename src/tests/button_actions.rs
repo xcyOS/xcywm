@@ -4,8 +4,8 @@
 
 use smithay::desktop::Window;
 use smithay::utils::{Logical, Point};
+use syndr::config::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, BTN_SIDE};
 use wayland_client::protocol::wl_surface::WlSurface;
-use xcywm::config::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT, BTN_SIDE};
 
 use super::client::ClientId;
 use super::input_backend::{FakeDevice, key_press, key_release, pointer_to, press, release};

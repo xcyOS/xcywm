@@ -20,9 +20,9 @@ use std::time::{Duration, Instant};
 
 use smithay::utils::{Logical, Point, Rectangle, Size};
 
-use xcywm::config::{Action, BTN_LEFT, Direction};
-use xcywm::desktop_entry::DesktopEntryCache;
-use xcywm::stage::ElementId;
+use syndr::config::{Action, BTN_LEFT, Direction};
+use syndr::desktop_entry::DesktopEntryCache;
+use syndr::stage::ElementId;
 
 use smithay::desktop::Window;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
