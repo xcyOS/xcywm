@@ -111,6 +111,12 @@ const EXAMPLES: &[(&str, &[&str])] = &[
         "syndr msg settings reset",
         &["syndr msg settings reset snap.gap"],
     ),
+    (
+        "syndr msg settings apply",
+        &[
+            "syndr msg settings apply outputs.DP-1.scale=1.25 outputs.DP-1.mode=5120x2160@180 snap.gap=",
+        ],
+    ),
     ("syndr msg outputs", &["syndr msg --json outputs"]),
     ("syndr msg layout", &["syndr msg layout --short"]),
     ("syndr msg cursor", &["syndr msg --json cursor"]),

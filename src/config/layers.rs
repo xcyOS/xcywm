@@ -336,10 +336,27 @@ pub fn apply_setting(
     key: &str,
     value: Option<serde_json::Value>,
 ) -> Result<String, String> {
-    let key = SettingKey::parse(key)?;
-    known_key(&key)?;
-    let value = value.map(json_to_toml).transpose()?;
-    let new_layer = edit_layer(layer, &key, value)?;
+    apply_settings(base, layer, vec![(key.to_string(), value)])
+}
+
+/// [`apply_setting`] for several keys at once, checked together: a display
+/// change (mode, scale and position) lands as one config, never as a run of
+/// half-applied layouts. Any refused change refuses them all.
+pub fn apply_settings(
+    base: &str,
+    layer: &str,
+    changes: Vec<(String, Option<serde_json::Value>)>,
+) -> Result<String, String> {
+    let mut new_layer = layer.to_string();
+    for (key, value) in changes {
+        let parsed = SettingKey::parse(&key)?;
+        known_key(&parsed)?;
+        let value = value
+            .map(json_to_toml)
+            .transpose()
+            .map_err(|e| format!("{key}: {e}"))?;
+        new_layer = edit_layer(&new_layer, &parsed, value)?;
+    }
     let warnings_of = |layer: &str| -> Result<Vec<String>, String> {
         let merged = merge(base, layer).map_err(|e| match e {
             MergeError::Base(e) => format!("config.toml does not parse: {e}"),
@@ -493,6 +510,43 @@ mod tests {
         );
         assert!(SettingKey::parse("outputs.scale").is_err());
         assert!(SettingKey::parse("a..b").is_err());
+    }
+
+    #[test]
+    fn apply_settings_lands_all_changes_or_none() {
+        let base = "";
+        let layer = apply_settings(
+            base,
+            "",
+            vec![
+                ("outputs.DP-1.scale".into(), Some(serde_json::json!(1.25))),
+                (
+                    "outputs.DP-1.mode".into(),
+                    Some(serde_json::json!("5120x2160@180")),
+                ),
+                ("snap.gap".into(), Some(serde_json::json!(8.0))),
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            lookup(&layer, &SettingKey::parse("outputs.DP-1.mode").unwrap()),
+            Some(Value::String("5120x2160@180".into()))
+        );
+        assert_eq!(layer_keys(&layer).len(), 3);
+        let refused = apply_settings(
+            base,
+            &layer,
+            vec![
+                ("snap.gap".into(), None),
+                (
+                    "outputs.DP-1.vrr".into(),
+                    Some(serde_json::json!("sometimes")),
+                ),
+            ],
+        );
+        assert!(refused.is_err(), "one bad value refuses the batch");
+        let reset = apply_settings(base, &layer, vec![("snap.gap".into(), None)]).unwrap();
+        assert_eq!(layer_keys(&reset).len(), 2);
     }
 
     #[test]

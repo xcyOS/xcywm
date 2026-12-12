@@ -358,12 +358,32 @@ pub enum SettingsCmd {
     Set { key: String, value: String },
     /// Remove a key from settings.toml, back to config.toml or the default.
     Reset { key: String },
+    /// Several changes as one config and one reload: `key=value` sets
+    /// (value as for `set`), `key=` resets.
+    ///
+    /// Any refused change refuses them all. `--json` reply:
+    /// `{"Ok":{"Settings":[{"key":"outputs.DP-1.scale","value":1.25,"source":"settings"}]}}`.
+    Apply {
+        #[arg(required = true)]
+        changes: Vec<String>,
+    },
 }
 
 /// The value `syndr msg settings set` was given: JSON when it parses, else a
 /// bare string, so `vrr fullscreen` needs no quoting.
 fn setting_value(raw: &str) -> serde_json::Value {
     serde_json::from_str(raw).unwrap_or_else(|_| serde_json::Value::String(raw.to_string()))
+}
+
+/// One `key=value` of `syndr msg settings apply`; an empty value resets.
+fn setting_change(raw: &str) -> Result<super::protocol::SettingChange, String> {
+    let (key, value) = raw
+        .split_once('=')
+        .ok_or_else(|| format!("'{raw}': expected key=value (key= resets)"))?;
+    Ok(super::protocol::SettingChange {
+        key: key.to_string(),
+        value: (!value.is_empty()).then(|| setting_value(value)),
+    })
 }
 
 /// What `syndr msg screenshot` captures.
@@ -555,6 +575,12 @@ fn to_request(msg: &Msg) -> Result<Request, String> {
                 value: setting_value(value),
             },
             SettingsCmd::Reset { key } => SettingsRequest::Reset { key: key.clone() },
+            SettingsCmd::Apply { changes } => SettingsRequest::Apply {
+                changes: changes
+                    .iter()
+                    .map(|c| setting_change(c))
+                    .collect::<Result<_, _>>()?,
+            },
         }),
         Msg::Focus { app_id, id } => Request::Focus(window_selector(app_id, *id)),
         Msg::Move { x, y, id } => {

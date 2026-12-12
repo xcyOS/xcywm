@@ -512,6 +512,7 @@ syndr msg settings set outputs.HDMI-A-1.scale 1.25
 | [`get`](#syndr-msg-settings-get) | Print a key's effective value and where it comes from (default, config or settings); with no key, every key settings.toml sets |
 | [`set`](#syndr-msg-settings-set) | Set a key in settings.toml and apply it |
 | [`reset`](#syndr-msg-settings-reset) | Remove a key from settings.toml, back to config.toml or the default |
+| [`apply`](#syndr-msg-settings-apply) | Several changes as one config and one reload: `key=value` sets (value as for `set`), `key=` resets |
 
 ##### `syndr msg settings schema`
 
@@ -567,6 +568,20 @@ Remove a key from settings.toml, back to config.toml or the default
 
 ```bash
 syndr msg settings reset snap.gap
+```
+
+##### `syndr msg settings apply`
+
+```
+syndr msg settings apply <CHANGES>...
+```
+
+Several changes as one config and one reload: `key=value` sets (value as for `set`), `key=` resets.
+
+Any refused change refuses them all. `--json` reply: `{"Ok":{"Settings":[{"key":"outputs.DP-1.scale","value":1.25,"source":"settings"}]}}`.
+
+```bash
+syndr msg settings apply outputs.DP-1.scale=1.25 outputs.DP-1.mode=5120x2160@180 snap.gap=
 ```
 
 #### `syndr msg outputs`

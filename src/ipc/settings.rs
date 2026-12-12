@@ -58,6 +58,24 @@ pub(super) fn cmd_settings(request: SettingsRequest, state: &mut Syndr) -> Reply
             apply(state, &config_path, &layer_path, &key, Some(value))
         }
         SettingsRequest::Reset { key } => apply(state, &config_path, &layer_path, &key, None),
+        SettingsRequest::Apply { changes } => {
+            let base = read_or_empty(&config_path)?;
+            let layer = read_or_empty(&layer_path)?;
+            let keys: Vec<String> = changes.iter().map(|c| c.key.clone()).collect();
+            let new_layer = layers::apply_settings(
+                &base,
+                &layer,
+                changes.into_iter().map(|c| (c.key, c.value)).collect(),
+            )?;
+            if new_layer != layer {
+                write_layer(&layer_path, &new_layer)?;
+                state.reload_config();
+            }
+            keys.iter()
+                .map(|k| layers::effective(&base, &new_layer, k))
+                .collect::<Result<Vec<_>, _>>()
+                .map(Response::Settings)
+        }
     }
 }
 
@@ -145,6 +163,7 @@ fn output_detail(state: &Syndr, output: &Output) -> OutputDetail {
     identities.push(make_model);
     identities.push(props.model.clone());
     OutputDetail {
+        config_entry: cfg.map(|c| c.name.clone()).filter(|n| n != "*"),
         identities,
         make: props.make,
         model: props.model,

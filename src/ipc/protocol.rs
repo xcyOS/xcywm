@@ -168,6 +168,19 @@ pub enum SettingsRequest {
     },
     /// Remove a key from the settings layer, back to config.toml or the default.
     Reset { key: String },
+    /// Several sets (`value`) and resets (`null`) checked and applied as one
+    /// config, in one reload: a display page's mode, scale and position change
+    /// together. Any refused change refuses them all.
+    Apply { changes: Vec<SettingChange> },
+}
+
+/// One change in a [`SettingsRequest::Apply`]: a value sets the key, `null`
+/// resets it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SettingChange {
+    pub key: String,
+    #[serde(default)]
+    pub value: Option<serde_json::Value>,
 }
 
 /// What a [`Request::Screenshot`] captures.
@@ -271,6 +284,11 @@ pub struct OutputDetail {
     /// `[[outputs]] name` values that select this monitor on any port, most
     /// specific first.
     pub identities: Vec<String>,
+    /// The `name` of the `[[outputs]]` entry this output follows now (a
+    /// connector or a monitor identity), `None` when none or only `"*"`
+    /// matches. Settings apps write `outputs.<config_entry>.<field>` so a
+    /// change extends that entry instead of shadowing it with a new one.
+    pub config_entry: Option<String>,
     /// Physical size in millimetres, `[0, 0]` when unknown.
     pub size_mm: [i32; 2],
     pub ppi: Option<f64>,

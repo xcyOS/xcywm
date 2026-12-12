@@ -157,14 +157,19 @@ rewritten: `settings.toml` is merged over it, tables key by key and
 `[[outputs]]` entries by `name`. A set is refused, with nothing written, when
 the key is unknown or the config would reject the value or warn about it.
 `settings get <key>` prints the effective value and its source (`default`,
-`config` or `settings`).
+`config` or `settings`). `settings apply key=value ... key=` checks several
+changes together and applies them in one reload (an empty value resets), so a
+display page's mode, scale and position never land half-way; on the wire it is
+`{"Settings":{"Apply":{"changes":[{"key":"outputs.DP-1.scale","value":1.25},{"key":"snap.gap","value":null}]}}}`.
 
 An output field is `outputs.<name>.<field>`; the name is a connector
 (`HDMI-A-1`) or one of the monitor `identities` `outputs` lists, which follows
 the monitor to any port. Scales are applied on the 1/120 grid
 wp-fractional-scale-v1 carries, nudged by at most 0.05 to one that divides the
 mode into a whole logical size; `outputs` reports the scale in effect beside a
-`suggested_scale` derived from the monitor's pixel density.
+`suggested_scale` derived from the monitor's pixel density, and the
+`config_entry` the output follows now: write under that name so a change
+extends the entry instead of shadowing it.
 
 ### Subscribing to changes
 

@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use super::Fixture;
 use crate::ipc::dispatch;
-use crate::ipc::protocol::{Request, Response, SettingsRequest};
+use crate::ipc::protocol::{Request, Response, SettingChange, SettingsRequest};
 use syndr::config::layers::Source;
 
 struct Files {
@@ -94,6 +94,48 @@ fn set_writes_the_layer_applies_it_and_leaves_config_toml_alone() {
 }
 
 #[test]
+fn apply_changes_several_keys_in_one_reload_or_none() {
+    let mut f = Fixture::new();
+    let files = Files::new("apply", "[snap]\ngap = 8.0\n");
+    files.attach(&mut f);
+    let change = |key: &str, value: Option<serde_json::Value>| SettingChange {
+        key: key.into(),
+        value,
+    };
+
+    let reply = settings(
+        &mut f,
+        SettingsRequest::Apply {
+            changes: vec![
+                change("snap.gap", Some(serde_json::json!(20.0))),
+                change("focus_follows_mouse", Some(serde_json::json!(true))),
+            ],
+        },
+    )
+    .unwrap();
+    let Response::Settings(list) = reply else {
+        panic!("{reply:?}")
+    };
+    assert_eq!(list.len(), 2);
+    assert_eq!(f.state().config.snap_gap, 20.0);
+    assert!(f.state().config.focus_follows_mouse);
+
+    let layer = std::fs::read_to_string(&files.layer).unwrap();
+    let refused = settings(
+        &mut f,
+        SettingsRequest::Apply {
+            changes: vec![
+                change("snap.gap", None),
+                change("snap.nope", Some(serde_json::json!(1))),
+            ],
+        },
+    );
+    assert!(refused.is_err());
+    assert_eq!(std::fs::read_to_string(&files.layer).unwrap(), layer);
+    assert_eq!(f.state().config.snap_gap, 20.0, "nothing applied");
+}
+
+#[test]
 fn bad_values_are_refused_and_nothing_is_written() {
     let mut f = Fixture::new();
     let files = Files::new("bad", "");
@@ -136,6 +178,11 @@ fn an_output_scale_set_through_settings_reaches_the_output_crisply() {
         [(2560.0 / scale) as i32, (1440.0 / scale) as i32]
     );
     assert!(o.modes.iter().any(|m| m.current));
+    assert_eq!(
+        o.config_entry.as_deref(),
+        Some(name.as_str()),
+        "the entry the settings layer just made"
+    );
 
     let Ok(Response::Settings(list)) = settings(&mut f, SettingsRequest::Get { key: None }) else {
         panic!("no Settings reply")

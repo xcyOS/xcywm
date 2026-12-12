@@ -324,7 +324,9 @@ fn is_mutating(request: &Request) -> bool {
             | Request::Bookmark { to: Some(_), .. }
             | Request::Bookmark { delete: true, .. }
             | Request::Settings(
-                protocol::SettingsRequest::Set { .. } | protocol::SettingsRequest::Reset { .. }
+                protocol::SettingsRequest::Set { .. }
+                    | protocol::SettingsRequest::Reset { .. }
+                    | protocol::SettingsRequest::Apply { .. }
             )
     )
 }
