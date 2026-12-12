@@ -7,7 +7,7 @@
 use std::collections::HashSet;
 
 use smithay::utils::Point;
-use xcywm::layout::snap::SnapState;
+use syndr::layout::snap::SnapState;
 
 use crate::state::StageWindow;
 

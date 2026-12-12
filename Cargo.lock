@@ -2191,6 +2191,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "syndr"
+version = "0.22.1"
+dependencies = [
+ "bytemuck",
+ "calloop",
+ "calloop-wayland-source",
+ "clap",
+ "cosmic-text",
+ "drm-ffi",
+ "freedesktop-desktop-entry",
+ "image",
+ "inotify",
+ "insta",
+ "libc",
+ "libdisplay-info",
+ "proptest",
+ "regex",
+ "sd-notify",
+ "serde",
+ "serde_json",
+ "smithay",
+ "smithay-drm-extras",
+ "tiff",
+ "toml 0.8.23",
+ "tracing",
+ "tracing-subscriber",
+ "tracy-client",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-misc",
+ "wayland-protocols-wlr",
+ "xcursor",
+]
+
+[[package]]
 name = "sys-locale"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3436,41 +3471,6 @@ name = "xcursor"
 version = "0.3.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bec9e4a500ca8864c5b47b8b482a73d62e4237670e5b5f1d6b9e3cae50f28f2b"
-
-[[package]]
-name = "xcywm"
-version = "0.22.1"
-dependencies = [
- "bytemuck",
- "calloop",
- "calloop-wayland-source",
- "clap",
- "cosmic-text",
- "drm-ffi",
- "freedesktop-desktop-entry",
- "image",
- "inotify",
- "insta",
- "libc",
- "libdisplay-info",
- "proptest",
- "regex",
- "sd-notify",
- "serde",
- "serde_json",
- "smithay",
- "smithay-drm-extras",
- "tiff",
- "toml 0.8.23",
- "tracing",
- "tracing-subscriber",
- "tracy-client",
- "wayland-client",
- "wayland-protocols",
- "wayland-protocols-misc",
- "wayland-protocols-wlr",
- "xcursor",
-]
 
 [[package]]
 name = "xdg"

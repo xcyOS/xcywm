@@ -1,6 +1,6 @@
 //! What a child spawned through `spawn_command` gets from the compositor: the
-//! open-file limit xcywm started with, not the one it raised for itself, no
-//! fd xcywm left open, and the compositor's own session.
+//! open-file limit syndr started with, not the one it raised for itself, no
+//! fd syndr left open, and the compositor's own session.
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -45,7 +45,7 @@ fn nofile() -> libc::rlimit {
 }
 
 #[test]
-fn a_child_gets_the_open_file_limit_xcywm_started_with() {
+fn a_child_gets_the_open_file_limit_syndr_started_with() {
     // Start one under the hard limit, so the raise shows whatever this machine
     // hands the test.
     let hard = nofile().rlim_max;
@@ -58,7 +58,7 @@ fn a_child_gets_the_open_file_limit_xcywm_started_with() {
     assert_eq!(unsafe { libc::setrlimit(libc::RLIMIT_NOFILE, &lowered) }, 0);
 
     crate::state::raise_nofile_limit();
-    assert_eq!(nofile().rlim_cur, hard, "xcywm runs at the hard limit");
+    assert_eq!(nofile().rlim_cur, hard, "syndr runs at the hard limit");
     assert_eq!(
         output_of("ulimit -Sn").trim(),
         started.to_string(),

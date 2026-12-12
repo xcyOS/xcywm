@@ -1,6 +1,6 @@
 //! Generates `docs/cli.md` from the clap command tree and asserts the committed
 //! page is in sync — the CLI analogue of `tests/config_docs_test.rs`. The
-//! `xcywm` root command and its `msg` subcommands are the single source of
+//! `syndr` root command and its `msg` subcommands are the single source of
 //! truth; this walks `Cli::command()` and renders deterministic markdown.
 //!
 //! Lives bin-side because `Cli` and `Msg` are private to the binary crate and a
@@ -22,8 +22,8 @@ const INTRO: &str = "\
 <!-- Generated from the clap command tree — do not edit by hand.
      Regenerate with: UPDATE_CLI_DOCS=1 cargo test docs_cli_md_is_up_to_date -->
 
-xcywm's command-line interface: the root command that starts the compositor,
-and every `xcywm msg` subcommand for controlling a running one. For the raw
+syndr's command-line interface: the root command that starts the compositor,
+and every `syndr msg` subcommand for controlling a running one. For the raw
 JSON wire protocol behind `msg`, see [ipc.md](ipc.md).
 
 ";
@@ -31,95 +31,95 @@ JSON wire protocol behind `msg`, see [ipc.md](ipc.md).
 /// One runnable invocation per command section, keyed by its full path. They
 /// live here rather than in the doc comments so `--help` stays terminal-shaped.
 const EXAMPLES: &[(&str, &[&str])] = &[
-    ("xcywm", &["xcywm --backend winit --config ~/dev.toml"]),
+    ("syndr", &["syndr --backend winit --config ~/dev.toml"]),
     (
-        "xcywm msg",
-        &["xcywm msg state", "xcywm msg --json focus --id 5"],
+        "syndr msg",
+        &["syndr msg state", "syndr msg --json focus --id 5"],
     ),
     (
-        "xcywm msg state",
-        &["xcywm msg --json state | jq '.Ok.State.windows'"],
+        "syndr msg state",
+        &["syndr msg --json state | jq '.Ok.State.windows'"],
     ),
     (
-        "xcywm msg bindings",
+        "syndr msg bindings",
         &[
-            "xcywm msg --json bindings | jq -r '.Ok.Bindings.keys[] | \"\\(.trigger)\\t\\(.action)\"'",
+            "syndr msg --json bindings | jq -r '.Ok.Bindings.keys[] | \"\\(.trigger)\\t\\(.action)\"'",
         ],
     ),
     (
-        "xcywm msg subscribe",
-        &["xcywm msg --json subscribe | jq --unbuffered -r '.State.zoom'"],
+        "syndr msg subscribe",
+        &["syndr msg --json subscribe | jq --unbuffered -r '.State.zoom'"],
     ),
     (
-        "xcywm msg focus",
-        &["xcywm msg focus firefox", "xcywm msg focus --id 5"],
+        "syndr msg focus",
+        &["syndr msg focus firefox", "syndr msg focus --id 5"],
     ),
     (
-        "xcywm msg move",
-        &["xcywm msg move", "xcywm msg move -400 200 --id 5"],
+        "syndr msg move",
+        &["syndr msg move", "syndr msg move -400 200 --id 5"],
     ),
     (
-        "xcywm msg resize",
-        &["xcywm msg resize", "xcywm msg resize 800 600 --id 5"],
+        "syndr msg resize",
+        &["syndr msg resize", "syndr msg resize 800 600 --id 5"],
     ),
-    ("xcywm msg close", &["xcywm msg close firefox"]),
-    ("xcywm msg opacity", &["xcywm msg opacity 0.85 --id 5"]),
+    ("syndr msg close", &["syndr msg close firefox"]),
+    ("syndr msg opacity", &["syndr msg opacity 0.85 --id 5"]),
     (
-        "xcywm msg pin",
-        &["xcywm msg pin", "xcywm msg pin on --id 5"],
+        "syndr msg pin",
+        &["syndr msg pin", "syndr msg pin on --id 5"],
     ),
-    ("xcywm msg suspend", &["xcywm msg suspend firefox"]),
-    ("xcywm msg relaunch", &["xcywm msg relaunch firefox"]),
+    ("syndr msg suspend", &["syndr msg suspend firefox"]),
+    ("syndr msg relaunch", &["syndr msg relaunch firefox"]),
     (
-        "xcywm msg relaunch-command",
+        "syndr msg relaunch-command",
         &[
-            "xcywm msg relaunch-command -- kitty --directory ~/src claude --resume abc123",
-            "xcywm msg relaunch-command --label notes -- kitty nvim notes.md",
-            "xcywm msg relaunch-command --clear",
+            "syndr msg relaunch-command -- kitty --directory ~/src claude --resume abc123",
+            "syndr msg relaunch-command --label notes -- kitty nvim notes.md",
+            "syndr msg relaunch-command --clear",
         ],
     ),
     (
-        "xcywm msg camera",
-        &["xcywm msg camera", "xcywm msg camera 500 300"],
+        "syndr msg camera",
+        &["syndr msg camera", "syndr msg camera 500 300"],
     ),
-    ("xcywm msg zoom", &["xcywm msg zoom 0.5"]),
+    ("syndr msg zoom", &["syndr msg zoom 0.5"]),
     (
-        "xcywm msg bookmark",
+        "syndr msg bookmark",
         &[
-            "xcywm msg bookmark",
-            "xcywm msg bookmark inbox 500 300",
-            "xcywm msg bookmark inbox --delete",
+            "syndr msg bookmark",
+            "syndr msg bookmark inbox 500 300",
+            "syndr msg bookmark inbox --delete",
         ],
     ),
-    ("xcywm msg layout", &["xcywm msg layout --short"]),
-    ("xcywm msg cursor", &["xcywm msg --json cursor"]),
+    ("syndr msg layout", &["syndr msg layout --short"]),
+    ("syndr msg cursor", &["syndr msg --json cursor"]),
     (
-        "xcywm msg action",
+        "syndr msg action",
         &[
-            "xcywm msg action switch-layout next",
-            "xcywm msg action toggle-fullscreen",
+            "syndr msg action switch-layout next",
+            "syndr msg action toggle-fullscreen",
         ],
     ),
     (
-        "xcywm msg screenshot",
-        &["xcywm msg screenshot --scale 2 -o ~/canvas.png"],
+        "syndr msg screenshot",
+        &["syndr msg screenshot --scale 2 -o ~/canvas.png"],
     ),
     (
-        "xcywm msg screenshot window",
-        &["xcywm msg screenshot window -o - | wl-copy"],
+        "syndr msg screenshot window",
+        &["syndr msg screenshot window -o - | wl-copy"],
     ),
     (
-        "xcywm msg screenshot all",
-        &["xcywm msg screenshot all --scale 0.5"],
+        "syndr msg screenshot all",
+        &["syndr msg screenshot all --scale 0.5"],
     ),
     (
-        "xcywm msg screenshot region",
+        "syndr msg screenshot region",
         &[
-            "xcywm msg screenshot region -1000 -500 2000 1000",
-            "xcywm msg screenshot region \"$(slurp)\" --from-screen",
+            "syndr msg screenshot region -1000 -500 2000 1000",
+            "syndr msg screenshot region \"$(slurp)\" --from-screen",
         ],
     ),
-    ("xcywm msg debug-counters", &["xcywm msg debug-counters"]),
+    ("syndr msg debug-counters", &["syndr msg debug-counters"]),
 ];
 
 /// Every example is checked against the real command tree. Renaming a command
@@ -281,7 +281,7 @@ fn subcommands(cmd: &Command) -> impl Iterator<Item = &Command> {
     cmd.get_subcommands().filter(|s| s.get_name() != "help")
 }
 
-/// `xcywm msg move [OPTIONS] [X] [Y]` — the full path, an options marker, each
+/// `syndr msg move [OPTIONS] [X] [Y]` — the full path, an options marker, each
 /// positional's value token, and a subcommand slot. Globals an ancestor already
 /// listed don't earn the marker, matching where they're documented.
 fn usage_line(cmd: &Command, title: &str, shown_globals: &[String]) -> String {

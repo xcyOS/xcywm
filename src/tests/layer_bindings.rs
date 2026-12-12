@@ -5,9 +5,9 @@
 //! own click or scroll.
 
 use smithay::utils::{Logical, Point, Size};
+use syndr::config::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_shell_v1::Layer;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
-use xcywm::config::{BTN_LEFT, BTN_MIDDLE, BTN_RIGHT};
 
 use crate::grabs::{NavigateGrab, PanGrab};
 use crate::state::StageWindow;

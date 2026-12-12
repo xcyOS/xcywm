@@ -11,11 +11,11 @@ under plain `cargo test` — no display, GPU, or root — and CI runs exactly th
   [caveats.md](caveats.md).
 - **Integration tests** — `tests/*.rs`, linking the lib crate: config
   parse/docs-sync gates, canvas transforms, snap, window-rule matching. One,
-  `tests/msg_screenshot_stdout_test.rs`, runs the built `xcywm msg` client as
+  `tests/msg_screenshot_stdout_test.rs`, runs the built `syndr msg` client as
   a subprocess against a fake IPC socket instead.
 - **Stage proptest harness** — `src/stage/tests.rs` (`mod harness`): random
   op-histories (map/close/crash/fullscreen/pin/fit/cluster/hotplug/auto-place)
-  drive the real `Stage` alongside a model of `XcyWm` policy, with structural
+  drive the real `Stage` alongside a model of `Syndr` policy, with structural
   invariants checked after every op. This layer found the suspended-pin
   output-unplug bug.
 - **Config robustness proptests** — `tests/config_robustness_test.rs`:
@@ -23,7 +23,7 @@ under plain `cargo test` — no display, GPU, or root — and CI runs exactly th
   panic — the mechanical form of the hot-reload "a bad edit never crashes"
   promise.
 - **In-process conformance fixture** — `src/tests/` (bin-crate unit tests): a
-  real `XcyWm` runs headless (`backend = None`), real wayland-client test
+  real `Syndr` runs headless (`backend = None`), real wayland-client test
   clients connect over socketpairs, and one `Fixture::dispatch()` pumps the
   whole graph deterministically. `verify_stage_invariants` runs on every
   dispatch, so a state leak aborts the test and an in-process deadlock becomes
@@ -39,8 +39,8 @@ under plain `cargo test` — no display, GPU, or root — and CI runs exactly th
   session, driven over IPC; the quick visual and behavioural check before the
   rig.
 - **The VM rig** — `dev/rig/` (guide: [rig.md](rig.md); by hand, outside
-  `cargo test`): pytest scenarios on the host drive xcywm on its real udev,
-  libinput and DRM path inside a QEMU guest, with injected input, `xcywm msg`
+  `cargo test`): pytest scenarios on the host drive syndr on its real udev,
+  libinput and DRM path inside a QEMU guest, with injected input, `syndr msg`
   state and screenshots. For what the fixture cannot reach: device handling,
   session start and restore, frame timing. `dev/rig/rig --hw` takes it to the
   machine's own GPU and panel.
@@ -59,7 +59,7 @@ and the generated doc must be current.
 **Never touch `Space` window APIs — go through the stage.** `clippy.toml`
 rejects every `Space` element read and write via `disallowed-methods`; the
 stage is the sole window store and `Space` is output-registry only. Applies to
-tests too: drive `XcyWm` methods or the fixture. Details in
+tests too: drive `Syndr` methods or the fixture. Details in
 [caveats.md](caveats.md).
 
 **Proptests run 256 cases in CI; go deeper before merging.** Plain
@@ -78,7 +78,7 @@ outside it carries `#[ignore = "reason"]` and runs via
 the full include-ignored lane. Three exist today: the soak/leak scenario
 (`src/tests/soak.rs`) churns hundreds of windows and asserts counters, file
 descriptors, and RSS all plateau — the fd/RSS assertions are process-wide, so
-prefer running it alone (`cargo test --bin xcywm soak -- --ignored`) when
+prefer running it alone (`cargo test --bin syndr soak -- --ignored`) when
 debugging a failure; the real-client scenario
 (`src/tests/real_clients.rs`) spawns an actual `foot`/`weston-terminal`
 against a private wayland + IPC socket and drives it over the wire,
@@ -99,7 +99,7 @@ CI at all: it runs by hand.
 **Fixture tests never touch the real session.** Construct configs with the
 `config()` helper in `src/tests/mod.rs` + `Fixture::with_config` — the helper
 fails the test on any config warning, since a warned line does not run as
-written — and never read `~/.config/xcywm/config.toml` (that's what
-`XcyWm::new_with_config` is for). Never read or write
-`$XDG_RUNTIME_DIR/xcywm`; the test pump deliberately excludes the state-file
+written — and never read `~/.config/syndr/config.toml` (that's what
+`Syndr::new_with_config` is for). Never read or write
+`$XDG_RUNTIME_DIR/syndr`; the test pump deliberately excludes the state-file
 writer. Don't set process env vars in tests — the harness is multi-threaded.

@@ -5,7 +5,7 @@
 #
 # `rig provision` replaces @ADMIN_KEY@ and appends the pinned ssh host key.
 
-hostname: xcywm-rig
+hostname: syndr-rig
 ssh_pwauth: false
 users:
   # ssh lands here. The session user never logs in over ssh: that would keep

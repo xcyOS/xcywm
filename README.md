@@ -1,37 +1,37 @@
-<h1 align="center">xcywm</h1>
+<h1 align="center">syndr</h1>
 <p align="center">The infinite-canvas Wayland compositor of <a href="https://github.com/xcyOS">xcyOS</a>.</p>
 <p align="center"><a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a></p>
 
 > [!NOTE]
-> xcywm is a fork of [driftwm](https://github.com/malbiruk/driftwm) by Klim Kostiuk, renamed and reworked as
-> the default compositor of xcyOS, paired with [xcyshell](https://github.com/xcyOS/xcyshell). All credit for the
-> compositor it grew from goes to driftwm and its contributors; see [NOTICE](NOTICE). Please report xcywm bugs
+> syndr is a fork of [driftwm](https://github.com/malbiruk/driftwm) by Klim Kostiuk, renamed and reworked as
+> the default compositor of xcyOS, paired with [yarro](https://github.com/xcyOS/yarro). All credit for the
+> compositor it grew from goes to driftwm and its contributors; see [NOTICE](NOTICE). Please report syndr bugs
 > here, not upstream.
 
 Traditional window managers arrange windows to fit your screen. Stacking compositors do so by piling windows on top of each other; tiling compositors do so by squeezing them to fit and utilizing workspaces.
 
-`xcywm` is an infinite-canvas compositor: windows live at their native size on an infinite 2D canvas, and your display is a camera viewing it. When two windows come close, they snap together, forming implicit groups that can be moved, resized, and viewed together. No tiling, no workspaces, window overlaps happen only on purpose.
+`syndr` is an infinite-canvas compositor: windows live at their native size on an infinite 2D canvas, and your display is a camera viewing it. When two windows come close, they snap together, forming implicit groups that can be moved, resized, and viewed together. No tiling, no workspaces, window overlaps happen only on purpose.
 
 Navigation is built around trackpad gestures, but every gesture has a mouse or keyboard equivalent and touchscreens have their own bindings, so it works the same on a laptop and at a desk.
 
 Built on [smithay](https://github.com/Smithay/smithay). Inspired by [vxwm](https://codeberg.org/wh1tepearl/vxwm); borrows implementation details from [niri](https://github.com/YaLTeR/niri).
 
 > [!WARNING]
-> xcywm is young and moves fast. Report problems at [xcyOS/xcywm issues](https://github.com/xcyOS/xcywm/issues).
+> syndr is young and moves fast. Report problems at [xcyOS/syndr issues](https://github.com/xcyOS/syndr/issues).
 
 ## The xcyOS desktop
 
-xcywm is one half of the default xcyOS desktop:
+syndr is one half of the default xcyOS desktop:
 
 | piece | what it does |
 | --- | --- |
-| **xcywm** | the compositor: the canvas, windows, input, outputs |
-| [xcyshell](https://github.com/xcyOS/xcyshell) | the shell: bar, launcher, dock, notifications, lock screen, settings |
+| **syndr** | the compositor: the canvas, windows, input, outputs |
+| [yarro](https://github.com/xcyOS/yarro) | the shell: bar, launcher, dock, notifications, lock screen, settings |
 | [apps](https://github.com/xcyOS/apps) | xcy-files, xcy-view, xcy-play, xcy-shot |
 | [login](https://github.com/xcyOS/login) | xcy-login, the greetd login screen |
 | [pkgs](https://github.com/xcyOS/pkgs) | the xbps templates that build all of them for Void |
 
-On xcyOS they come together as the `xcyos-xcywm` package. xcywm still works on its own with any
+On xcyOS they come together as the `xcyos-syndr` package. syndr still works on its own with any
 `wlr-layer-shell` shell or bar.
 
 ## Features
@@ -162,7 +162,7 @@ Five modes:
 ```toml
 [background]
 type = "shader"
-path = "~/.config/xcywm/bg.glsl"
+path = "~/.config/syndr/bg.glsl"
 # texture = "~/Pictures/img.jpg"  # if it's a texture-based shader
 
 # Or: type = "tile",      path = "~/Pictures/tile.png"
@@ -200,7 +200,7 @@ decoration = "none"
 ```
 
 > [!TIP]
-> To find a window's `app_id` or `title`, run `xcywm msg state` — it lists
+> To find a window's `app_id` or `title`, run `syndr msg state` — it lists
 > every open window with its app ID, title, position, and size.
 
 See [docs/window-rules.md](docs/window-rules.md) for more details.
@@ -225,7 +225,7 @@ Layer shell surfaces (waybar, fuzzel, mako) work as expected. Docks and taskbars
 see every window — click one and the viewport pans to it and centers it.
 Bookmarks are exported as workspaces over `ext-workspace-v1` — bars that support
 it can list them and click to jump. It's an export for tooling, not real
-workspaces; xcywm is still one canvas.
+workspaces; syndr is still one canvas.
 
 ### Window suspend & session restore
 
@@ -249,16 +249,16 @@ See [docs/session.md](docs/session.md).
 - Session lock and idle notification
 - Screen capture: screencasting (OBS, Firefox, Discord) and screenshots, incl. built-in [canvas/DPI capture](docs/ipc.md#screenshots)
 - 40+ Wayland protocols
-- [IPC control](docs/ipc.md): script the compositor over a Unix socket with `xcywm msg` (full command/flag reference: [docs/cli.md](docs/cli.md))
+- [IPC control](docs/ipc.md): script the compositor over a Unix socket with `syndr msg` (full command/flag reference: [docs/cli.md](docs/cli.md))
 
 ## Install
 
-**xcyOS:** xcywm is the default desktop and is already installed. On a system that started with
-another desktop, `sudo xbps-install xcyos-xcywm` adds the full desktop, or `xbps-install xcywm` the
+**xcyOS:** syndr is the default desktop and is already installed. On a system that started with
+another desktop, `sudo xbps-install xcyos-syndr` adds the full desktop, or `xbps-install syndr` the
 compositor alone.
 
-**Void Linux:** the template lives in [xcyOS/pkgs](https://github.com/xcyOS/pkgs) (`srcpkgs/xcywm`);
-build it with `xbps-src pkg xcywm`.
+**Void Linux:** the template lives in [xcyOS/pkgs](https://github.com/xcyOS/pkgs) (`srcpkgs/syndr`);
+build it with `xbps-src pkg syndr`.
 
 ### Build from source
 
@@ -274,8 +274,8 @@ Requires Rust 1.88+ (edition 2024) and these development packages:
 Then build and install:
 
 ```bash
-git clone https://github.com/xcyOS/xcywm.git
-cd xcywm
+git clone https://github.com/xcyOS/syndr.git
+cd syndr
 make build
 sudo make install            # SYSTEMD=1 also installs the systemd user units
 ```
@@ -284,9 +284,9 @@ To uninstall, run `sudo make uninstall` from the repository.
 
 ### Running
 
-xcywm auto-detects whether it's running nested (inside an existing Wayland
-session) or on real hardware (from a TTY). Just run `xcywm`. For display
-manager integration, select "xcywm" from the session menu.
+syndr auto-detects whether it's running nested (inside an existing Wayland
+session) or on real hardware (from a TTY). Just run `syndr`. For display
+manager integration, select "syndr" from the session menu.
 
 `mod` is Super by default. The terminal is `$TERMINAL`, else the first of foot,
 alacritty, ptyxis, kitty, wezterm, gnome-terminal, konsole; the launcher is
@@ -307,7 +307,7 @@ Nested sessions don't save or restore [state](docs/session.md#nested-sessions)
 unless you pass `--session-file <path>`.
 
 > [!TIP]
-> On xcyOS and Void (runit), `xcywm-session` runs xcywm directly inside a D-Bus session and logs go to stderr (the display manager or `xcyos-session` keeps them). On a systemd distro, `make install SYSTEMD=1` installs the user units and the session then runs as `xcywm.service`: view logs with `journalctl --user -u xcywm.service`.
+> On xcyOS and Void (runit), `syndr-session` runs syndr directly inside a D-Bus session and logs go to stderr (the display manager or `xcyos-session` keeps them). On a systemd distro, `make install SYSTEMD=1` installs the user units and the session then runs as `syndr.service`: view logs with `journalctl --user -u syndr.service`.
 
 ### Optional runtime dependencies
 
@@ -317,32 +317,32 @@ Each of these enables or improves a feature:
 - `xdg-desktop-portal` + `xdg-desktop-portal-wlr` (≥ 0.8.0) or `xdg-desktop-portal-cosmic` — screencasting, and screenshot apps that go through the portal (e.g. Flameshot). wlr needs a dmenu-style picker in `$PATH` (`wmenu`/`wofi`/`rofi`/`bemenu`/`mew`/`fuzzel`) to choose what to share.
 - `grim` + `slurp` — screenshots (+ cropping to region).
 - `adwaita-fonts` — renders SSD title bars in `Adwaita Sans` to match GTK apps; without it a generic sans-serif is substituted. Font, size, weight, and alignment are configurable under `[decorations]`.
-- A cursor theme — most desktops set one up already; on a bare install xcywm falls back to a basic built-in arrow.
+- A cursor theme — most desktops set one up already; on a bare install syndr falls back to a basic built-in arrow.
 
 **X11 apps** run through [xwayland-satellite](https://github.com/Supreeeme/xwayland-satellite),
-which xcywm spawns at startup, exporting `DISPLAY=:N` so X11 clients connect
+which syndr spawns at startup, exporting `DISPLAY=:N` so X11 clients connect
 transparently — no extra config beyond having the binary in `$PATH`.
 
 - **xcyOS / Void:** `sudo xbps-install xwayland-satellite` (the xcyOS desktop pulls it in)
 - **Arch / Fedora:** the `xwayland-satellite` package
 - **Debian/Ubuntu:** not yet packaged — `cargo install --locked xwayland-satellite`
 
-If satellite isn't found at startup, xcywm logs a warning and continues without
+If satellite isn't found at startup, syndr logs a warning and continues without
 X11 support. You can override the binary path or disable the integration in
 [`config.reference.toml`](config.reference.toml) under `[xwayland]`.
 
 ## Configuration
 
-Config file: `~/.config/xcywm/config.toml` (respects `XDG_CONFIG_HOME`). Without one, xcywm reads the system file `xcywm/config.toml` from `$XDG_CONFIG_DIRS` (default `/etc/xdg/xcywm/config.toml`), which is where xcyOS ships its session defaults. Creating the user file takes over at once.
+Config file: `~/.config/syndr/config.toml` (respects `XDG_CONFIG_HOME`). Without one, syndr reads the system file `syndr/config.toml` from `$XDG_CONFIG_DIRS` (default `/etc/xdg/syndr/config.toml`), which is where xcyOS ships its session defaults. Creating the user file takes over at once.
 
 ```bash
-mkdir -p ~/.config/xcywm
-cp /etc/xcywm/config.reference.toml ~/.config/xcywm/config.toml
+mkdir -p ~/.config/syndr
+cp /etc/syndr/config.reference.toml ~/.config/syndr/config.toml
 ```
 
 Missing file uses built-in defaults. Partial configs merge with defaults —
 only specify what you want to change. Use `"none"` to unbind a default binding.
-Validate without starting: `xcywm --check-config`.
+Validate without starting: `syndr --check-config`.
 
 ```toml
 # Launch programs at startup
@@ -354,9 +354,9 @@ from [`config.reference.toml`](config.reference.toml).
 
 ## Shells and setups
 
-**On xcyOS** the session starts [xcyshell](https://github.com/xcyOS/xcyshell), which knows xcywm
+**On xcyOS** the session starts [yarro](https://github.com/xcyOS/yarro), which knows syndr
 natively. Other shells are optional choices in `xcy shell`: DankMaterialShell and Noctalia work on
-xcywm through `wlr-layer-shell`, and a classic Waybar + dunst + fuzzel setup is the fallback.
+syndr through `wlr-layer-shell`, and a classic Waybar + dunst + fuzzel setup is the fallback.
 
 **[`extras/`](extras/)** is a standalone starting point for other systems: a config, a
 [Quickshell](https://quickshell.org/) home dashboard pinned at the canvas origin, GLSL shader
@@ -368,7 +368,7 @@ wdisplays (outputs).
 
 ## Upstream and credits
 
-- [driftwm](https://github.com/malbiruk/driftwm) by Klim Kostiuk and contributors: the compositor xcywm is forked from (GPL-3.0-or-later).
+- [driftwm](https://github.com/malbiruk/driftwm) by Klim Kostiuk and contributors: the compositor syndr is forked from (GPL-3.0-or-later).
 - [smithay](https://github.com/Smithay/smithay), and ideas from [vxwm](https://codeberg.org/wh1tepearl/vxwm) and [niri](https://github.com/YaLTeR/niri), as upstream credits them.
 - Support the original author: see the [driftwm README](https://github.com/malbiruk/driftwm#readme).
 

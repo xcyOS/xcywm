@@ -10,7 +10,7 @@
 
 use smithay::desktop::Window;
 use smithay::utils::{Point, SERIAL_COUNTER};
-use xcywm::config::Action;
+use syndr::config::Action;
 
 use crate::state::StageWindow;
 

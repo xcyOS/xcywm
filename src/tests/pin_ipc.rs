@@ -5,8 +5,8 @@ use smithay::desktop::Window;
 use smithay::output::Output;
 use smithay::utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Size};
 
-use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
-use xcywm::stage::ElementId;
+use syndr::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
+use syndr::stage::ElementId;
 
 use crate::ipc::dispatch;
 use crate::ipc::protocol::{Reply, Request, Response, WindowSelector};
@@ -180,7 +180,7 @@ fn unpin_at_zoom_one_under_a_fractional_camera_leaves_the_next_move_unchased() {
     assert_ne!(after_move, before_move, "the move took effect");
     assert_eq!(
         after_move,
-        xcywm::canvas::rule_to_content(900, 700, size, chrome),
+        syndr::canvas::rule_to_content(900, 700, size, chrome),
         "the window sits at the move's destination"
     );
 }

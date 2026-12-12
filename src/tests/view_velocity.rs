@@ -15,7 +15,7 @@ use smithay::output::{Mode, Output};
 use smithay::utils::{Logical, Physical, Point, Rectangle, Scale, Size};
 use wayland_client::protocol::wl_shm::Format;
 
-use xcywm::config::{Action, Direction};
+use syndr::config::{Action, Direction};
 
 use crate::render::OutputRenderElements;
 use crate::state::output_state;

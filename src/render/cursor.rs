@@ -11,7 +11,7 @@ use smithay::utils::IsAlive;
 use smithay::utils::{Physical, Point, Scale};
 use smithay::wayland::compositor::with_states;
 
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
+use syndr::canvas::{CanvasPos, canvas_to_screen};
 
 use super::elements::OutputRenderElements;
 
@@ -20,7 +20,7 @@ use super::elements::OutputRenderElements;
 /// is locked. `alpha` dims the pointer cursor only, not a touch drag's icon.
 /// Returns `OutputRenderElements` — either xcursor memory buffers or client surface elements.
 pub fn build_cursor_elements(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     output: &Output,
     camera: Point<f64, smithay::utils::Logical>,
@@ -37,7 +37,7 @@ pub fn build_cursor_elements(
     elements
 }
 
-impl crate::state::XcyWm {
+impl crate::state::Syndr {
     /// Where a touch drag's icon goes on `output` in physical pixels; `None`
     /// off the finger's output.
     pub(crate) fn touch_drag_icon_at(
@@ -70,7 +70,7 @@ impl crate::state::XcyWm {
 
 /// The pointer cursor, and a pointer drag's icon at it.
 fn build_pointer_elements(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     camera: Point<f64, smithay::utils::Logical>,
     zoom: f64,
@@ -182,7 +182,7 @@ fn dnd_icon_elements(
 
 /// Build xcursor memory buffer elements for a named cursor icon.
 fn build_xcursor_elements(
-    state: &mut crate::state::XcyWm,
+    state: &mut crate::state::Syndr,
     renderer: &mut GlesRenderer,
     physical_pos: Point<f64, Physical>,
     name: &'static str,

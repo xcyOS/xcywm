@@ -39,7 +39,7 @@ s_near() {
     lo=$((S_ZOOM * 95 / 100)) hi=$((S_ZOOM * 105 / 100))
     next=${EPOCHREALTIME//[!0-9]/}
     while :; do
-        reading=$(xcywm msg zoom)
+        reading=$(syndr msg zoom)
         s_billionths "$reading"
         ((S_ZOOM < lo || S_ZOOM > hi)) || return 0
         now=${EPOCHREALTIME//[!0-9]/}
@@ -65,7 +65,7 @@ s_timed() {
     s_find rig-load- "$count"
     size=$(s_state | jq -r '.Ok.State.outputs[0].size | "\(.[0]) \(.[1])"')
     frames=$(s_windows rig-load-)
-    zc=$(xcywm msg zoom 0.001)
+    zc=$(syndr msg zoom 0.001)
     plan=$(awk -v size="$size" -v zc="$zc" '
         {
             l = $3 - $5 / 2; r = $3 + $5 / 2; b = $4 - $6 / 2; t = $4 + $6 / 2
@@ -98,14 +98,14 @@ s_timed() {
         ((t - next <= longest)) || longest=$((t - next))
         next=$t
         for ((i = 0; i < ${#route[@]}; i += 2)); do
-            xcywm msg camera -- "${route[i]}" "${route[i + 1]}" >/dev/null
+            syndr msg camera -- "${route[i]}" "${route[i + 1]}" >/dev/null
             next=$((next + pan))
             s_sleep_until "$next"
         done
-        xcywm msg zoom 1 >/dev/null
+        syndr msg zoom 1 >/dev/null
         next=$((next + hold))
         s_sleep_until "$next"
-        xcywm msg zoom 0.001 >/dev/null
+        syndr msg zoom 0.001 >/dev/null
         cycles=$((cycles + 1))
     done
     s_cost_end

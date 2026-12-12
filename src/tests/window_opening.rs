@@ -41,7 +41,7 @@ fn simple() {
     );
 }
 
-/// No outputs: opening a window must not panic. Whatever xcywm configures
+/// No outputs: opening a window must not panic. Whatever syndr configures
 /// with zero outputs is snapshotted as-is.
 #[test]
 fn no_output() {

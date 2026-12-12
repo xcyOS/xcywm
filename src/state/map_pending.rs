@@ -15,13 +15,13 @@ use smithay::wayland::compositor::with_states;
 use smithay::wayland::seat::WaylandFocus;
 use smithay::wayland::shell::xdg::ToplevelSurface;
 
-use xcywm::canvas::Chrome;
-use xcywm::config::{AppliedWindowRule, DecorationMode, WindowPlacement};
-use xcywm::window_ext::{WindowExt, decoration_mode_to_wire, set_tiled_states, unset_tiled_states};
+use syndr::canvas::Chrome;
+use syndr::config::{AppliedWindowRule, DecorationMode, WindowPlacement};
+use syndr::window_ext::{WindowExt, decoration_mode_to_wire, set_tiled_states, unset_tiled_states};
 
 use crate::decorations::{DecorationKey, WindowDecoration};
 use crate::state::{
-    AdoptOrigin, FocusTarget, NavZoom, StageWindow, SuspendedId, XcyWm, clamp_pin_frame,
+    AdoptOrigin, FocusTarget, NavZoom, StageWindow, SuspendedId, Syndr, clamp_pin_frame,
     output_logical_size, output_state,
 };
 use crate::surface_tree::focus_belongs_to_toplevel;
@@ -76,7 +76,7 @@ struct CanvasSpawn {
     behind_fullscreen: bool,
 }
 
-impl XcyWm {
+impl Syndr {
     /// Place a toplevel awaiting placement: adopt a relaunched stand-in's slot
     /// or pick its spawn position, and send the configure carrying its resolved
     /// rules. The [`MapPending`] entry goes back when this pass can't finish.
@@ -423,7 +423,7 @@ impl XcyWm {
         // frame, so that is what gets clamped — clamping the
         // content instead pushes an SSD title bar off the top.
         let frame_top_left =
-            xcywm::canvas::rule_to_screen_top_left(rx, ry, chrome.frame_size(size), out_size);
+            syndr::canvas::rule_to_screen_top_left(rx, ry, chrome.frame_size(size), out_size);
         let screen_pos =
             clamp_pin_frame(chrome.content_loc(frame_top_left), size, out_size, chrome);
         // Seed the Space loc to the canvas point this screen
@@ -433,8 +433,8 @@ impl XcyWm {
             let os = output_state(output);
             (os.camera, os.zoom)
         };
-        let canvas = xcywm::canvas::screen_to_canvas(
-            xcywm::canvas::ScreenPos(screen_pos.to_f64()),
+        let canvas = syndr::canvas::screen_to_canvas(
+            syndr::canvas::ScreenPos(screen_pos.to_f64()),
             camera,
             zoom,
         )
@@ -446,7 +446,7 @@ impl XcyWm {
         }
         self.stage.set_pin(
             window,
-            xcywm::stage::PinnedSite {
+            syndr::stage::PinnedSite {
                 output: output.name(),
                 screen_pos,
             },
@@ -470,7 +470,7 @@ impl XcyWm {
         let pos = if let Some(rule) = rule
             && let Some((x, y)) = rule.position
         {
-            let p = xcywm::canvas::rule_to_content(x, y, size, chrome);
+            let p = syndr::canvas::rule_to_content(x, y, size, chrome);
             (p.x, p.y)
         } else if let Some(parent_surface) = window.parent_surface()
             && let Some(parent_win) = self.window_for_surface(&parent_surface)

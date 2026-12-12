@@ -1,6 +1,6 @@
 """Touch drag-and-drop with a real toolkit app: gtk4-demo's drag-and-drop
 demo under WAYLAND_DEBUG, one finger on the emulated touchscreen, on the
-default bindings, whose three- to five-finger touch gestures make xcywm
+default bindings, whose three- to five-finger touch gestures make syndr
 hold a lone finger's down back for a moment before the app gets it."""
 
 import re

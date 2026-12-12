@@ -11,8 +11,8 @@
 use smithay::desktop::Window;
 use smithay::utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Size};
 use smithay::wayland::compositor::get_parent;
-use xcywm::config::{Action, Direction};
-use xcywm::stage::PinnedSite;
+use syndr::config::{Action, Direction};
+use syndr::stage::PinnedSite;
 
 use crate::decorations::DecorationHit;
 use crate::input::PinnedChrome;

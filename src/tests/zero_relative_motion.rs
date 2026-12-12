@@ -14,7 +14,7 @@ use smithay::desktop::Window;
 use smithay::utils::{Logical, Point};
 use wayland_client::protocol::wl_surface::WlSurface;
 
-use xcywm::config::{Action, BTN_LEFT, Direction};
+use syndr::config::{Action, BTN_LEFT, Direction};
 
 use crate::grabs::PanGrab;
 use crate::input::{PointerDevices, PointerGrabKind, PointerMotionKind};

@@ -1,4 +1,4 @@
-//! `XcyWm::refresh_pointer_focus` runs once per iteration from
+//! `Syndr::refresh_pointer_focus` runs once per iteration from
 //! `refresh_and_flush_clients`, so every fixture pump is a pull. Coverage
 //! scenarios: a popup or layer mapping under a stationary cursor, a
 //! compositor-side move shoving a neighbour or nudging a window. Contract
@@ -19,12 +19,12 @@ use smithay::input::pointer::{
 use smithay::utils::{Logical, Point, SERIAL_COUNTER};
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
 
-use xcywm::config::{Action, BTN_LEFT, Direction};
+use syndr::config::{Action, BTN_LEFT, Direction};
 
 use crate::input::PointerGrabKind;
 use crate::ipc::dispatch;
 use crate::ipc::protocol::{Request, Response, WindowSelector};
-use crate::state::{StageWindow, XcyWm};
+use crate::state::{StageWindow, Syndr};
 
 use super::client::ClientId;
 use super::input_backend::{
@@ -539,16 +539,16 @@ fn a_layer_surface_mapping_under_a_stationary_cursor_gets_enter_and_a_click_grab
 /// A `PointerGrab` that counts every `motion` it receives, standing in for
 /// any grab that supplies its own focus and does work in `motion`.
 struct CountingGrab {
-    start_data: GrabStartData<XcyWm>,
+    start_data: GrabStartData<Syndr>,
     motions: Arc<AtomicUsize>,
 }
 
-impl PointerGrab<XcyWm> for CountingGrab {
+impl PointerGrab<Syndr> for CountingGrab {
     fn motion(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
-        _focus: Option<(<XcyWm as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
+        _focus: Option<(<Syndr as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
         event: &MotionEvent,
     ) {
         self.motions.fetch_add(1, Ordering::SeqCst);
@@ -557,15 +557,15 @@ impl PointerGrab<XcyWm> for CountingGrab {
 
     fn button(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
         event: &ButtonEvent,
     ) {
         handle.button(data, event);
         handle.unset_grab(self, data, event.serial, event.time, true);
     }
 
-    fn unset(&mut self, _data: &mut XcyWm) {}
+    fn unset(&mut self, _data: &mut Syndr) {}
 
     crate::grabs::forward_pointer_grab_methods!();
 }

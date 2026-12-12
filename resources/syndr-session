@@ -1,13 +1,13 @@
 #!/bin/sh
-# xcywm-session — launched by display manager (e.g. GDM) instead of bare xcywm.
+# syndr-session — launched by display manager (e.g. GDM) instead of bare syndr.
 # Re-execs through a login shell to pick up /etc/profile, ~/.profile and PAM
-# env vars, then runs xcywm. On xcyOS and Void (runit) it runs xcywm directly
+# env vars, then runs syndr. On xcyOS and Void (runit) it runs syndr directly
 # inside a D-Bus session. Only when systemd is the running init and the user
-# units are installed (make install SYSTEMD=1) does it start xcywm as a user
+# units are installed (make install SYSTEMD=1) does it start syndr as a user
 # service for cgroup isolation and journald logging.
 
-if [ -z "$_XCYWM_WRAPPER" ]; then
-    export _XCYWM_WRAPPER=1
+if [ -z "$_SYNDR_WRAPPER" ]; then
+    export _SYNDR_WRAPPER=1
     exec "$SHELL" -l -c "$0 $@"
 fi
 
@@ -15,14 +15,14 @@ fi
 # installed: a stray systemctl binary on a runit system must not divert us.
 has_systemd=0
 if [ -d /run/systemd/system ] && hash systemctl >/dev/null 2>&1 &&
-    systemctl --user cat xcywm.service >/dev/null 2>&1; then
+    systemctl --user cat syndr.service >/dev/null 2>&1; then
     has_systemd=1
 fi
 
 if [ "$has_systemd" -eq 1 ]; then
     # Refuse to start a second session on top of an existing one.
-    if systemctl --user -q is-active xcywm.service; then
-        echo "A xcywm session is already running." >&2
+    if systemctl --user -q is-active syndr.service; then
+        echo "A syndr session is already running." >&2
         exit 1
     fi
 
@@ -36,13 +36,13 @@ if [ "$has_systemd" -eq 1 ]; then
         dbus-update-activation-environment --all
 
     # Run the compositor as a user service and wait for it to exit. BindsTo on
-    # xcywm.service brings graphical-session.target up automatically; logs land
-    # in the journal (journalctl --user -u xcywm.service).
-    systemctl --user --wait start xcywm.service
+    # syndr.service brings graphical-session.target up automatically; logs land
+    # in the journal (journalctl --user -u syndr.service).
+    systemctl --user --wait start syndr.service
 
     # Force-stop graphical-session{,-pre}.target via the shutdown target so any
     # services with PartOf=graphical-session.target are torn down cleanly.
-    systemctl --user start --job-mode=replace-irreversibly xcywm-shutdown.target
+    systemctl --user start --job-mode=replace-irreversibly syndr-shutdown.target
 
     systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP
 else
@@ -51,7 +51,7 @@ else
     # login-shell re-exec above. Without a session bus from the login
     # manager, start one so portals, notifications and the shell can talk.
     if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && hash dbus-run-session 2>/dev/null; then
-        exec dbus-run-session xcywm --backend udev
+        exec dbus-run-session syndr --backend udev
     fi
-    exec xcywm --backend udev
+    exec syndr --backend udev
 fi

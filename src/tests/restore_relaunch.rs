@@ -6,10 +6,10 @@ use std::time::{Duration, Instant};
 
 use smithay::desktop::Window;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER};
-use xcywm::config::{Action, Config, RestoreWindows};
-use xcywm::session::{self, Origin, SessionEntry, SessionEnvelope};
-use xcywm::stage::ElementId;
-use xcywm::window_ext::WindowExt;
+use syndr::config::{Action, Config, RestoreWindows};
+use syndr::session::{self, Origin, SessionEntry, SessionEnvelope};
+use syndr::stage::ElementId;
+use syndr::window_ext::WindowExt;
 
 use crate::state::{FocusTarget, SuspendedId};
 

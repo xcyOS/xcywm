@@ -1,26 +1,26 @@
-use crate::XcyWm;
+use crate::Syndr;
 use smithay::{
     input::pointer::{ButtonEvent, GrabStartData, MotionEvent, PointerGrab, PointerInnerHandle},
     utils::{Logical, Point},
 };
-use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_space_focus_loc};
+use syndr::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_space_focus_loc};
 
 /// Click grab for screen-space targets (wlr layers, pinned windows):
 /// recomputes the canvas-adjusted focus location on every motion so the client
 /// sees screen-space coords at any zoom, where the default click grab would
 /// freeze the offset captured at press.
 pub struct ScreenSpaceClickGrab {
-    pub start_data: GrabStartData<XcyWm>,
+    pub start_data: GrabStartData<Syndr>,
     pub screen_loc: Point<f64, Logical>,
 }
 
-impl PointerGrab<XcyWm> for ScreenSpaceClickGrab {
+impl PointerGrab<Syndr> for ScreenSpaceClickGrab {
     fn motion(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
         _focus: Option<(
-            <XcyWm as smithay::input::SeatHandler>::PointerFocus,
+            <Syndr as smithay::input::SeatHandler>::PointerFocus,
             Point<f64, Logical>,
         )>,
         event: &MotionEvent,
@@ -43,8 +43,8 @@ impl PointerGrab<XcyWm> for ScreenSpaceClickGrab {
 
     fn button(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
         event: &ButtonEvent,
     ) {
         handle.button(data, event);
@@ -53,7 +53,7 @@ impl PointerGrab<XcyWm> for ScreenSpaceClickGrab {
         }
     }
 
-    fn unset(&mut self, _data: &mut XcyWm) {}
+    fn unset(&mut self, _data: &mut Syndr) {}
 
     forward_pointer_grab_methods!();
 }

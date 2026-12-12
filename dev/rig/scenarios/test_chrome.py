@@ -1,4 +1,4 @@
-"""Resizing by the frame: xcywm's invisible border around a server-decorated
+"""Resizing by the frame: syndr's invisible border around a server-decorated
 window at zoom 1 and zoomed out, a client-decorated window's own edge, and a
 pinned window."""
 

@@ -7,7 +7,7 @@
 //! state and materializes it back into suspended windows lives in the bin crate
 //! (`state/session_store.rs`).
 //!
-//! Path: `$XDG_STATE_HOME/xcywm/session.json` (`~/.local/state/xcywm/`).
+//! Path: `$XDG_STATE_HOME/syndr/session.json` (`~/.local/state/syndr/`).
 //! Distinct from the runtime tmpfs state file, which is wiped on logout.
 
 use std::path::{Path, PathBuf};
@@ -111,14 +111,14 @@ impl SessionEnvelope {
     }
 }
 
-/// `$XDG_STATE_HOME/xcywm/session.json`, falling back to
-/// `$HOME/.local/state/xcywm/session.json`. `None` when neither is set.
+/// `$XDG_STATE_HOME/syndr/session.json`, falling back to
+/// `$HOME/.local/state/syndr/session.json`. `None` when neither is set.
 pub fn default_session_path() -> Option<PathBuf> {
     let state_home = std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))?;
-    Some(state_home.join("xcywm").join("session.json"))
+    Some(state_home.join("syndr").join("session.json"))
 }
 
 /// Read and parse the session file. An unparseable file (or a version outside
@@ -243,7 +243,7 @@ mod tests {
             static COUNTER: AtomicUsize = AtomicUsize::new(0);
             let n = COUNTER.fetch_add(1, Ordering::Relaxed);
             let path =
-                std::env::temp_dir().join(format!("xcywm-session-test-{}-{n}", std::process::id()));
+                std::env::temp_dir().join(format!("syndr-session-test-{}-{n}", std::process::id()));
             std::fs::create_dir_all(&path).unwrap();
             Self { path }
         }

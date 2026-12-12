@@ -1,4 +1,4 @@
-"""A held button is kept back until xcywm knows whether it is a click or a
+"""A held button is kept back until syndr knows whether it is a click or a
 drag. These follow the bare middle button bound to pan-viewport through the
 cases where that decision meets something else: a real paste, a second
 button, fullscreen, a binding, a window behind, a zoomed-out view."""

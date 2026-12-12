@@ -10,10 +10,10 @@
 
 use smithay::desktop::Window;
 use smithay::utils::{Logical, Point};
-use xcywm::config::{BTN_LEFT, BTN_RIGHT};
+use syndr::config::{BTN_LEFT, BTN_RIGHT};
 
 use crate::grabs::{MoveGrab, PanGrab, ResizeGrab};
-use crate::state::{StageWindow, XcyWm};
+use crate::state::{StageWindow, Syndr};
 
 use super::client::ClientId;
 use super::input_backend::{
@@ -151,7 +151,7 @@ fn center_of(f: &mut Fixture, window: &Window) -> Point<f64, Logical> {
     ))
 }
 
-fn grab_is<G: smithay::input::pointer::PointerGrab<XcyWm>>(f: &mut Fixture) -> bool {
+fn grab_is<G: smithay::input::pointer::PointerGrab<Syndr>>(f: &mut Fixture) -> bool {
     f.state()
         .seat
         .get_pointer()

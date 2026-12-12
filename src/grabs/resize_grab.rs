@@ -18,9 +18,9 @@ use smithay::{
 
 use smithay::input::pointer::CursorImageStatus;
 
-use crate::state::{ClusterMember, ClusterResizeSnapshot, StageWindow, XcyWm, output_state};
-use xcywm::canvas::{self, CanvasPos, Chrome, canvas_to_screen};
-use xcywm::layout::snap::{SnapState, snap_resize_edges};
+use crate::state::{ClusterMember, ClusterResizeSnapshot, StageWindow, Syndr, output_state};
+use syndr::canvas::{self, CanvasPos, Chrome, canvas_to_screen};
+use syndr::layout::snap::{SnapState, snap_resize_edges};
 
 /// Smallest a suspended window's *visible frame* may be resized to — keeps the
 /// chrome usable. Folded into the stand-in arm's `SizeConstraints` min so the
@@ -138,7 +138,7 @@ pub fn locked_ratio_for(window: &Window, initial_window_size: Size<i32, Logical>
     let surface = window.wl_surface()?;
     if initial_window_size.w > 0
         && initial_window_size.h > 0
-        && xcywm::config::applied_rule(&surface).is_some_and(|r| r.preserve_aspect_ratio)
+        && syndr::config::applied_rule(&surface).is_some_and(|r| r.preserve_aspect_ratio)
     {
         Some(initial_window_size.w as f64 / initial_window_size.h as f64)
     } else {
@@ -175,7 +175,7 @@ pub enum ResizeState {
 }
 
 pub struct ResizeGrab {
-    start_data: GrabStartData<XcyWm>,
+    start_data: GrabStartData<Syndr>,
     /// The resized element as a `Send`-safe handle (a grab must be `Send`, so it
     /// can't hold a `StageWindow`/`Rc`). Re-resolved to a live `StageWindow`
     /// each motion tick; a failed resolve (client died, or a stand-in dismissed
@@ -215,7 +215,7 @@ pub struct ResizeGrab {
     /// `MoveGrab`; [`Self::new_touch`] seeds `start_data` and the screen anchor
     /// from the touch point, so the pointer and touch paths share one resize
     /// core.
-    touch_start: Option<TouchGrabStartData<XcyWm>>,
+    touch_start: Option<TouchGrabStartData<Syndr>>,
     /// Fingers down for a touch resize; the grab unsets when this reaches zero,
     /// so a stray finger doesn't leak out of grab routing.
     touch_slots: usize,
@@ -255,12 +255,12 @@ pub fn has_right(edges: xdg_toplevel::ResizeEdge) -> bool {
     edges as u32 & 8 != 0
 }
 
-impl PointerGrab<XcyWm> for ResizeGrab {
+impl PointerGrab<Syndr> for ResizeGrab {
     fn motion(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
-        _focus: Option<(<XcyWm as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
+        _focus: Option<(<Syndr as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
         event: &MotionEvent,
     ) {
         // Resolved before the pinned branch so a dead pinned client stops
@@ -336,8 +336,8 @@ impl PointerGrab<XcyWm> for ResizeGrab {
 
     fn button(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
         event: &ButtonEvent,
     ) {
         handle.button(data, event);
@@ -346,7 +346,7 @@ impl PointerGrab<XcyWm> for ResizeGrab {
         }
     }
 
-    fn unset(&mut self, data: &mut XcyWm) {
+    fn unset(&mut self, data: &mut Syndr) {
         match &self.target {
             // A client resize arms the commit-time reposition via
             // `WaitingForLastCommit`; a stand-in has no client to configure, so
@@ -443,7 +443,7 @@ impl ResizeGrab {
     /// has no client to read them from (see [`MIN_SUSPENDED_SIZE`]).
     #[allow(clippy::too_many_arguments)]
     pub fn new(
-        start_data: GrabStartData<XcyWm>,
+        start_data: GrabStartData<Syndr>,
         target: impl Into<ClusterMember>,
         edges: xdg_toplevel::ResizeEdge,
         initial_window_location: Point<i32, Logical>,
@@ -481,7 +481,7 @@ impl ResizeGrab {
     /// start, chosen by where the fingers landed.
     #[allow(clippy::too_many_arguments)]
     pub fn new_touch(
-        touch_start: TouchGrabStartData<XcyWm>,
+        touch_start: TouchGrabStartData<Syndr>,
         target: impl Into<ClusterMember>,
         edges: xdg_toplevel::ResizeEdge,
         initial_window_location: Point<i32, Logical>,
@@ -595,7 +595,7 @@ impl ResizeGrab {
     /// passes the element resolved for this tick.
     fn apply_resize(
         &mut self,
-        data: &mut XcyWm,
+        data: &mut Syndr,
         element: &StageWindow,
         location: Point<f64, Logical>,
     ) {
@@ -745,12 +745,12 @@ impl ResizeGrab {
     }
 }
 
-impl TouchGrab<XcyWm> for ResizeGrab {
+impl TouchGrab<Syndr> for ResizeGrab {
     fn down(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
-        _focus: Option<(<XcyWm as SeatHandler>::TouchFocus, Point<f64, Logical>)>,
+        data: &mut Syndr,
+        handle: &mut TouchInnerHandle<'_, Syndr>,
+        _focus: Option<(<Syndr as SeatHandler>::TouchFocus, Point<f64, Logical>)>,
         event: &DownEvent,
     ) {
         // Extra fingers during a touch resize are ignored — single-window only.
@@ -758,7 +758,7 @@ impl TouchGrab<XcyWm> for ResizeGrab {
         handle.down(data, None, event);
     }
 
-    fn up(&mut self, data: &mut XcyWm, handle: &mut TouchInnerHandle<'_, XcyWm>, event: &UpEvent) {
+    fn up(&mut self, data: &mut Syndr, handle: &mut TouchInnerHandle<'_, Syndr>, event: &UpEvent) {
         handle.up(data, event);
         self.touch_slots = self.touch_slots.saturating_sub(1);
         // Keep the grab alive until every finger lifts so stray fingers don't
@@ -770,9 +770,9 @@ impl TouchGrab<XcyWm> for ResizeGrab {
 
     fn motion(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
-        _focus: Option<(<XcyWm as SeatHandler>::TouchFocus, Point<f64, Logical>)>,
+        data: &mut Syndr,
+        handle: &mut TouchInnerHandle<'_, Syndr>,
+        _focus: Option<(<Syndr as SeatHandler>::TouchFocus, Point<f64, Logical>)>,
         event: &TouchMotionEvent,
     ) {
         if event.slot != self.touch_start.as_ref().expect("touch resize grab").slot {
@@ -806,19 +806,19 @@ impl TouchGrab<XcyWm> for ResizeGrab {
         handle.motion(data, None, event);
     }
 
-    fn frame(&mut self, data: &mut XcyWm, handle: &mut TouchInnerHandle<'_, XcyWm>) {
+    fn frame(&mut self, data: &mut Syndr, handle: &mut TouchInnerHandle<'_, Syndr>) {
         handle.frame(data);
     }
 
-    fn cancel(&mut self, data: &mut XcyWm, handle: &mut TouchInnerHandle<'_, XcyWm>) {
+    fn cancel(&mut self, data: &mut Syndr, handle: &mut TouchInnerHandle<'_, Syndr>) {
         handle.cancel(data);
         handle.unset_grab(self, data);
     }
 
     fn shape(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut TouchInnerHandle<'_, Syndr>,
         event: &ShapeEvent,
     ) {
         handle.shape(data, event);
@@ -826,18 +826,18 @@ impl TouchGrab<XcyWm> for ResizeGrab {
 
     fn orientation(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut TouchInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut TouchInnerHandle<'_, Syndr>,
         event: &OrientationEvent,
     ) {
         handle.orientation(data, event);
     }
 
-    fn start_data(&self) -> &TouchGrabStartData<XcyWm> {
+    fn start_data(&self) -> &TouchGrabStartData<Syndr> {
         self.touch_start.as_ref().expect("touch resize grab")
     }
 
-    fn unset(&mut self, data: &mut XcyWm) {
+    fn unset(&mut self, data: &mut Syndr) {
         // Touch never set the grab cursor (it's hidden during touch), so don't
         // reset `cursor_status` — that field is client-owned and clobbering it
         // would lose the app's shape when the pointer next reappears.

@@ -12,8 +12,8 @@ use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
 use std::rc::Rc;
 
 use crate::decorations::{DecorationHit, DecorationKey};
-use crate::state::{FocusTarget, PickTarget, StageWindow, SuspendedWindow, XcyWm};
-use xcywm::canvas::{CanvasPos, ScreenPos, screen_space_focus_loc};
+use crate::state::{FocusTarget, PickTarget, StageWindow, SuspendedWindow, Syndr};
+use syndr::canvas::{CanvasPos, ScreenPos, screen_space_focus_loc};
 
 /// What a decoration hit-test landed on: a live client window, or a suspended
 /// window (routed through the same decoration channel — see the suspended hit
@@ -46,7 +46,7 @@ pub(crate) enum PinnedChrome {
     Miss,
 }
 
-impl XcyWm {
+impl Syndr {
     /// Whether any suspended stand-in is on the stage — gates the per-motion
     /// `decoration_under` scans so a canvas with no stand-ins pays nothing.
     fn any_suspended(&self) -> bool {
@@ -353,7 +353,7 @@ impl XcyWm {
         widget_filter: Option<bool>,
     ) -> Option<(FocusTarget, Point<f64, smithay::utils::Logical>)> {
         let bar_height = self.config.decorations.title_bar_height;
-        let border_width = xcywm::config::DecorationConfig::RESIZE_BORDER_WIDTH;
+        let border_width = syndr::config::DecorationConfig::RESIZE_BORDER_WIDTH;
         let active_output = self.active_output();
 
         for entry in self.stage.entries().rev() {
@@ -378,7 +378,7 @@ impl XcyWm {
             if self.root_hidden_by_deferred_adopt(&wl_surface) {
                 continue;
             }
-            let rule = xcywm::config::applied_rule(&wl_surface);
+            let rule = syndr::config::applied_rule(&wl_surface);
             if let Some(want_widget) = widget_filter {
                 let is_widget = rule.as_ref().is_some_and(|r| r.is_widget());
                 if is_widget != want_widget {
@@ -466,7 +466,7 @@ impl XcyWm {
     ) -> Option<(FocusTarget, Point<f64, smithay::utils::Logical>)> {
         let output_name = self.pinned_hit_output()?;
         let bar_height = self.config.decorations.title_bar_height;
-        let border_width = xcywm::config::DecorationConfig::RESIZE_BORDER_WIDTH;
+        let border_width = syndr::config::DecorationConfig::RESIZE_BORDER_WIDTH;
 
         for window in self.stage.windows().rev().filter_map(|w| w.client()) {
             let Some(wl_surface) = window.wl_surface() else {
@@ -520,7 +520,7 @@ impl XcyWm {
                     return None;
                 }
             } else {
-                let immovable = xcywm::config::applied_rule(&wl_surface)
+                let immovable = syndr::config::applied_rule(&wl_surface)
                     .is_some_and(|r| r.widget_is_immovable());
                 if !immovable
                     && crate::decorations::resize_edge_at(
@@ -566,7 +566,7 @@ impl XcyWm {
             return PinnedChrome::Miss;
         };
         let bar_height = self.config.decorations.title_bar_height;
-        let border_width = xcywm::config::DecorationConfig::RESIZE_BORDER_WIDTH;
+        let border_width = syndr::config::DecorationConfig::RESIZE_BORDER_WIDTH;
 
         for window in self.stage.windows().rev().filter_map(|w| w.client()) {
             let Some(wl_surface) = window.wl_surface() else {
@@ -618,7 +618,7 @@ impl XcyWm {
                     return PinnedChrome::Hit(window.clone(), DecorationHit::ResizeBorder(edge));
                 }
             } else {
-                let immovable = xcywm::config::applied_rule(&wl_surface)
+                let immovable = syndr::config::applied_rule(&wl_surface)
                     .is_some_and(|r| r.widget_is_immovable());
                 if self.config.resize_on_border
                     && !immovable
@@ -776,7 +776,7 @@ impl XcyWm {
         pos: Point<f64, Logical>,
     ) -> Option<DecorationHit> {
         let wl_surface = window.wl_surface()?;
-        let border_width = xcywm::config::DecorationConfig::RESIZE_BORDER_WIDTH;
+        let border_width = syndr::config::DecorationConfig::RESIZE_BORDER_WIDTH;
         let size = window.geometry().size;
 
         if self
@@ -793,7 +793,7 @@ impl XcyWm {
         // point actually in the margin — the walks that call this visit every
         // window on every pointer motion.
         let edge = crate::decorations::resize_edge_at(pos, loc, size, 0, border_width)?;
-        if xcywm::config::applied_rule(&wl_surface).is_some_and(|r| r.widget_is_immovable())
+        if syndr::config::applied_rule(&wl_surface).is_some_and(|r| r.widget_is_immovable())
             || self.is_window_fullscreen(window)
         {
             return None;
@@ -812,7 +812,7 @@ impl XcyWm {
     /// the answer is the same whichever of the two the pointer is really over.
     pub(super) fn resize_margin_under(&self, pos: Point<f64, Logical>) -> bool {
         let active = self.active_output();
-        let border_width = xcywm::config::DecorationConfig::RESIZE_BORDER_WIDTH;
+        let border_width = syndr::config::DecorationConfig::RESIZE_BORDER_WIDTH;
 
         self.stage.entries().any(|entry| match entry.window {
             StageWindow::Suspended(s) => crate::decorations::resize_edge_at(
@@ -883,7 +883,7 @@ impl XcyWm {
         // under it, so the bar band and close button sit at the same offsets as
         // an SSD-origin stand-in's.
         let bar = self.config.decorations.title_bar_height;
-        let border_width = xcywm::config::DecorationConfig::RESIZE_BORDER_WIDTH;
+        let border_width = syndr::config::DecorationConfig::RESIZE_BORDER_WIDTH;
 
         if crate::decorations::close_button_contains(pos, loc, size.w, bar) {
             return Some(DecorationHit::CloseButton);

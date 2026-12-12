@@ -8,10 +8,10 @@ use std::time::{Duration, Instant};
 
 use smithay::reexports::wayland_server::Resource;
 use smithay::utils::{Point, SERIAL_COUNTER, Size};
-use xcywm::config::{Action, Config};
-use xcywm::desktop_entry::{AppIdentity, DesktopEntryCache};
-use xcywm::layout::snap::SnapRect;
-use xcywm::window_ext::WindowExt;
+use syndr::config::{Action, Config};
+use syndr::desktop_entry::{AppIdentity, DesktopEntryCache};
+use syndr::layout::snap::SnapRect;
+use syndr::window_ext::WindowExt;
 
 use crate::ipc::protocol::{Request, Response, WindowSelector};
 use crate::state::{RelaunchCommand, StageWindow, SuspendedId};
@@ -853,7 +853,7 @@ fn suspend_on_close_compositor_closes_do_not_convert() {
     }
     // Taskbar (foreign-toplevel) close.
     {
-        use xcywm::protocols::foreign_toplevel::ForeignToplevelHandler;
+        use syndr::protocols::foreign_toplevel::ForeignToplevelHandler;
         let tmp = TempDir::new();
         let mut f = Fixture::with_config(config_with("[session]\nsuspend_on_close = true"));
         f.add_output(1, (1920, 1080));
@@ -1245,10 +1245,10 @@ fn suspend_clears_fill_state_through_adoption() {
     let output = f.state().active_output().expect("output").name();
     f.state().stage.set_fill(
         &target,
-        xcywm::stage::FillSaved {
+        syndr::stage::FillSaved {
             pre_fill_position: Point::from((10, 10)),
             pre_fill_size: Size::from((100, 100)),
-            viewport_bounds: xcywm::layout::snap::SnapRect {
+            viewport_bounds: syndr::layout::snap::SnapRect {
                 x_low: 0.0,
                 x_high: 1920.0,
                 y_low: 0.0,

@@ -6,13 +6,13 @@ use smithay::{
     utils::SERIAL_COUNTER,
 };
 
-use xcywm::config::{BindingContext, GestureConfigEntry, GestureTrigger, ThresholdAction};
+use syndr::config::{BindingContext, GestureConfigEntry, GestureTrigger, ThresholdAction};
 
-use crate::state::XcyWm;
+use crate::state::Syndr;
 
 use super::GestureState;
 
-impl XcyWm {
+impl Syndr {
     pub fn on_gesture_hold_begin<I: InputBackend>(&mut self, event: I::GestureHoldBeginEvent) {
         let fingers = event.fingers();
         let time = Event::time_msec(&event);

@@ -7,8 +7,8 @@ use smithay::{
     utils::{Logical, Point, SERIAL_COUNTER},
 };
 
-use crate::state::{XcyWm, output_logical_size, output_state};
-use xcywm::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
+use crate::state::{Syndr, output_logical_size, output_state};
+use syndr::canvas::{CanvasPos, ScreenPos, canvas_to_screen, screen_to_canvas};
 
 /// Max squared screen-pixel distance for a press-release to count as a
 /// "click" (deselect) rather than a "drag" (pan). 5px → 25.
@@ -22,7 +22,7 @@ const WARP_NOISE: f64 = 1e-6;
 /// Super+left-click or left-click on empty canvas; accumulates momentum so
 /// the viewport coasts on release.
 pub struct PanGrab {
-    pub start_data: GrabStartData<XcyWm>,
+    pub start_data: GrabStartData<Syndr>,
     pub last_screen_pos: Point<f64, Logical>,
     /// Position at grab start — compared on release to decide click vs drag.
     pub start_screen_pos: Point<f64, Logical>,
@@ -36,12 +36,12 @@ pub struct PanGrab {
     pub last_clamped_location: Point<f64, Logical>,
 }
 
-impl PointerGrab<XcyWm> for PanGrab {
+impl PointerGrab<Syndr> for PanGrab {
     fn motion(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
-        _focus: Option<(<XcyWm as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
+        _focus: Option<(<Syndr as SeatHandler>::PointerFocus, Point<f64, Logical>)>,
         event: &MotionEvent,
     ) {
         // If input routing crossed to another output mid-pan, event.location is
@@ -122,8 +122,8 @@ impl PointerGrab<XcyWm> for PanGrab {
 
     fn button(
         &mut self,
-        data: &mut XcyWm,
-        handle: &mut PointerInnerHandle<'_, XcyWm>,
+        data: &mut Syndr,
+        handle: &mut PointerInnerHandle<'_, Syndr>,
         event: &ButtonEvent,
     ) {
         handle.button(data, event);
@@ -146,7 +146,7 @@ impl PointerGrab<XcyWm> for PanGrab {
     /// A release has already cleared the flag and launched its fling. Any other
     /// end (another grab taking over, an unplug) finds it set, which would hold
     /// every later fling on this output back, so the pan stops where it is.
-    fn unset(&mut self, _data: &mut XcyWm) {
+    fn unset(&mut self, _data: &mut Syndr) {
         let mut os = output_state(&self.output);
         if os.panning {
             os.panning = false;

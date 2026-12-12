@@ -12,8 +12,8 @@
 //! grab at all: its menu is dismissed and the seat is left alone.
 
 use smithay::utils::{Logical, Point};
+use syndr::config::{BTN_LEFT, BTN_RIGHT};
 use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
-use xcywm::config::{BTN_LEFT, BTN_RIGHT};
 
 use super::client::{ClientId, LayerConfigureProps, TouchEvent};
 use super::input_backend::{
@@ -706,7 +706,7 @@ fn a_popup_grab_refused_on_its_initial_commit_still_dismisses_the_menu() {
     assert_a_clobbering_popup_grab_is_refused(request_layer_popup_grab);
 }
 
-/// The root of the popup grab xcywm holds, if any.
+/// The root of the popup grab syndr holds, if any.
 fn popup_grab_root(
     f: &mut Fixture,
 ) -> Option<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface> {

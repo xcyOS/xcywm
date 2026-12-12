@@ -1,5 +1,5 @@
-//! The input entry points, [`XcyWm::process_input_batch`] for the hardware
-//! backend's libinput drains and [`XcyWm::process_input_event`] for single
+//! The input entry points, [`Syndr::process_input_batch`] for the hardware
+//! backend's libinput drains and [`Syndr::process_input_event`] for single
 //! events, and the helpers shared across input files and with the rest of the
 //! crate. Each device and concern has its own module; a helper only one of
 //! them uses belongs there, not here.
@@ -32,8 +32,8 @@ use smithay::{
 
 use smithay::wayland::seat::WaylandFocus;
 
-use crate::state::{StageWindow, XcyWm};
-use xcywm::protocols::output_power::OutputPowerHandler;
+use crate::state::{StageWindow, Syndr};
+use syndr::protocols::output_power::OutputPowerHandler;
 
 /// Milliseconds on the clock libinput stamps its events with, for the motions
 /// the compositor synthesises: a client that differences motion times must
@@ -93,7 +93,7 @@ where
 /// be called from inside a `with_states` closure on the same surface — that
 /// mutex is not re-entrant.
 pub(crate) fn window_origin_for_surface(
-    state: &XcyWm,
+    state: &Syndr,
     surface: &smithay::reexports::wayland_server::protocol::wl_surface::WlSurface,
 ) -> Option<Point<f64, smithay::utils::Logical>> {
     let window = state.window_for_surface_root(surface)?;
@@ -149,7 +149,7 @@ pub(crate) fn is_interaction_tail<I: InputBackend>(event: &InputEvent<I>) -> boo
     }
 }
 
-impl XcyWm {
+impl Syndr {
     pub(crate) fn wake_dpms_off_outputs(&mut self) {
         if self.dpms_off_outputs.is_empty() {
             return;

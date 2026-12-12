@@ -1,4 +1,4 @@
-//! `xcywm msg zoom` / `xcywm msg camera` setters: on a fullscreen output
+//! `syndr msg zoom` / `syndr msg camera` setters: on a fullscreen output
 //! they must exit fullscreen before applying, not arm a target the per-tick
 //! fullscreen disarm silently drops, and during a flight they must land rather
 //! than be steered away by it. The disarm and the camera/zoom locks it backs up

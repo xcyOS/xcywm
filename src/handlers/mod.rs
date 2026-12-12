@@ -4,7 +4,7 @@ pub mod layer_shell;
 pub mod xdg_shell;
 
 use crate::decorations::DecorationKey;
-use crate::state::{FocusIntent, FocusTarget, XcyWm};
+use crate::state::{FocusIntent, FocusTarget, Syndr};
 use smithay::wayland::seat::WaylandFocus;
 use smithay::{
     backend::renderer::ImportDma,
@@ -52,11 +52,11 @@ use smithay::{
         },
     },
 };
-use xcywm::window_ext::WindowExt;
+use syndr::window_ext::WindowExt;
 
-smithay::delegate_dispatch2!(XcyWm);
+smithay::delegate_dispatch2!(Syndr);
 
-impl SeatHandler for XcyWm {
+impl SeatHandler for Syndr {
     type KeyboardFocus = FocusTarget;
     type PointerFocus = FocusTarget;
     type TouchFocus = FocusTarget;
@@ -132,17 +132,17 @@ impl SeatHandler for XcyWm {
     }
 }
 
-impl SelectionHandler for XcyWm {
+impl SelectionHandler for Syndr {
     type SelectionUserData = ();
 }
 
-impl DataDeviceHandler for XcyWm {
+impl DataDeviceHandler for Syndr {
     fn data_device_state(&mut self) -> &mut DataDeviceState {
         &mut self.data_device_state
     }
 }
 
-impl WaylandDndGrabHandler for XcyWm {
+impl WaylandDndGrabHandler for Syndr {
     fn dnd_requested<S: dnd::Source>(
         &mut self,
         source: S,
@@ -194,7 +194,7 @@ impl WaylandDndGrabHandler for XcyWm {
         });
     }
 }
-impl dnd::DndGrabHandler for XcyWm {
+impl dnd::DndGrabHandler for Syndr {
     fn dropped(
         &mut self,
         _target: Option<dnd::DndTarget<'_, Self>>,
@@ -210,9 +210,9 @@ impl dnd::DndGrabHandler for XcyWm {
     }
 }
 
-impl OutputHandler for XcyWm {}
+impl OutputHandler for Syndr {}
 
-impl TabletSeatHandler for XcyWm {
+impl TabletSeatHandler for Syndr {
     type ToolFocus = FocusTarget;
 
     fn tablet_tool_image(
@@ -230,7 +230,7 @@ impl TabletSeatHandler for XcyWm {
     }
 }
 
-impl DmabufHandler for XcyWm {
+impl DmabufHandler for Syndr {
     fn dmabuf_state(&mut self) -> &mut DmabufState {
         &mut self.dmabuf_state
     }
@@ -246,14 +246,14 @@ impl DmabufHandler for XcyWm {
             return;
         };
         if backend.renderer().import_dmabuf(&dmabuf, None).is_ok() {
-            let _ = notifier.successful::<XcyWm>();
+            let _ = notifier.successful::<Syndr>();
         } else {
             notifier.failed();
         }
     }
 }
 
-impl FractionalScaleHandler for XcyWm {
+impl FractionalScaleHandler for Syndr {
     fn new_fractional_scale(&mut self, surface: WlSurface) {
         let scale = self
             .active_output()
@@ -301,7 +301,7 @@ fn prune_activation_tokens(state: &mut XdgActivationState) {
     }
 }
 
-impl XdgActivationHandler for XcyWm {
+impl XdgActivationHandler for Syndr {
     fn activation_state(&mut self) -> &mut XdgActivationState {
         &mut self.xdg_activation_state
     }
@@ -405,25 +405,25 @@ impl XdgActivationHandler for XcyWm {
     }
 }
 
-impl PrimarySelectionHandler for XcyWm {
+impl PrimarySelectionHandler for Syndr {
     fn primary_selection_state(&mut self) -> &mut PrimarySelectionState {
         &mut self.primary_selection_state
     }
 }
 
-impl DataControlHandler for XcyWm {
+impl DataControlHandler for Syndr {
     fn data_control_state(&mut self) -> &mut DataControlState {
         &mut self.data_control_state
     }
 }
 
-impl ExtDataControlHandler for XcyWm {
+impl ExtDataControlHandler for Syndr {
     fn data_control_state(&mut self) -> &mut ExtDataControlState {
         &mut self.ext_data_control_state
     }
 }
 
-impl PointerConstraintsHandler for XcyWm {
+impl PointerConstraintsHandler for Syndr {
     fn new_constraint(&mut self, surface: &WlSurface, pointer: &PointerHandle<Self>) {
         // Constraints arm against pointer focus, so a re-created oneshot
         // constraint needs it current — but only when it is actually stale. The
@@ -481,7 +481,7 @@ impl PointerConstraintsHandler for XcyWm {
     }
 }
 
-impl KeyboardShortcutsInhibitHandler for XcyWm {
+impl KeyboardShortcutsInhibitHandler for Syndr {
     fn keyboard_shortcuts_inhibit_state(
         &mut self,
     ) -> &mut smithay::wayland::keyboard_shortcuts_inhibit::KeyboardShortcutsInhibitState {
@@ -507,7 +507,7 @@ impl KeyboardShortcutsInhibitHandler for XcyWm {
     fn inhibitor_destroyed(&mut self, _inhibitor: KeyboardShortcutsInhibitor) {}
 }
 
-impl SecurityContextHandler for XcyWm {
+impl SecurityContextHandler for Syndr {
     fn context_created(&mut self, source: SecurityContextListenerSource, context: SecurityContext) {
         let result = self
             .loop_handle
@@ -529,10 +529,10 @@ impl SecurityContextHandler for XcyWm {
 
 // Replaces smithay's virtual-keyboard delegate so OSK key presses run through
 // compositor bindings first (see `protocols::virtual_keyboard`).
-impl xcywm::protocols::virtual_keyboard::VirtualKeyboardBindingHandler for XcyWm {
+impl syndr::protocols::virtual_keyboard::VirtualKeyboardBindingHandler for Syndr {
     fn virtual_keyboard_bindings(
         &mut self,
-    ) -> &mut xcywm::protocols::virtual_keyboard::VirtualKeyboardBindings {
+    ) -> &mut syndr::protocols::virtual_keyboard::VirtualKeyboardBindings {
         &mut self.virtual_kb_bindings
     }
 
@@ -567,7 +567,7 @@ impl xcywm::protocols::virtual_keyboard::VirtualKeyboardBindingHandler for XcyWm
     }
 }
 
-impl InputMethodHandler for XcyWm {
+impl InputMethodHandler for Syndr {
     fn new_popup(&mut self, surface: PopupSurface) {
         if let Err(err) = self
             .popups
@@ -598,7 +598,7 @@ impl InputMethodHandler for XcyWm {
     }
 }
 
-impl IdleInhibitHandler for XcyWm {
+impl IdleInhibitHandler for Syndr {
     fn inhibit(&mut self, surface: WlSurface) {
         self.idle_inhibiting_surfaces.insert(surface);
     }
@@ -607,7 +607,7 @@ impl IdleInhibitHandler for XcyWm {
     }
 }
 
-impl XcyWm {
+impl Syndr {
     /// Drop dead inhibitors and tell idle-notifier whether any *visible*
     /// inhibitor surface is scanning out. Hidden inhibitors don't count —
     /// otherwise a backgrounded browser tab would keep the screen awake.
@@ -628,7 +628,7 @@ impl XcyWm {
 
 use smithay::wayland::idle_notify::{IdleNotifierHandler, IdleNotifierState};
 
-impl IdleNotifierHandler for XcyWm {
+impl IdleNotifierHandler for Syndr {
     fn idle_notifier_state(&mut self) -> &mut IdleNotifierState<Self> {
         &mut self.idle_notifier_state
     }
@@ -636,7 +636,7 @@ impl IdleNotifierHandler for XcyWm {
 
 use smithay::wayland::xdg_foreign::{XdgForeignHandler, XdgForeignState};
 
-impl XdgForeignHandler for XcyWm {
+impl XdgForeignHandler for Syndr {
     fn xdg_foreign_state(&mut self) -> &mut XdgForeignState {
         &mut self.xdg_foreign_state
     }
@@ -644,7 +644,7 @@ impl XdgForeignHandler for XcyWm {
 
 use smithay::wayland::shell::xdg::dialog::XdgDialogHandler;
 
-impl XdgDialogHandler for XcyWm {
+impl XdgDialogHandler for Syndr {
     fn dialog_hint_changed(
         &mut self,
         toplevel: ToplevelSurface,
@@ -683,9 +683,9 @@ impl XdgDialogHandler for XcyWm {
 use smithay::wayland::shell::xdg::ToplevelSurface;
 use smithay::wayland::shell::xdg::decoration::XdgDecorationHandler;
 
-use xcywm::window_ext::{decoration_mode_to_kde, decoration_mode_to_wire};
+use syndr::window_ext::{decoration_mode_to_kde, decoration_mode_to_wire};
 
-impl XdgDecorationHandler for XcyWm {
+impl XdgDecorationHandler for Syndr {
     fn new_decoration(&mut self, toplevel: ToplevelSurface) {
         // Advertise the global default mode. Per-window rules override this in the
         // commit handler once app_id is known.
@@ -716,24 +716,24 @@ impl XdgDecorationHandler for XcyWm {
             toplevel.send_configure();
         }
 
-        // Decide whether this client gets a xcywm title bar:
+        // Decide whether this client gets a syndr title bar:
         //   - Explicit rule decoration → only `Server` gets a bar.
         //   - No explicit rule → defer to default_mode, but fall back to
         //     creating a bar when default is `Client` and the client itself
         //     asked for SSD (Alacritty / no-CSD apps need *some* chrome).
         let wl_surface = toplevel.wl_surface().clone();
-        let applied = xcywm::config::applied_rule(&wl_surface);
+        let applied = syndr::config::applied_rule(&wl_surface);
         let rule_explicit = applied
             .as_ref()
             .and_then(|a| a.decoration.as_ref())
             .cloned();
         let create_titlebar = match rule_explicit {
-            Some(xcywm::config::DecorationMode::Server) => true,
+            Some(syndr::config::DecorationMode::Server) => true,
             Some(_) => false,
             None => matches!(
                 (&mode, &self.config.decorations.default_mode),
-                (Mode::ServerSide, xcywm::config::DecorationMode::Client)
-                    | (_, xcywm::config::DecorationMode::Server)
+                (Mode::ServerSide, syndr::config::DecorationMode::Client)
+                    | (_, syndr::config::DecorationMode::Server)
             ),
         };
 
@@ -784,7 +784,7 @@ impl XdgDecorationHandler for XcyWm {
 use smithay::reexports::wayland_protocols_misc::server_decoration::server::org_kde_kwin_server_decoration::OrgKdeKwinServerDecoration;
 use smithay::wayland::shell::kde::decoration::{KdeDecorationHandler, KdeDecorationState};
 
-impl KdeDecorationHandler for XcyWm {
+impl KdeDecorationHandler for Syndr {
     fn kde_decoration_state(&self) -> &KdeDecorationState {
         &self.kde_decoration_state
     }
@@ -795,9 +795,9 @@ impl KdeDecorationHandler for XcyWm {
     }
 }
 
-use xcywm::protocols::foreign_toplevel::{ForeignToplevelHandler, ForeignToplevelManagerState};
+use syndr::protocols::foreign_toplevel::{ForeignToplevelHandler, ForeignToplevelManagerState};
 
-impl ForeignToplevelHandler for XcyWm {
+impl ForeignToplevelHandler for Syndr {
     fn foreign_toplevel_manager_state(&mut self) -> &mut ForeignToplevelManagerState {
         &mut self.foreign_toplevel_state
     }
@@ -864,11 +864,11 @@ impl ForeignToplevelHandler for XcyWm {
     }
 }
 
-xcywm::delegate_foreign_toplevel!(XcyWm);
+syndr::delegate_foreign_toplevel!(Syndr);
 
-use xcywm::protocols::ext_workspace::{ExtWorkspaceHandler, ExtWorkspaceManagerState};
+use syndr::protocols::ext_workspace::{ExtWorkspaceHandler, ExtWorkspaceManagerState};
 
-impl ExtWorkspaceHandler for XcyWm {
+impl ExtWorkspaceHandler for Syndr {
     fn ext_workspace_state(&mut self) -> &mut ExtWorkspaceManagerState {
         &mut self.ext_workspace_state
     }
@@ -885,7 +885,7 @@ impl ExtWorkspaceHandler for XcyWm {
     }
 
     fn workspace_activate(&mut self, name: String) {
-        self.execute_action(&xcywm::config::Action::GoToBookmark(name));
+        self.execute_action(&syndr::config::Action::GoToBookmark(name));
     }
 
     fn workspace_create(&mut self, name: String) {
@@ -895,7 +895,7 @@ impl ExtWorkspaceHandler for XcyWm {
         }
         // Capture the focused viewport center under this name — set-bookmark
         // semantics (overwrites an existing bookmark; registry keys are unique).
-        self.execute_action(&xcywm::config::Action::SetBookmark(name));
+        self.execute_action(&syndr::config::Action::SetBookmark(name));
         // The registry change reaches clients only through the per-frame
         // refresh, so poke a render (nothing else self-schedules one at idle).
         self.mark_all_dirty();
@@ -909,9 +909,9 @@ impl ExtWorkspaceHandler for XcyWm {
     }
 }
 
-xcywm::delegate_ext_workspace!(XcyWm);
+syndr::delegate_ext_workspace!(Syndr);
 
-impl smithay::wayland::foreign_toplevel_list::ForeignToplevelListHandler for XcyWm {
+impl smithay::wayland::foreign_toplevel_list::ForeignToplevelListHandler for Syndr {
     fn foreign_toplevel_list_state(
         &mut self,
     ) -> &mut smithay::wayland::foreign_toplevel_list::ForeignToplevelListState {
@@ -919,9 +919,9 @@ impl smithay::wayland::foreign_toplevel_list::ForeignToplevelListHandler for Xcy
     }
 }
 
-use xcywm::protocols::screencopy::{Screencopy, ScreencopyHandler, ScreencopyManagerState};
+use syndr::protocols::screencopy::{Screencopy, ScreencopyHandler, ScreencopyManagerState};
 
-impl ScreencopyHandler for XcyWm {
+impl ScreencopyHandler for Syndr {
     fn frame(&mut self, screencopy: Screencopy) {
         // A plain `copy` (e.g. grim) wants the current frame now, so kick a
         // redraw: render_if_needed bails when redraws_needed is empty, and an
@@ -941,11 +941,11 @@ impl ScreencopyHandler for XcyWm {
     }
 }
 
-xcywm::delegate_screencopy!(XcyWm);
+syndr::delegate_screencopy!(Syndr);
 
-use xcywm::protocols::output_power::{OutputPowerHandler, OutputPowerState};
+use syndr::protocols::output_power::{OutputPowerHandler, OutputPowerState};
 
-impl OutputPowerHandler for XcyWm {
+impl OutputPowerHandler for Syndr {
     fn output_power_state(&mut self) -> &mut OutputPowerState {
         &mut self.output_power_state
     }
@@ -989,7 +989,7 @@ impl OutputPowerHandler for XcyWm {
     }
 }
 
-xcywm::delegate_output_power!(XcyWm);
+syndr::delegate_output_power!(Syndr);
 
 use smithay::wayland::foreign_toplevel_list::ForeignToplevelHandle;
 use smithay::wayland::image_capture_source::{
@@ -997,11 +997,11 @@ use smithay::wayland::image_capture_source::{
     OutputCaptureSourceState, ToplevelCaptureSourceHandler, ToplevelCaptureSourceState,
 };
 
-impl ImageCaptureSourceHandler for XcyWm {
+impl ImageCaptureSourceHandler for Syndr {
     fn source_destroyed(&mut self, _source: ImageCaptureSource) {}
 }
 
-impl OutputCaptureSourceHandler for XcyWm {
+impl OutputCaptureSourceHandler for Syndr {
     fn output_capture_source_state(&mut self) -> &mut OutputCaptureSourceState {
         &mut self.output_capture_source_state
     }
@@ -1012,12 +1012,12 @@ impl OutputCaptureSourceHandler for XcyWm {
         output: &smithay::output::Output,
     ) {
         source.user_data().insert_if_missing(|| {
-            xcywm::protocols::image_capture_source::SourceKind::Output(output.clone())
+            syndr::protocols::image_capture_source::SourceKind::Output(output.clone())
         });
     }
 }
 
-impl ToplevelCaptureSourceHandler for XcyWm {
+impl ToplevelCaptureSourceHandler for Syndr {
     fn toplevel_capture_source_state(&mut self) -> &mut ToplevelCaptureSourceState {
         &mut self.toplevel_capture_source_state
     }
@@ -1027,7 +1027,7 @@ impl ToplevelCaptureSourceHandler for XcyWm {
         source: ImageCaptureSource,
         toplevel: ForeignToplevelHandle,
     ) {
-        let kind = match xcywm::protocols::foreign_toplevel::surface_for_ext_handle(&toplevel) {
+        let kind = match syndr::protocols::foreign_toplevel::surface_for_ext_handle(&toplevel) {
             Some(surface) => {
                 let initial_size = self
                     .stage
@@ -1038,28 +1038,28 @@ impl ToplevelCaptureSourceHandler for XcyWm {
                         smithay::utils::Size::from((geo.w.max(1), geo.h.max(1)))
                     })
                     .unwrap_or_else(|| (1, 1).into());
-                xcywm::protocols::image_capture_source::SourceKind::Toplevel {
+                syndr::protocols::image_capture_source::SourceKind::Toplevel {
                     surface,
                     initial_size,
                 }
             }
-            None => xcywm::protocols::image_capture_source::SourceKind::Destroyed,
+            None => syndr::protocols::image_capture_source::SourceKind::Destroyed,
         };
         source.user_data().insert_if_missing(|| kind);
     }
 }
 
-use xcywm::protocols::image_copy_capture::{
+use syndr::protocols::image_copy_capture::{
     ImageCopyCaptureHandler, ImageCopyCaptureState, PendingCapture,
 };
 
-impl ImageCopyCaptureHandler for XcyWm {
+impl ImageCopyCaptureHandler for Syndr {
     fn image_copy_capture_state(&mut self) -> &mut ImageCopyCaptureState {
         &mut self.image_copy_capture_state
     }
 
     fn capture_frame(&mut self, capture: PendingCapture) {
-        use xcywm::protocols::image_copy_capture::PendingCaptureKind;
+        use syndr::protocols::image_copy_capture::PendingCaptureKind;
         // Kick a redraw so an idle-system capture is fulfilled promptly instead
         // of stalling until unrelated damage. Toplevel captures drain on any
         // output's render path, so the active output suffices.
@@ -1081,13 +1081,13 @@ impl ImageCopyCaptureHandler for XcyWm {
     }
 }
 
-xcywm::delegate_image_copy_capture!(XcyWm);
+syndr::delegate_image_copy_capture!(Syndr);
 
-use xcywm::protocols::output_management::{
+use syndr::protocols::output_management::{
     OutputManagementHandler, OutputManagementState, RequestedHeadConfig,
 };
 
-impl OutputManagementHandler for XcyWm {
+impl OutputManagementHandler for Syndr {
     fn output_management_state(&mut self) -> &mut OutputManagementState {
         &mut self.output_management_state
     }
@@ -1208,7 +1208,7 @@ impl OutputManagementHandler for XcyWm {
     }
 }
 
-xcywm::delegate_output_management!(XcyWm);
+syndr::delegate_output_management!(Syndr);
 
 use crate::state::SessionLock;
 use smithay::wayland::session_lock::{
@@ -1222,7 +1222,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// state shape alone — `ext_session_lock_surface_v1` has no destroy seam a
 /// handler could hook.
 pub(crate) struct LockRoleMarker {
-    /// xcywm answered this role's creation with a configure. Rules out a role
+    /// syndr answered this role's creation with a configure. Rules out a role
     /// `new_surface` returned early on: that one stays live and unconfigured
     /// forever, and must keep getting smithay's real error on a live proxy.
     pub configured: AtomicBool,
@@ -1232,7 +1232,7 @@ pub(crate) struct LockRoleMarker {
     pub orphaned: AtomicBool,
 }
 
-impl SessionLockHandler for XcyWm {
+impl SessionLockHandler for Syndr {
     fn lock_state(&mut self) -> &mut SessionLockManagerState {
         &mut self.session_lock_manager_state
     }
@@ -1427,8 +1427,8 @@ impl SessionLockHandler for XcyWm {
         // still parks them mid-lock — the gate there stops the pointer hand-off,
         // not the camera move. The cursor still lands where it appears on
         // screen, since `unlock` reads the camera as it is then.
-        let screen_pos = xcywm::canvas::canvas_to_screen(
-            xcywm::canvas::CanvasPos(pointer.current_location()),
+        let screen_pos = syndr::canvas::canvas_to_screen(
+            syndr::canvas::CanvasPos(pointer.current_location()),
             self.camera(),
             self.zoom(),
         )
@@ -1474,8 +1474,8 @@ impl SessionLockHandler for XcyWm {
         // Undo the canvas→screen conversion `lock` established, before anything
         // hit-tests with the stored location again.
         let pointer = self.seat.get_pointer().unwrap();
-        let canvas_pos = xcywm::canvas::screen_to_canvas(
-            xcywm::canvas::ScreenPos(pointer.current_location()),
+        let canvas_pos = syndr::canvas::screen_to_canvas(
+            syndr::canvas::ScreenPos(pointer.current_location()),
             self.camera(),
             self.zoom(),
         )
@@ -1556,9 +1556,9 @@ impl SessionLockHandler for XcyWm {
     }
 }
 
-use xcywm::protocols::gamma_control::{GammaControlHandler, GammaControlManagerState};
+use syndr::protocols::gamma_control::{GammaControlHandler, GammaControlManagerState};
 
-impl GammaControlHandler for XcyWm {
+impl GammaControlHandler for Syndr {
     fn gamma_control_manager_state(&mut self) -> &mut GammaControlManagerState {
         &mut self.gamma_control_manager_state
     }
@@ -1576,4 +1576,4 @@ impl GammaControlHandler for XcyWm {
     }
 }
 
-xcywm::delegate_gamma_control!(XcyWm);
+syndr::delegate_gamma_control!(Syndr);

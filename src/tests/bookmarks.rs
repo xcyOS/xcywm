@@ -6,8 +6,8 @@
 use std::collections::BTreeMap;
 
 use smithay::utils::{Logical, Point};
-use xcywm::config::{Action, BTN_LEFT, Direction, parse_action};
-use xcywm::session::{self, SessionEnvelope};
+use syndr::config::{Action, BTN_LEFT, Direction, parse_action};
+use syndr::session::{self, SessionEnvelope};
 
 use super::input_backend::{FakeDevice, click};
 use super::real::TempDir;
@@ -233,7 +233,7 @@ fn move_to_bookmark_places_the_focused_window_center() {
         .execute_action(&Action::MoveToBookmark("b".into()));
 
     let loc = f.state().stage.position_of(&window).unwrap();
-    let (x, y) = xcywm::canvas::internal_to_rule(loc, window.geometry().size);
+    let (x, y) = syndr::canvas::internal_to_rule(loc, window.geometry().size);
     assert_eq!((x, y), (300, -200));
 }
 
@@ -300,7 +300,7 @@ widget = "movable"
 
     let loc = f.state().stage.position_of(&widget).unwrap();
     assert_eq!(
-        xcywm::canvas::internal_to_rule(loc, widget.geometry().size),
+        syndr::canvas::internal_to_rule(loc, widget.geometry().size),
         (300, -200),
         "the widget moved to the bookmark"
     );
@@ -333,7 +333,7 @@ fn move_to_bookmark_on_fullscreen_centers_the_windowed_size() {
         .execute_action(&Action::MoveToBookmark("fs".into()));
 
     let loc = f.state().stage.position_of(&window).unwrap();
-    let expected = xcywm::canvas::rule_to_internal(300, -200, Size::from((400, 300)));
+    let expected = syndr::canvas::rule_to_internal(300, -200, Size::from((400, 300)));
     assert_eq!(
         loc, expected,
         "centered on the fullscreen buffer, not the windowed size"

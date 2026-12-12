@@ -14,7 +14,7 @@ mod tests;
 mod xwayland;
 
 use clap::Parser;
-use state::{ClientState, XcyWm};
+use state::{ClientState, Syndr};
 use std::sync::Arc;
 
 /// A trackpad-first infinite canvas Wayland compositor.
@@ -24,7 +24,7 @@ use std::sync::Arc;
 /// already-running instance over its IPC socket.
 #[derive(Parser)]
 #[command(
-    name = "xcywm",
+    name = "syndr",
     version,
     after_help = concat!("Documentation & source: ", env!("CARGO_PKG_REPOSITORY"))
 )]
@@ -51,7 +51,7 @@ enum Sub {
     /// Send a command to the running compositor over its IPC socket.
     ///
     /// Auto-targets the instance named by `WAYLAND_DISPLAY` (override with
-    /// `XCYWM_SOCKET`).
+    /// `SYNDR_SOCKET`).
     ///
     /// A window command selects its target by `app_id` substring
     /// (case-insensitive) or by `--id <n>`, the stable id `state` prints.
@@ -80,11 +80,11 @@ static GLOBAL: tracy_client::ProfiledAllocator<std::alloc::System> =
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
-    // `xcywm msg ...` runs as a client and exits — before any backend, event
+    // `syndr msg ...` runs as a client and exits — before any backend, event
     // loop, or signal blocking.
     if let Some(Sub::Msg { json, msg }) = &cli.command {
         if let Err(e) = ipc::client::run(msg, *json) {
-            eprintln!("xcywm msg: {e}");
+            eprintln!("syndr msg: {e}");
             std::process::exit(1);
         }
         return Ok(());
@@ -111,11 +111,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     state::raise_nofile_limit();
 
+    for (old, new) in syndr::legacy_names::migrate_dirs(&syndr::legacy_names::user_bases()) {
+        tracing::info!(
+            "moved {} to {} (syndr was renamed)",
+            old.display(),
+            new.display()
+        );
+    }
+
     // --config <path>: override config file (useful for nested/test sessions).
     // Set before --check-config so validation targets the requested file.
     if let Some(path) = &cli.config {
-        xcywm::config::set_config_path(path);
-        let resolved = xcywm::config::config_path();
+        syndr::config::set_config_path(path);
+        let resolved = syndr::config::config_path();
         // Only directories are rejected outright — `--config <(gen-config)` is
         // a pipe, and read_to_string is happy with it.
         let problem = match std::fs::metadata(&resolved) {
@@ -126,7 +134,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // A file the user named explicitly has to be there. Falling back to
         // built-in defaults would look like the config was silently ignored.
         if let Some(problem) = problem {
-            eprintln!("xcywm: --config {}: {problem}", resolved.display());
+            eprintln!("syndr: --config {}: {problem}", resolved.display());
             std::process::exit(1);
         }
     }
@@ -135,10 +143,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Printed rather than returned so the TOML parse error keeps its
         // multi-line caret diagram: main's Box<dyn Error> is Debug-formatted.
         let warnings =
-            match xcywm::config::Config::check_from(&xcywm::config::effective_config_path()) {
+            match syndr::config::Config::check_from(&syndr::config::effective_config_path()) {
                 Ok(warnings) => warnings,
                 Err(e) => {
-                    eprintln!("xcywm: {e}");
+                    eprintln!("syndr: {e}");
                     std::process::exit(1);
                 }
             };
@@ -160,16 +168,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
 
-    let mut event_loop: smithay::reexports::calloop::EventLoop<XcyWm> =
+    let mut event_loop: smithay::reexports::calloop::EventLoop<Syndr> =
         smithay::reexports::calloop::EventLoop::try_new()?;
 
-    // signalfd path so SIGTERM from systemd / `pkill xcywm` goes through
+    // signalfd path so SIGTERM from systemd / `pkill syndr` goes through
     // the same clean exit as the Quit keybind.
     signals::listen(&event_loop.handle());
 
-    let display = smithay::reexports::wayland_server::Display::<XcyWm>::new()?;
+    let display = smithay::reexports::wayland_server::Display::<Syndr>::new()?;
 
-    let mut data = XcyWm::new(
+    let mut data = Syndr::new(
         display.handle(),
         event_loop.handle(),
         event_loop.get_signal(),
@@ -184,7 +192,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // before backend init so udev's connector scan can seed fresh-boot cameras.
     data.session_store.path = match &cli.session_file {
         Some(path) => Some(path.clone()),
-        None if backend_name == "udev" => xcywm::session::default_session_path(),
+        None if backend_name == "udev" => syndr::session::default_session_path(),
         None => None,
     };
     data.state_file.dir = state::state_file_dir_for(
@@ -217,7 +225,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     event_loop
         .handle()
-        .insert_source(display_source, |_, display, data: &mut XcyWm| {
+        .insert_source(display_source, |_, display, data: &mut Syndr| {
             // SAFETY: Display is never dropped while the Generic source is alive.
             unsafe { display.get_mut() }.dispatch_clients(data).ok();
             Ok(smithay::reexports::calloop::PostAction::Continue)
@@ -231,11 +239,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing::info!("Listening on WAYLAND_DISPLAY={socket_name}");
     unsafe { std::env::set_var("WAYLAND_DISPLAY", &socket_name) };
     unsafe { std::env::set_var("XDG_SESSION_TYPE", "wayland") };
-    unsafe { std::env::set_var("XDG_CURRENT_DESKTOP", "xcywm") };
+    unsafe { std::env::set_var("XDG_CURRENT_DESKTOP", "syndr") };
     // Toolkit env vars (MOZ_ENABLE_WAYLAND, QT_QPA_PLATFORM, ...) live in
     // Config::load() with user [env] overrides taking precedence.
     unsafe { std::env::set_var("XDG_SESSION_CLASS", "user") };
-    unsafe { std::env::set_var("XDG_SESSION_DESKTOP", "xcywm") };
+    unsafe { std::env::set_var("XDG_SESSION_DESKTOP", "syndr") };
 
     // Add WAYLAND_DISPLAY to child_env for autostart commands
     data.config
@@ -243,7 +251,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .insert("WAYLAND_DISPLAY".to_string(), socket_name.clone());
 
     // The IPC socket name derives from WAYLAND_DISPLAY, so start it now that the
-    // wayland display is known — this lets `xcywm msg` auto-target this instance.
+    // wayland display is known — this lets `syndr msg` auto-target this instance.
     match crate::ipc::IpcServer::new(&event_loop.handle(), &socket_name) {
         Ok(server) => data.ipc_server = Some(server),
         Err(e) => tracing::warn!("IPC server failed to start: {e}"),
@@ -260,9 +268,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if export_to_session {
         let session_vars = [
             ("WAYLAND_DISPLAY", socket_name.as_str()),
-            ("XDG_CURRENT_DESKTOP", "xcywm"),
+            ("XDG_CURRENT_DESKTOP", "syndr"),
             ("XDG_SESSION_TYPE", "wayland"),
-            ("XDG_SESSION_DESKTOP", "xcywm"),
+            ("XDG_SESSION_DESKTOP", "syndr"),
         ];
         let names = session_vars
             .iter()
@@ -294,7 +302,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     event_loop
         .handle()
-        .insert_source(listening_socket, |stream, _, data: &mut XcyWm| {
+        .insert_source(listening_socket, |stream, _, data: &mut Syndr| {
             tracing::info!("New client connected");
             if let Err(e) = data
                 .display_handle
@@ -312,7 +320,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         use smithay::reexports::calloop::{Interest, Mode, PostAction, generic::Generic};
         use std::os::fd::AsFd;
 
-        let config_path = xcywm::config::config_path();
+        let config_path = syndr::config::config_path();
         data.config_file_mtime = std::fs::metadata(&config_path)
             .and_then(|m| m.modified())
             .ok();
@@ -341,7 +349,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             let source = Generic::new(watch_fd, Interest::READ, Mode::Level);
                             let registered = event_loop.handle().insert_source(
                                 source,
-                                move |_, _, data: &mut XcyWm| {
+                                move |_, _, data: &mut Syndr| {
                                     let mut buffer = [0u8; 1024];
                                     let touched = match inotify.read_events(&mut buffer) {
                                         Ok(events) => events
@@ -395,7 +403,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // throttle` gate never fires.
     event_loop.handle().insert_source(
         smithay::reexports::calloop::timer::Timer::from_duration(std::time::Duration::from_secs(1)),
-        |_, _, data: &mut XcyWm| {
+        |_, _, data: &mut Syndr| {
             crate::render::send_frame_callbacks_fallback(data);
             smithay::reexports::calloop::timer::TimeoutAction::ToDuration(
                 std::time::Duration::from_secs(1),
@@ -418,7 +426,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         smithay::reexports::calloop::timer::Timer::from_duration(std::time::Duration::from_millis(
             100,
         )),
-        move |_, _, data: &mut XcyWm| {
+        move |_, _, data: &mut Syndr| {
             data.start_restored_relaunches();
             for cmd in &autostart {
                 tracing::info!("Autostart: {cmd}");
@@ -449,7 +457,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Deliberately no durable session write here: by this point the batch that
     // stopped the loop has already dispatched whatever client disconnects came
     // with it, so a rebuild would serialize a drained stage over a good file
-    // (see `XcyWm::session_store_mark_dirty`).
+    // (see `Syndr::session_store_mark_dirty`).
     data.remove_state_file();
 
     run_result?;

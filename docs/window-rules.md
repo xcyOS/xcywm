@@ -56,13 +56,13 @@ At least one criterion is required. All specified criteria must match.
 ### Finding a window's identifiers
 
 ```sh
-xcywm msg state   # camera, zoom, and the window inventory
+syndr msg state   # camera, zoom, and the window inventory
 ```
 
 To get the app ids and titles of all current non-widget windows:
 
 ```sh
-xcywm msg --json state | \
+syndr msg --json state | \
 jq '.Ok.State.windows[] | select(.is_widget == false and .suspended != true) | {app_id, title}'
 ```
 
@@ -90,13 +90,13 @@ pass_keys = true
 ## Coordinates and sizes
 
 `position` and `size` describe a window's **visual frame**: the app's content
-plus the title bar and border xcywm draws around it, if it draws any.
+plus the title bar and border syndr draws around it, if it draws any.
 `position` is that frame's center, with **Y pointing up**.
 
 This is what makes a layout portable. `size = [800, 600]` gives you an 800x600
 window on screen whether it is server-decorated, client-decorated, or bare, and
 two windows placed 800 apart sit flush against each other either way. The same
-numbers come back out of `xcywm msg state` and the
+numbers come back out of `syndr msg state` and the
 [state file](ipc.md#state-file), so a rule and a running window always describe
 the same rectangle.
 
@@ -146,7 +146,7 @@ app_id  = "mpv"
 opacity = 0.85
 ```
 
-It holds across the fullscreen transitions too, and `xcywm msg opacity` changes
+It holds across the fullscreen transitions too, and `syndr msg opacity` changes
 it live on a window that is already fullscreen. The trade: while a translucent
 window is fullscreen, that output loses direct scan-out, because the compositor
 has to compose the canvas under it every frame. Leave games opaque.
@@ -155,7 +155,7 @@ A rule `opacity` is a **pin**: the window draws at that one value whether it is
 focused or not, and it opts the window out of the global `opacity` /
 `opacity_focused` defaults in [`[decorations]`](config.md#decorations). That
 includes `opacity = 1.0` — how a screen-pinned PiP window stays fully opaque
-while everything else dims. `xcywm msg opacity <value>` pins the window the
+while everything else dims. `syndr msg opacity <value>` pins the window the
 same way.
 
 ### Screen-pinned windows
@@ -182,7 +182,7 @@ decoration       = "none"
   visible — a title bar never goes off the top edge.
 - **Off the canvas.** Pinned windows are excluded from navigation, alt-tab,
   snapping, fit/center actions, and canvas screenshots
-  (`xcywm msg screenshot`). They remain focusable and closable; SSD windows
+  (`syndr msg screenshot`). They remain focusable and closable; SSD windows
   show a small dot in the title bar.
 - **Fullscreen round-trips.** A fullscreen request (or `Mod+F`) temporarily
   unpins the window to fill the screen; exiting fullscreen re-pins it in place.
@@ -192,13 +192,13 @@ decoration       = "none"
 
 To find the numbers for a rule, pin the window live with `toggle-pin-to-screen`
 (`Mod+T`), drag and resize it into place, then copy `position`/`size` from its
-entry in the per-output `pinned` section of `xcywm msg state` — those are
+entry in the per-output `pinned` section of `syndr msg state` — those are
 already output-relative rule coordinates.
 
 ### Output selection
 
 On a multi-monitor setup, `output` names a monitor by its output name (e.g.
-`"DP-1"` — find names under `outputs.*` in `xcywm msg state`). It governs two
+`"DP-1"` — find names under `outputs.*` in `syndr msg state`). It governs two
 placements:
 
 ```toml
@@ -311,14 +311,14 @@ decoration = "none"
 ```
 
 A widget ignores drags, gestures and nudges, so `position` is where it stays —
-but `xcywm msg move <X> <Y> --id <ID>` still repositions one at runtime, which
+but `syndr msg move <X> <Y> --id <ID>` still repositions one at runtime, which
 is how external desktop-icon clients scatter icons across the canvas. That move
 lasts only for the session.
 
 ### Movable widget (drag it around the canvas)
 
 `widget = "movable"` lifts exactly that immunity: the widget takes its chrome
-drags, mouse bindings, gestures, keyboard nudges and `xcywm msg resize` back.
+drags, mouse bindings, gestures, keyboard nudges and `syndr msg resize` back.
 Everything else about a widget is untouched — it still paints **below** normal
 windows, stays out of Alt-Tab and navigation, and never suspends.
 
@@ -345,14 +345,14 @@ never joins the cluster being dragged.
 
 Like any widget move, a drag lasts for the session: widgets never enter the
 session store, so the rule's `position` is where the window lands on the next
-compositor start. Copy the dragged coordinates — `xcywm msg move --id <ID>`
+compositor start. Copy the dragged coordinates — `syndr msg move --id <ID>`
 reads them back — into the rule to make the new spot durable.
 
 ### Pictures and text on the canvas (decals)
 
 To pin arbitrary images to canvas spots — hand-drawn shortcut sheets, logos,
 region labels — render a transparent PNG/SVG as a borderless window with
-[`extras/scripts/xcywm-decal`](../extras/scripts/xcywm-decal) (deps:
+[`extras/scripts/syndr-decal`](../extras/scripts/syndr-decal) (deps:
 python-gobject + gtk4), then pin each one with a `widget` rule. The transparent
 parts show the dot grid (or your shader wallpaper) through; decals sit below
 normal windows and stay off alt-tab. Each invocation is one decal window,
@@ -360,8 +360,8 @@ matched by `--title`:
 
 ```toml
 autostart = [
-    "xcywm-decal ~/decals/shortcuts.svg --title shortcuts",
-    "xcywm-decal ~/decals/logo.png      --title logo",
+    "syndr-decal ~/decals/shortcuts.svg --title shortcuts",
+    "syndr-decal ~/decals/logo.png      --title logo",
 ]
 
 [[window_rules]]
@@ -379,7 +379,7 @@ position   = [-800, 600]
 size       = [256, 256]
 ```
 
-`autostart` finds `xcywm-decal` on the session's `PATH`: copy the script
+`autostart` finds `syndr-decal` on the session's `PATH`: copy the script
 from `extras/scripts/` to a directory on it, or write its full path instead.
 
 ### Transparent blurred terminal
@@ -468,7 +468,7 @@ decoration            = "none"
 ```
 
 This applies to interactive resizes only — a mouse-border drag, a resize
-gesture, a touch resize. The `size` rule, fit/fullscreen, `xcywm msg resize`,
+gesture, a touch resize. The `size` rule, fit/fullscreen, `syndr msg resize`,
 the `grow-window` / `shrink-window` bindings, and client-driven sizes are left
 alone.
 
@@ -485,7 +485,7 @@ focus_on_open    = false
 
 ```toml
 [keybindings]
-"mod+grave" = "spawn xcywm-summon dropdown-term foot --app-id dropdown-term"
+"mod+grave" = "spawn syndr-summon dropdown-term foot --app-id dropdown-term"
 
 [[window_rules]]
 app_id           = "dropdown-term"
@@ -494,21 +494,21 @@ position         = [0, 150]
 size             = [1000, 400]
 ```
 
-[`extras/scripts/xcywm-summon`](../extras/scripts/xcywm-summon) (deps:
+[`extras/scripts/syndr-summon`](../extras/scripts/syndr-summon) (deps:
 python3) toggles one window between the screen and a home point on the canvas.
 The first press starts the terminal, which the rule opens pinned; the next
 unpins it and parks it at its home; the next brings it back to the same spot
 on screen, at the same size. Nothing is hidden: while it is away the window
 sits at its home like any other. `--home X Y` sets that point (default `0 0`).
 
-The script is a few `xcywm msg` calls (`state`, `move`, `pin`, `focus`), so
+The script is a few `syndr msg` calls (`state`, `move`, `pin`, `focus`), so
 it doubles as a starting point for other bring-it-here tools.
 
-The binding finds `xcywm-summon` on the session's `PATH`: copy the script
+The binding finds `syndr-summon` on the session's `PATH`: copy the script
 from `extras/scripts/` to a directory on it, or write its full path instead.
-`extras/install.sh` puts it in `~/.config/xcywm/scripts/` as part of the full
+`extras/install.sh` puts it in `~/.config/syndr/scripts/` as part of the full
 example setup, which replaces `config.toml`, `scripts/`, `quickshell/` and
-`wallpapers/` in `~/.config/xcywm/` and the fuzzel and swaync themes, backing
+`wallpapers/` in `~/.config/syndr/` and the fuzzel and swaync themes, backing
 up the old ones first.
 
 ### Suppress a stray window titled "winit window"
@@ -563,5 +563,5 @@ criterion is consulted there (see
 Enable debug logging to see which rules matched a window at map time:
 
 ```sh
-RUST_LOG=debug xcywm 2>&1 | grep -i "window rule\|app_id"
+RUST_LOG=debug syndr 2>&1 | grep -i "window rule\|app_id"
 ```

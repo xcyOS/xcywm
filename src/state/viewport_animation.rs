@@ -1,5 +1,5 @@
 //! Per-output camera motion: scroll momentum, edge pan, and the camera and
-//! zoom animations, plus the [`XcyWm::tick_all_animations`] turn that drives
+//! zoom animations, plus the [`Syndr::tick_all_animations`] turn that drives
 //! them from the event loop.
 //!
 //! Carries a second, unrelated subject that belongs in `src/input/`:
@@ -17,12 +17,12 @@ use smithay::reexports::calloop::timer::{TimeoutAction, Timer};
 use smithay::utils::{Logical, Point};
 
 use smithay::wayland::shell::wlr_layer::Layer as WlrLayer;
-use xcywm::canvas::{self, CanvasPos};
+use syndr::canvas::{self, CanvasPos};
 
 use smithay::output::Output;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 
-use super::{FocusTarget, XcyWm, output_state};
+use super::{FocusTarget, Syndr, output_state};
 use crate::input::constraint::{ConstraintKind, deactivate_constraint, find_constraint};
 
 /// How long after the last pan event momentum auto-launches, covering touchpads
@@ -37,7 +37,7 @@ pub(crate) const MOMENTUM_LAUNCH_DELAY: Duration = Duration::from_millis(50);
 /// Screen px per second that one unit of edge-pan speed covers.
 const EDGE_PAN_PX_PER_SEC_PER_UNIT: f64 = 180.0;
 
-impl XcyWm {
+impl Syndr {
     /// Stop `output`'s camera flight where it stands: both targets, the zoom
     /// anchor they lerp around, and any momentum still feeding them.
     /// `overview_return` deliberately survives — it is a place to go back to,
@@ -370,7 +370,7 @@ impl XcyWm {
             .loop_handle
             .insert_source(
                 Timer::from_duration(MOMENTUM_LAUNCH_DELAY),
-                |_, _, data: &mut XcyWm| {
+                |_, _, data: &mut Syndr| {
                     let Some((deadline, name)) = data.momentum_deadline.clone() else {
                         // Clearing before the drop is what lets the next pan
                         // re-arm; leaving the token set wedges `is_some()` true

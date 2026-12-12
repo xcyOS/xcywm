@@ -5,7 +5,7 @@ use crate::decorations::DecorationKey;
 use crate::grabs::{ResizeState, has_left, has_top};
 use crate::handlers::LockRoleMarker;
 use crate::handlers::layer_shell::LayerDestroyedMarker;
-use crate::state::{ClientState, NavZoom, PendingRecenter, StageWindow, XcyWm};
+use crate::state::{ClientState, NavZoom, PendingRecenter, StageWindow, Syndr};
 use smithay::backend::renderer::utils::RendererSurfaceStateUserData;
 use smithay::desktop::layer_map_for_output;
 use smithay::utils::{Point, Rectangle, SERIAL_COUNTER};
@@ -38,7 +38,7 @@ use smithay::{
 /// in-house decomposition, this one smithay's per-rect subtraction.
 const MAX_OPAQUE_REGION_RECTS: usize = 64;
 
-impl CompositorHandler for XcyWm {
+impl CompositorHandler for Syndr {
     fn compositor_state(&mut self) -> &mut CompositorState {
         &mut self.compositor_state
     }
@@ -92,7 +92,7 @@ impl CompositorHandler for XcyWm {
         // Neutralise those commits: full anchors satisfy size validation, and
         // dropping the buffer satisfies the ack-before-attach check — which
         // is what killed clients that re-arm an OSD.
-        add_pre_commit_hook::<XcyWm, _>(surface, |_state, _dh, surface| {
+        add_pre_commit_hook::<Syndr, _>(surface, |_state, _dh, surface| {
             with_states(surface, |states| {
                 if states
                     .data_map
@@ -153,7 +153,7 @@ impl CompositorHandler for XcyWm {
         // the null-buffer commit and wipes app_id / title / geometry), so a
         // client that unmaps before destroying still converts under
         // `suspend_on_close`.
-        add_pre_commit_hook::<XcyWm, _>(surface, |state, _dh, surface| {
+        add_pre_commit_hook::<Syndr, _>(surface, |state, _dh, surface| {
             state.capture_unmap_snapshot(surface);
             // Clone the still-imported textures on buffer removal so the close
             // animation can flatten them after teardown (renderer-gated).
@@ -167,7 +167,7 @@ impl CompositorHandler for XcyWm {
         // DMA-BUF readiness blocker. Must inspect the *pending* buffer here
         // (not in commit()) so the blocker delays the commit it belongs to —
         // by commit() time pending has already merged into current.
-        add_pre_commit_hook::<XcyWm, _>(surface, |state, _dh, surface| {
+        add_pre_commit_hook::<Syndr, _>(surface, |state, _dh, surface| {
             let maybe_dmabuf = with_states(surface, |surface_data| {
                 surface_data
                     .cached_state
@@ -189,7 +189,7 @@ impl CompositorHandler for XcyWm {
             };
             let inserted = state
                 .loop_handle
-                .insert_source(source, move |_, _, data: &mut XcyWm| {
+                .insert_source(source, move |_, _, data: &mut Syndr| {
                     if let Some(client_state) = client.get_data::<ClientState>() {
                         let dh = data.display_handle.clone();
                         client_state.compositor_state.blocker_cleared(data, &dh);
@@ -235,17 +235,17 @@ impl CompositorHandler for XcyWm {
                 // states in hand instead.
                 let applied = states
                     .data_map
-                    .get::<std::sync::Mutex<xcywm::config::AppliedWindowRule>>()
+                    .get::<std::sync::Mutex<syndr::config::AppliedWindowRule>>()
                     .and_then(|m| m.lock().ok())
                     .map(|guard| guard.clone());
-                let mode = xcywm::config::effective_decoration_mode(
+                let mode = syndr::config::effective_decoration_mode(
                     applied.as_ref().and_then(|r| r.decoration.as_ref()),
                     &self.config.decorations.default_mode,
                 );
-                if matches!(mode, xcywm::config::DecorationMode::None) {
+                if matches!(mode, syndr::config::DecorationMode::None) {
                     return;
                 }
-                let corner_radius = xcywm::config::effective_corner_radius(
+                let corner_radius = syndr::config::effective_corner_radius(
                     applied.as_ref(),
                     mode,
                     &self.config.decorations,
@@ -307,7 +307,7 @@ impl CompositorHandler for XcyWm {
         }
 
         // Without this, bbox_from_surface_tree returns 0x0.
-        smithay::backend::renderer::utils::on_commit_buffer_handler::<XcyWm>(surface);
+        smithay::backend::renderer::utils::on_commit_buffer_handler::<Syndr>(surface);
 
         // Accumulate `wl_surface.attach` offset onto the DnD icon so it
         // stays anchored to the client's grab point.
@@ -435,7 +435,7 @@ impl CompositorHandler for XcyWm {
 /// configured yet, so the client can start rendering.
 fn ensure_initial_configure(
     surface: &smithay::reexports::wayland_server::protocol::wl_surface::WlSurface,
-    state: &XcyWm,
+    state: &Syndr,
 ) {
     if let Some(window) = state
         .stage
@@ -472,7 +472,7 @@ fn ensure_initial_configure(
 /// into this on an ordinary unlock.
 ///
 /// There is no destroy seam to mark, so the orphan is recognised from state
-/// shape: for a role xcywm configured, `pending_configures` empty *and*
+/// shape: for a role syndr configured, `pending_configures` empty *and*
 /// `last_acked` unset is reachable only through `destroyed` — live-and-unacked
 /// still holds the configure we sent, live-and-acked holds the ack.
 ///
@@ -557,7 +557,7 @@ fn neutralise_orphaned_lock_commit(states: &smithay::wayland::compositor::Surfac
     }
 }
 
-impl XcyWm {
+impl Syndr {
     /// Returns true if the surface belonged to a canvas layer.
     fn handle_canvas_layer_commit(
         &mut self,
@@ -589,7 +589,7 @@ impl XcyWm {
                 let (rx, ry) = self.canvas_layers[idx].rule_position;
                 let chrome = self.canvas_layer_chrome(idx);
                 self.canvas_layers[idx].position =
-                    Some(xcywm::canvas::rule_to_content(rx, ry, geo.size, chrome));
+                    Some(syndr::canvas::rule_to_content(rx, ry, geo.size, chrome));
             }
         }
 
@@ -769,7 +769,7 @@ impl XcyWm {
                 }
                 self.stage.set_pin(
                     window,
-                    xcywm::stage::PinnedSite {
+                    syndr::stage::PinnedSite {
                         output: site.output.clone(),
                         screen_pos: new_sp,
                     },
@@ -782,8 +782,8 @@ impl XcyWm {
                         let os = crate::state::output_state(&output);
                         (os.camera, os.zoom)
                     };
-                    let canvas = xcywm::canvas::screen_to_canvas(
-                        xcywm::canvas::ScreenPos(new_sp.to_f64()),
+                    let canvas = syndr::canvas::screen_to_canvas(
+                        syndr::canvas::ScreenPos(new_sp.to_f64()),
                         camera,
                         zoom,
                     )
@@ -961,7 +961,7 @@ impl XcyWm {
         // Every snap-rect citizen — live windows and suspended stand-ins alike —
         // counts as a neighbor; `snap_rect_for` drops widgets / pinned /
         // fullscreen.
-        let others: Vec<(StageWindow, xcywm::layout::snap::SnapRect)> = self
+        let others: Vec<(StageWindow, syndr::layout::snap::SnapRect)> = self
             .stage
             .windows()
             .filter_map(|w| {
@@ -977,7 +977,7 @@ impl XcyWm {
         // edge-adjacent. The first such neighbor also anchors re-placement.
         let anchor = others
             .iter()
-            .find(|(_, r)| xcywm::layout::cluster::adjacent_side(&stable, r, gap).is_some())
+            .find(|(_, r)| syndr::layout::cluster::adjacent_side(&stable, r, gap).is_some())
             .map(|(w, _)| w.clone());
         let Some(anchor) = anchor else {
             return;
@@ -1014,11 +1014,11 @@ impl XcyWm {
     }
 }
 
-impl BufferHandler for XcyWm {
+impl BufferHandler for Syndr {
     fn buffer_destroyed(&mut self, _buffer: &WlBuffer) {}
 }
 
-impl ShmHandler for XcyWm {
+impl ShmHandler for Syndr {
     fn shm_state(&self) -> &ShmState {
         &self.shm_state
     }

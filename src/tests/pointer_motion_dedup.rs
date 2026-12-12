@@ -12,8 +12,8 @@
 use smithay::utils::Point;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
 
-use xcywm::canvas::{ScreenPos, screen_to_canvas};
-use xcywm::config::BTN_LEFT;
+use syndr::canvas::{ScreenPos, screen_to_canvas};
+use syndr::config::BTN_LEFT;
 
 use crate::state::StageWindow;
 

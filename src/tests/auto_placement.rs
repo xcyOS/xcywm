@@ -6,7 +6,7 @@
 
 use smithay::desktop::Window;
 use smithay::utils::{Point, SERIAL_COUNTER, Size};
-use xcywm::layout::cluster::adjacent_side;
+use syndr::layout::cluster::adjacent_side;
 
 use crate::state::{MapPending, StageWindow, SuspendedId};
 

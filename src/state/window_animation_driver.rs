@@ -4,7 +4,7 @@
 //! rect, fullscreen cover, effective opacity.
 //!
 //! [`super::window_animation`] holds the smithay-free state machine; this is
-//! everything that needs `XcyWm` (config, stage, per-output camera) to feed
+//! everything that needs `Syndr` (config, stage, per-output camera) to feed
 //! it. The split is a file boundary, not encapsulation: `WindowAnimations`'
 //! own methods stay `pub(crate)` for other `state/` modules and the tests.
 
@@ -17,7 +17,7 @@ use smithay::utils::{Logical, Point, Rectangle, Size};
 
 use smithay::wayland::compositor::{BufferAssignment, SurfaceAttributes, get_parent, with_states};
 use smithay::wayland::seat::WaylandFocus;
-use xcywm::stage::{ElementId, StageElement};
+use syndr::stage::{ElementId, StageElement};
 
 use smithay::output::Output;
 
@@ -25,9 +25,9 @@ use super::window_animation::{
     AnimSpace, AnimatedVisual, ContentPolicy, FrozenPicture, FullscreenCover, GeometryRole,
     MIN_ANIMATED_RESIZE,
 };
-use super::{PendingView, StageWindow, XcyWm, output_logical_size, output_state};
+use super::{PendingView, StageWindow, Syndr, output_logical_size, output_state};
 
-impl XcyWm {
+impl Syndr {
     /// Render-time animated stand-in for the window with stable id `id`, given
     /// its live target rect (canvas rect for a normal window, screen rect for a
     /// pinned one). Identity when nothing is animating.
@@ -110,7 +110,7 @@ impl XcyWm {
             // growing fullscreen entry.
             let (camera, zoom) = self.world_view(o);
             let viewport = super::output_logical_size(o);
-            xcywm::canvas::visible_canvas_rect(camera.to_i32_round(), viewport, zoom).overlaps(rect)
+            syndr::canvas::visible_canvas_rect(camera.to_i32_round(), viewport, zoom).overlaps(rect)
         })
     }
 
@@ -542,7 +542,7 @@ impl XcyWm {
             && self.visually_fullscreen_windows_on(output).iter().all(|w| {
                 w.wl_surface()
                     .as_deref()
-                    .and_then(xcywm::config::applied_rule)
+                    .and_then(syndr::config::applied_rule)
                     .and_then(|r| r.opacity)
                     .unwrap_or(1.0)
                     >= 1.0
@@ -559,8 +559,8 @@ impl XcyWm {
         };
         let is_focused = focused == Some(window);
         let is_fullscreen = self.stage.is_fullscreen(window) || self.chrome_fullscreen(window);
-        xcywm::config::effective_opacity(
-            xcywm::config::applied_rule(&surface).as_ref(),
+        syndr::config::effective_opacity(
+            syndr::config::applied_rule(&surface).as_ref(),
             &self.config.decorations,
             is_focused,
             is_fullscreen,
@@ -1104,18 +1104,18 @@ impl XcyWm {
         surface: &WlSurface,
         fullscreen: bool,
     ) -> crate::render::BakeChrome {
-        let applied = xcywm::config::applied_rule(surface);
-        let mode = xcywm::config::effective_decoration_mode(
+        let applied = syndr::config::applied_rule(surface);
+        let mode = syndr::config::effective_decoration_mode(
             applied.as_ref().and_then(|r| r.decoration.as_ref()),
             &self.config.decorations.default_mode,
         );
-        if fullscreen || matches!(mode, xcywm::config::DecorationMode::None) {
+        if fullscreen || matches!(mode, syndr::config::DecorationMode::None) {
             return crate::render::BakeChrome {
                 bare: true,
                 corner_radius: [0.0; 4],
             };
         }
-        let radius = xcywm::config::effective_corner_radius(
+        let radius = syndr::config::effective_corner_radius(
             applied.as_ref(),
             mode,
             &self.config.decorations,
@@ -1157,7 +1157,7 @@ impl XcyWm {
                 };
                 let viewport = super::output_logical_size(o);
                 let visible =
-                    xcywm::canvas::visible_canvas_rect(camera.to_i32_round(), viewport, zoom);
+                    syndr::canvas::visible_canvas_rect(camera.to_i32_round(), viewport, zoom);
                 visible
                     .overlaps(rect)
                     .then(|| o.current_scale().fractional_scale() * zoom)
@@ -1254,12 +1254,12 @@ impl XcyWm {
         let chrome = if policy.bare {
             None
         } else {
-            let applied = xcywm::config::applied_rule(surface);
-            let mode = xcywm::config::effective_decoration_mode(
+            let applied = syndr::config::applied_rule(surface);
+            let mode = syndr::config::effective_decoration_mode(
                 applied.as_ref().and_then(|r| r.decoration.as_ref()),
                 &self.config.decorations.default_mode,
             );
-            let bw = xcywm::config::effective_border_width(
+            let bw = syndr::config::effective_border_width(
                 applied.as_ref(),
                 mode,
                 &self.config.decorations,
@@ -1270,14 +1270,14 @@ impl XcyWm {
                 .and_then(|kb| kb.current_focus())
                 .is_some_and(|f| f.0 == *surface);
             let border_color = if focused {
-                xcywm::config::effective_border_color_focused(
+                syndr::config::effective_border_color_focused(
                     applied.as_ref(),
                     &self.config.decorations,
                 )
             } else {
-                xcywm::config::effective_border_color(applied.as_ref(), &self.config.decorations)
+                syndr::config::effective_border_color(applied.as_ref(), &self.config.decorations)
             };
-            let shadow_on = xcywm::config::effective_shadow_enabled(
+            let shadow_on = syndr::config::effective_shadow_enabled(
                 applied.as_ref(),
                 mode,
                 &self.config.decorations,
@@ -1380,7 +1380,7 @@ impl XcyWm {
     ) -> bool {
         let name = output.name();
         let viewport = output_logical_size(output);
-        let visible = xcywm::canvas::visible_canvas_rect(camera.to_i32_round(), viewport, zoom);
+        let visible = syndr::canvas::visible_canvas_rect(camera.to_i32_round(), viewport, zoom);
 
         for snapshot in &self.closing_snapshots {
             match snapshot.pinned_output() {
@@ -1442,13 +1442,13 @@ impl XcyWm {
     /// open entry, a resize crossfade (used for scoping only).
     fn animation_open_canvas_rect(
         &self,
-        id: xcywm::stage::ElementId,
+        id: syndr::stage::ElementId,
     ) -> Option<Rectangle<i32, Logical>> {
         let window = self.stage.window_by_id(id)?;
         let loc = self.stage.position_of(window)?;
         Some(Rectangle::new(
             loc,
-            xcywm::stage::StageElement::size(window),
+            syndr::stage::StageElement::size(window),
         ))
     }
 

@@ -6,7 +6,7 @@
 //! turns any panic in the parser into a test failure with a minimized input.
 
 use proptest::prelude::*;
-use xcywm::config::Config;
+use syndr::config::Config;
 
 /// Wrap a raw body as a TOML basic string, escaping `\` and `"` so whatever the
 /// generators emit stays syntactically valid — the point is to drive the value

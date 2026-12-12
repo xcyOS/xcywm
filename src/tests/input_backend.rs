@@ -1,5 +1,5 @@
 //! A synthetic [`InputBackend`] so scenarios can drive input through the real
-//! [`XcyWm::process_input_event`](crate::state::XcyWm::process_input_event)
+//! [`Syndr::process_input_event`](crate::state::Syndr::process_input_event)
 //! rather than the sub-handlers it dispatches to. Every sub-handler is generic
 //! over the backend, so reaching one from a test needs an `InputBackend` impl
 //! either way; entering at the top costs nothing extra and lets what runs ahead
@@ -25,7 +25,7 @@ use smithay::backend::input::{
     TouchEvent, TouchMotionEvent, TouchSlot, TouchUpEvent, UnusedEvent,
 };
 use smithay::utils::{Logical, Point};
-use xcywm::canvas::{CanvasPos, canvas_to_screen};
+use syndr::canvas::{CanvasPos, canvas_to_screen};
 
 use super::Fixture;
 
@@ -339,7 +339,7 @@ impl TouchUpEvent<FakeInput> for FakeTouchUpEvent {}
 /// A hardware-level touch cancel for one finger, e.g. a palm libinput stops
 /// tracking. `on_touch_cancel` releases the seat slot of the finger it names,
 /// then still ends the whole sequence through
-/// [`XcyWm::cancel_touch_sequence`](crate::state::XcyWm::cancel_touch_sequence).
+/// [`Syndr::cancel_touch_sequence`](crate::state::Syndr::cancel_touch_sequence).
 pub struct FakeTouchCancelEvent {
     device: FakeDevice,
     slot: TouchSlot,
@@ -659,7 +659,7 @@ fn assert_on_viewport(f: &mut Fixture, screen: Point<f64, Logical>) {
 /// `canvas`, given the active output's camera and zoom.
 ///
 /// Touch resolves its output from the *device* instead
-/// (`XcyWm::touch_output_for_device`), so with more than one output this can
+/// (`Syndr::touch_output_for_device`), so with more than one output this can
 /// answer for the wrong viewport: a multi-output touch scenario either keeps
 /// the outputs' cameras and sizes identical or reports screen positions
 /// directly ([`touch_down_screen_at`]). This is also the inverse of the mapping

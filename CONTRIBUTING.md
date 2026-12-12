@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest! xcywm is experimental and primarily an AI-assisted learning project, but PRs and issues are welcome.
+Thanks for your interest! syndr is experimental and primarily an AI-assisted learning project, but PRs and issues are welcome.
 
 ## Before you start
 
@@ -18,7 +18,7 @@ When changes bundle multiple concerns, merging becomes all-or-nothing — if I l
 
 **CI must pass** — `cargo fmt --check`, `cargo clippy`, `cargo build`, and `cargo test` run automatically on PRs.
 
-**Only state belongs in `src/state/mod.rs`** — the `XcyWm` fields, the types they're made of, and the routines that must enumerate every field. A new `impl XcyWm` method goes in the module for the subsystem it serves: a sibling under `src/state/`, or the `input/` or `handlers/` file that owns that subsystem.
+**Only state belongs in `src/state/mod.rs`** — the `Syndr` fields, the types they're made of, and the routines that must enumerate every field. A new `impl Syndr` method goes in the module for the subsystem it serves: a sibling under `src/state/`, or the `input/` or `handlers/` file that owns that subsystem.
 
 ## Blaming through reformats
 
@@ -34,7 +34,7 @@ Include:
 
 - What you expected vs what happened
 - Steps to reproduce
-- Distro, GPU, nested vs TTY, xcywm version
+- Distro, GPU, nested vs TTY, syndr version
 - `RUST_LOG=debug` logs if relevant
 
 ## Contributing without GitHub

@@ -6,12 +6,12 @@ use smithay::{
     wayland::seat::WaylandFocus,
 };
 
-use super::{StageWindow, XcyWm, output_state};
+use super::{StageWindow, Syndr, output_state};
 use crate::grabs::SizeConstraints;
-use xcywm::canvas::{MAX_ZOOM, ScreenPos, screen_to_canvas};
-use xcywm::config;
-use xcywm::layout::snap::SnapRect;
-use xcywm::stage::FillSaved;
+use syndr::canvas::{MAX_ZOOM, ScreenPos, screen_to_canvas};
+use syndr::config;
+use syndr::layout::snap::SnapRect;
+use syndr::stage::FillSaved;
 
 /// The window's target content size + map location after filling the free space
 /// around it, or `None` when filling is a no-op (already fills the space, or the
@@ -28,7 +28,7 @@ struct FillGeometry {
     viewport_output: String,
 }
 
-impl XcyWm {
+impl Syndr {
     /// `output`'s usable area as a canvas rect, through its own camera and zoom.
     pub(super) fn usable_canvas_bounds(&self, output: &Output) -> SnapRect {
         let usable = self.usable_area_on(output);
@@ -98,7 +98,7 @@ impl XcyWm {
             inflate(constraints.max.h, 2 * bw + bar),
         );
 
-        let filled = xcywm::layout::fill::fill_rect(
+        let filled = syndr::layout::fill::fill_rect(
             current,
             &obstacles,
             bounds,

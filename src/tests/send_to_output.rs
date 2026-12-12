@@ -7,7 +7,7 @@
 
 use smithay::utils::{Point, Size};
 
-use xcywm::config::{Action, Direction};
+use syndr::config::{Action, Direction};
 
 use crate::state::StageWindow;
 

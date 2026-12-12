@@ -4,7 +4,7 @@
 //! which has no canvas position to travel to for it.
 
 use smithay::utils::{Logical, Point, SERIAL_COUNTER};
-use xcywm::config::Action;
+use syndr::config::Action;
 
 use crate::state::StageWindow;
 

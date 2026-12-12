@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Three terminals far apart, one of them resized through `xcywm msg`
+# Three terminals far apart, one of them resized through `syndr msg`
 # every 0.15 s in turn, between two sizes many cells apart, with the camera
 # at rest. Usage: msg-resize --setup [--hw], then msg-resize SECONDS [--hw].
 # rig-hw: yes
@@ -54,7 +54,7 @@ s_timed() {
     next=$(s_now)
     while ((next < end)); do
         # shellcheck disable=SC2086
-        if ! out=$(xcywm msg resize --id "${IDS[k % count + 1]}" -- ${wh[k / count % 2]} 2>&1); then
+        if ! out=$(syndr msg resize --id "${IDS[k % count + 1]}" -- ${wh[k / count % 2]} 2>&1); then
             refused=$((refused + 1))
             [[ -n $first ]] || first=$out
         fi
@@ -68,7 +68,7 @@ s_timed() {
     while :; do
         sizes=
         for ((i = 1; i <= count; i++)); do
-            sizes+="$(xcywm msg resize --id "${IDS[i]}" | tr ' ' x) "
+            sizes+="$(syndr msg resize --id "${IDS[i]}" | tr ' ' x) "
         done
         now=$(s_now)
         if [[ $sizes != "$last" ]]; then

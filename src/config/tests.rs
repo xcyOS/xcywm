@@ -2055,7 +2055,7 @@ impl TempDir {
         static COUNTER: AtomicUsize = AtomicUsize::new(0);
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
         let path = std::env::temp_dir().join(format!(
-            "xcywm-config-check-test-{}-{n}",
+            "syndr-config-check-test-{}-{n}",
             std::process::id()
         ));
         std::fs::create_dir_all(&path).unwrap();
@@ -2126,7 +2126,7 @@ fn system_config_tier_defaults_to_etc_xdg() {
     use std::path::PathBuf;
     assert_eq!(
         system_config_candidates(""),
-        vec![PathBuf::from("/etc/xdg/xcywm/config.toml")]
+        vec![PathBuf::from("/etc/xdg/syndr/config.toml")]
     );
 }
 
@@ -2136,13 +2136,13 @@ fn system_config_tier_follows_xdg_config_dirs_in_order() {
     assert_eq!(
         system_config_candidates("/usr/share/xcyos/xdg:relative/ignored:/etc/xdg"),
         vec![
-            PathBuf::from("/usr/share/xcyos/xdg/xcywm/config.toml"),
-            PathBuf::from("/etc/xdg/xcywm/config.toml"),
+            PathBuf::from("/usr/share/xcyos/xdg/syndr/config.toml"),
+            PathBuf::from("/etc/xdg/syndr/config.toml"),
         ]
     );
     // Only relative entries: the spec says ignore them, so fall back.
     assert_eq!(
         system_config_candidates("a:b"),
-        vec![PathBuf::from("/etc/xdg/xcywm/config.toml")]
+        vec![PathBuf::from("/etc/xdg/syndr/config.toml")]
     );
 }

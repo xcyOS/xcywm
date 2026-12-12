@@ -12,11 +12,11 @@ use std::time::{Duration, Instant};
 
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::utils::{Point, Size};
+use syndr::config::{Action, Config};
+use syndr::desktop_entry::DesktopEntryCache;
 use wayland_client::protocol::wl_surface::WlSurface as ClientSurface;
-use xcywm::config::{Action, Config};
-use xcywm::desktop_entry::DesktopEntryCache;
 
-use xcywm::window_ext::WindowExt;
+use syndr::window_ext::WindowExt;
 
 use crate::ipc::protocol::{RelaunchCommandInfo, Reply, Request, Response, WindowSelector};
 use crate::state::{ClusterResizeSnapshot, NavZoom, RelaunchCommand, StageWindow, SuspendedId};
@@ -371,7 +371,7 @@ fn adopt_seeds_the_stable_rect_when_the_client_settles() {
     );
     let nb_elem = StageWindow::Client(neighbor.clone());
     let rects = f.state().all_windows_with_snap_rects();
-    let before = xcywm::layout::cluster::cluster_of(&nb_elem, &rects, f.state().config.snap_gap);
+    let before = syndr::layout::cluster::cluster_of(&nb_elem, &rects, f.state().config.snap_gap);
     assert!(
         before.contains(&susp),
         "neighbor clustered with the stand-in"
@@ -419,7 +419,7 @@ fn adopt_seeds_the_stable_rect_when_the_client_settles() {
     );
 
     let rects = f.state().all_windows_with_snap_rects();
-    let after = xcywm::layout::cluster::cluster_of(&nb_elem, &rects, f.state().config.snap_gap);
+    let after = syndr::layout::cluster::cluster_of(&nb_elem, &rects, f.state().config.snap_gap);
     assert!(
         after.contains(&StageWindow::Client(adopted)),
         "the adopted live window stayed in the cluster"
@@ -2519,7 +2519,7 @@ fn a_hidden_adopt_is_no_cluster_citizen_until_it_is_revealed() {
 
     let clustered = |f: &mut Fixture, w: &StageWindow| {
         let rects = f.state().all_windows_with_snap_rects();
-        xcywm::layout::cluster::cluster_of(&nb_elem, &rects, f.state().config.snap_gap).contains(w)
+        syndr::layout::cluster::cluster_of(&nb_elem, &rects, f.state().config.snap_gap).contains(w)
     };
     assert!(
         !clustered(&mut f, &hidden_elem),
@@ -4358,7 +4358,7 @@ fn relaunch_command_set_over_ipc_survives_suspend_session_relaunch_and_adoption(
     );
 
     f.state().session_store_write_now();
-    let envelope = xcywm::session::read(&session_path);
+    let envelope = syndr::session::read(&session_path);
     let entry = envelope
         .entries
         .iter()

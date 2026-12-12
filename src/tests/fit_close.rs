@@ -7,9 +7,9 @@
 use smithay::desktop::Window;
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge;
 use smithay::utils::{Logical, Point, SERIAL_COUNTER};
+use syndr::config::Action;
+use syndr::desktop_entry::DesktopEntryCache;
 use wayland_client::protocol::wl_surface::WlSurface;
-use xcywm::config::Action;
-use xcywm::desktop_entry::DesktopEntryCache;
 
 use crate::state::StageWindow;
 
@@ -242,7 +242,7 @@ fn closing_an_initially_maximized_window_leaves_later_neighbours_in_place() {
         .visual_frame_rect(&StageWindow::Client(terminal.clone()))
         .unwrap();
     assert!(
-        xcywm::layout::cluster::adjacent_side(
+        syndr::layout::cluster::adjacent_side(
             &browser_rect,
             &terminal_rect,
             f.state().config.snap_gap

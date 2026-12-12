@@ -1,7 +1,7 @@
 # The VM rig
 
-`dev/rig/` runs xcywm on its real udev, libinput and DRM path inside a
-QEMU/KVM guest. It drives the guest with injected input and `xcywm msg`
+`dev/rig/` runs syndr on its real udev, libinput and DRM path inside a
+QEMU/KVM guest. It drives the guest with injected input and `syndr msg`
 and checks what the compositor does. It is local only: no CI job runs it.
 Use it for changes whose truth lives on the real input or display path.
 `dev/rig/rig --hw` runs the same verbs on the machine's own GPU
@@ -11,10 +11,10 @@ Use it for changes whose truth lives on the real input or display path.
 
 1. The input rule. `dev/rig/input.py` and `dev/scripts/fake-pen` create
    devices through `/dev/uinput`. Started on your machine, they type into
-   your session, and so does an unpinned `xcywm msg`. Never run them
+   your session, and so does an unpinned `syndr msg`. Never run them
    outside the guest: everything a scenario does goes through `dev/rig/rig`.
    `input.py` refuses to create devices unless the machine reports the DMI
-   product name `xcywm-rig` and the CPU's `hypervisor` flag. `fake-pen` has
+   product name `syndr-rig` and the CPU's `hypervisor` flag. `fake-pen` has
    no guard.
 2. The guest has no network after `provision`: only ssh and Tracy's port,
    forwarded from the host's `127.0.0.1`, reach it. Keep it that way.
@@ -22,19 +22,19 @@ Use it for changes whose truth lives on the real input or display path.
    `test` and `profile` take a lock, so a second one fails at once. A guest
    left running powers itself off after 30 minutes with no rig command.
 4. `rig --hw` runs only after the machine's owner has said it is free.
-5. Assert on `xcywm msg state` wherever a number exists, on pixels last.
+5. Assert on `syndr msg state` wherever a number exists, on pixels last.
 
 ## Requirements and setup
 
 - x86_64 Linux with KVM (`/dev/kvm` read-write for you).
 - The host tools, which `rig doctor` checks and names the package for, and a
-  few GB under `~/.cache/xcywm-rig/`.
-- A xcywm binary built against Fedora 43's libraries, which the guest
+  few GB under `~/.cache/syndr-rig/`.
+- A syndr binary built against Fedora 43's libraries, which the guest
   uses. On another distribution, build in a Fedora 43 container:
 
   ```sh
-  distrobox create --name xcywm --image registry.fedoraproject.org/fedora:43
-  distrobox enter xcywm
+  distrobox create --name syndr --image registry.fedoraproject.org/fedora:43
+  distrobox enter syndr
   sudo dnf install gcc pkgconf-pkg-config wayland-devel libxkbcommon-devel \
       libseat-devel libdisplay-info-devel libinput-devel mesa-libgbm-devel \
       mesa-libEGL-devel systemd-devel
@@ -53,8 +53,8 @@ Files in `dev/rig/guest/` are installed on every boot.
 ## Daily commands
 
 ```sh
-dev/rig/rig up [--heads N] [--bin PATH]  # boot, install target/debug/xcywm, start it
-dev/rig/rig msg state                    # xcywm msg in the guest
+dev/rig/rig up [--heads N] [--bin PATH]  # boot, install target/debug/syndr, start it
+dev/rig/rig msg state                    # syndr msg in the guest
 dev/rig/rig sh 'setsid -f foot >/dev/null 2>&1'   # any command, as the session user
 dev/rig/rig sh --root CMD                # ... or as root
 dev/rig/rig logs -n 50                   # the compositor's journal
@@ -77,7 +77,7 @@ failure the state, journal tail and a screenshot.
 - `rig sh` runs one command line as the session user, with its Wayland and
   D-Bus environment. Start long-lived programs with `setsid -f` and redirect
   their output: a client that holds the output open holds the command.
-- `shot` shows what the virtual display scans out, not what xcywm
+- `shot` shows what the virtual display scans out, not what syndr
   re-renders for a capture client. Read speeds from a `trace`, not a video.
 - `rig input` runs `dev/rig/input.py`; its docstring lists the ops. It makes
   a mouse, a keyboard, one touchscreen per output and a clickpad. For a pen,
@@ -93,7 +93,7 @@ failure the state, journal tail and a screenshot.
 Scenarios are pytest files in `dev/rig/scenarios/`, run on the host. Each
 test gets a fresh compositor on `BASE_CONFIG` (`conftest.py`) merged with its
 own `@pytest.mark.config({...})`. The config must pass
-`xcywm --check-config` without a warning, because a warning silently drops
+`syndr --check-config` without a warning, because a warning silently drops
 a binding.
 
 Markers: `config`, `session_mode` (`direct` or `login`), `heads` (n
@@ -121,11 +121,11 @@ compositor's state per rendered frame with guest-side timestamps
 
 ## How it is built
 
-State lives in `${XDG_CACHE_HOME:-~/.cache}/xcywm-rig/` (mode 0700): the
+State lives in `${XDG_CACHE_HOME:-~/.cache}/syndr-rig/` (mode 0700): the
 images, a throwaway ssh key and, in `run/`, the running VM, one per state
 directory. Every boot gets a fresh overlay disk, so nothing survives `down`.
-Direct mode (the default) starts `xcywm --backend udev` from a unit on tty1;
-login mode (`rig restart --login`) starts `xcywm-session`, as a display
+Direct mode (the default) starts `syndr --backend udev` from a unit on tty1;
+login mode (`rig restart --login`) starts `syndr-session`, as a display
 manager would. The binary is copied into the guest; `dev/rig/`, `dev/scripts/`
 and `resources/` are shared read-only.
 
@@ -182,10 +182,10 @@ copy it, read the copy, run the copy by its full path (a sudo without
 needs no root:
 
 ```sh
-sudo install -o root -g root -m 0755 dev/rig/hw-setup /usr/local/sbin/xcywm-rig-setup
-less /usr/local/sbin/xcywm-rig-setup
-/usr/local/sbin/xcywm-rig-setup plan --for "$USER"
-sudo /usr/local/sbin/xcywm-rig-setup install --for "$USER" [--vt N] [--max-run SPAN]
+sudo install -o root -g root -m 0755 dev/rig/hw-setup /usr/local/sbin/syndr-rig-setup
+less /usr/local/sbin/syndr-rig-setup
+/usr/local/sbin/syndr-rig-setup plan --for "$USER"
+sudo /usr/local/sbin/syndr-rig-setup install --for "$USER" [--vt N] [--max-run SPAN]
 dev/rig/rig --hw doctor
 ```
 
@@ -200,14 +200,14 @@ files name, the merged `/usr` and systemd's version, and list on one line
 whatever is missing; `install` stops there. On a system other than Fedora
 they say so on one line. `rig --hw doctor` checks grim, alacritty, foot,
 kitty, jq, pytest and ss; a scenario that needs another program skips when it
-is missing, naming it. `sudo /usr/local/sbin/xcywm-rig-setup remove` stops
+is missing, naming it. `sudo /usr/local/sbin/syndr-rig-setup remove` stops
 the units and removes all of it, reporting `gone` or `LEFT` per item; with
 anything `LEFT` it exits non-zero, so run it again.
 
 ### Daily commands
 
 ```sh
-dev/rig/rig --hw up [--bin PATH]   # start target/debug/xcywm on the rig's VT
+dev/rig/rig --hw up [--bin PATH]   # start target/debug/syndr on the rig's VT
 dev/rig/rig --hw msg state         # also `sh`, `status`
 dev/rig/rig --hw shot NAME.png     # grim in the session; --output NAME
 dev/rig/rig --hw logs -n 50        # this run's log; --prev, the run before
@@ -252,10 +252,10 @@ and `docs/`, so `--hw test` can run from a copied tree.
 | The build crashes or is killed | ends | back by itself |
 | The build ignores SIGTERM | killed after the stop timeout | back |
 | The time limit (`--max-run`) | stops | back |
-| `xcywm-rig-setup remove` | stops | back |
+| `syndr-rig-setup remove` | stops | back |
 
 When the build cannot handle keys, use `rig --hw down` or `sudo systemctl
-stop xcywm-rig.service` from another machine over ssh.
+stop syndr-rig.service` from another machine over ssh.
 
 ### Limits
 

@@ -11,9 +11,9 @@ use smithay::output::Output;
 use smithay::utils::{Logical, Point, Rectangle, Size};
 
 use super::window_animation::{AnimSpace, ContentPolicy, GeometryRole};
-use super::{StageWindow, XcyWm, output_logical_size, output_state};
+use super::{StageWindow, Syndr, output_logical_size, output_state};
 
-impl XcyWm {
+impl Syndr {
     /// Pin `window` at the on-screen rect it is drawn at right now, on the
     /// output showing it. No-op when it is already pinned; `Err` when there is
     /// no output to pin to.
@@ -49,13 +49,13 @@ impl XcyWm {
             (os.camera, os.zoom)
         };
         let screen =
-            xcywm::canvas::canvas_to_screen(xcywm::canvas::CanvasPos(loc.to_f64()), camera, zoom).0;
+            syndr::canvas::canvas_to_screen(syndr::canvas::CanvasPos(loc.to_f64()), camera, zoom).0;
         let screen_pos = Point::from((screen.x.round() as i32, screen.y.round() as i32));
         // Pinned windows are out of the focus cycle.
         self.stage.drop_from_focus_history(window);
         self.stage.set_pin(
             window,
-            xcywm::stage::PinnedSite {
+            syndr::stage::PinnedSite {
                 output: output.name(),
                 screen_pos,
             },
@@ -107,8 +107,8 @@ impl XcyWm {
                 let os = output_state(&output);
                 (os.camera, os.zoom)
             };
-            let canvas = xcywm::canvas::screen_to_canvas(
-                xcywm::canvas::ScreenPos(site.screen_pos.to_f64()),
+            let canvas = syndr::canvas::screen_to_canvas(
+                syndr::canvas::ScreenPos(site.screen_pos.to_f64()),
                 camera,
                 zoom,
             )
@@ -167,7 +167,7 @@ impl XcyWm {
         if !self.stage.has_pinned() {
             return;
         }
-        let pinned: Vec<(StageWindow, xcywm::stage::PinnedSite)> = self
+        let pinned: Vec<(StageWindow, syndr::stage::PinnedSite)> = self
             .stage
             .pinned_windows()
             .map(|(w, site)| (w.clone(), site.clone()))
@@ -180,8 +180,8 @@ impl XcyWm {
                 let os = output_state(&output);
                 (os.camera, os.zoom)
             };
-            let canvas = xcywm::canvas::screen_to_canvas(
-                xcywm::canvas::ScreenPos(site.screen_pos.to_f64()),
+            let canvas = syndr::canvas::screen_to_canvas(
+                syndr::canvas::ScreenPos(site.screen_pos.to_f64()),
                 camera,
                 zoom,
             )
@@ -222,7 +222,7 @@ impl XcyWm {
     pub fn reassign_orphaned_pinned(&mut self, to: &Output) {
         let live: Vec<String> = self.space.outputs().map(|o| o.name()).collect();
         let to_size = output_logical_size(to);
-        let orphans: Vec<(StageWindow, xcywm::stage::PinnedSite)> = self
+        let orphans: Vec<(StageWindow, syndr::stage::PinnedSite)> = self
             .stage
             .pinned_windows()
             .filter(|(_, site)| !live.contains(&site.output))
@@ -296,7 +296,7 @@ pub(crate) fn clamp_pin_frame(
     screen_pos: Point<i32, Logical>,
     content_size: Size<i32, Logical>,
     output_size: Size<i32, Logical>,
-    chrome: xcywm::canvas::Chrome,
+    chrome: syndr::canvas::Chrome,
 ) -> Point<i32, Logical> {
     let frame_size = chrome.frame_size(content_size);
     let frame = chrome.frame_loc(screen_pos);

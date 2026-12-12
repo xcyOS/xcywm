@@ -12,11 +12,11 @@ use smithay::utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Size};
 use smithay::wayland::compositor::{BufferAssignment, SurfaceAttributes, with_states};
 use smithay::wayland::seat::WaylandFocus;
 
-use xcywm::desktop_entry::{AppIdentity, DesktopEntryCache};
-use xcywm::window_ext::WindowExt;
+use syndr::desktop_entry::{AppIdentity, DesktopEntryCache};
+use syndr::window_ext::WindowExt;
 
 use crate::decorations::DecorationKey;
-use crate::state::{RelaunchCommand, StageWindow, SuspendedId, SuspendedWindow, XcyWm};
+use crate::state::{RelaunchCommand, StageWindow, SuspendedId, SuspendedWindow, Syndr};
 use crate::surface_tree::focus_belongs_to_toplevel;
 
 /// A close whose `toplevel_destroyed` should convert into a suspended window,
@@ -51,7 +51,7 @@ pub struct UnmapSnapshot {
 /// survivor: the mark lapses and a later close behaves per `suspend_on_close`.
 const MARK_TTL: Duration = Duration::from_secs(10);
 
-impl XcyWm {
+impl Syndr {
     /// The pre-fullscreen restore rect (saved location + size) of the focused
     /// window, if it is fullscreen. Captured by the action dispatcher *before*
     /// the fullscreen-exit prelude, because the client keeps reporting the
@@ -156,8 +156,8 @@ impl XcyWm {
             let os = crate::state::output_state(&output);
             (os.camera, os.zoom)
         };
-        let canvas = xcywm::canvas::screen_to_canvas(
-            xcywm::canvas::ScreenPos(site.screen_pos.to_f64()),
+        let canvas = syndr::canvas::screen_to_canvas(
+            syndr::canvas::ScreenPos(site.screen_pos.to_f64()),
             camera,
             zoom,
         )
@@ -508,7 +508,7 @@ impl XcyWm {
             sid,
             body.size,
             conv.identity,
-            xcywm::session::Origin::Explicit,
+            syndr::session::Origin::Explicit,
             conv.csd,
         ));
         *suspended.relaunch_command.borrow_mut() = RelaunchCommand::get(window);
@@ -569,7 +569,7 @@ impl XcyWm {
         let slot_for_handler = slot.clone();
         let inserted =
             self.loop_handle
-                .insert_source(ready_source, move |_, _, data: &mut XcyWm| {
+                .insert_source(ready_source, move |_, _, data: &mut Syndr| {
                     // Keep a synchronously-built cache if a suspend already forced
                     // one before the warm landed.
                     if let Some(cache) = slot_for_handler.lock().unwrap().take()
@@ -583,7 +583,7 @@ impl XcyWm {
             return;
         }
         let spawned = std::thread::Builder::new()
-            .name("xcywm-desktop-entry-warm".into())
+            .name("syndr-desktop-entry-warm".into())
             .spawn(move || {
                 *slot.lock().unwrap() = Some(DesktopEntryCache::from_env());
                 ready_ping.ping();

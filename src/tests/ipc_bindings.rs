@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt::Debug;
 use std::hash::Hash;
 
-use xcywm::config::{ACTION_NAMES, Config, ContextBindings, MOUSE_BUTTONS};
+use syndr::config::{ACTION_NAMES, Config, ContextBindings, MOUSE_BUTTONS};
 
 use super::{Fixture, config};
 use crate::ipc::dispatch;
