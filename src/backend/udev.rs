@@ -1682,6 +1682,22 @@ fn create_surface(
         "Output {connector_name}: scanout format {:?}",
         compositor.format()
     );
+    {
+        use crate::state::output_hw::{HwMode, output_hardware};
+        let hw = output_hardware(&output);
+        *hw.modes.borrow_mut() = connector
+            .modes()
+            .iter()
+            .filter(|m| !m.flags().contains(control::ModeFlags::INTERLACE))
+            .map(|m| HwMode {
+                width: m.size().0 as i32,
+                height: m.size().1 as i32,
+                refresh_mhz: refresh_mhz(m) as i32,
+                preferred: m.mode_type().contains(control::ModeTypeFlags::PREFERRED),
+            })
+            .collect();
+        *hw.scanout_format.borrow_mut() = Some(format!("{:?}", compositor.format()).to_uppercase());
+    }
 
     let gamma_props = GammaProps::new(drm, crtc);
     if gamma_props.is_none() {
@@ -1868,9 +1884,14 @@ fn report_fence_failure(output: &Output, what: &str, first: bool) {
     );
 }
 
-/// What the connector said about VRR, read once per output: the property read
-/// is an ioctl, and an unsupported monitor would otherwise pay it every frame.
-struct VrrCapability(std::cell::Cell<smithay::backend::drm::VrrSupport>);
+fn vrr_label(support: smithay::backend::drm::VrrSupport) -> &'static str {
+    use smithay::backend::drm::VrrSupport;
+    match support {
+        VrrSupport::Supported => "supported",
+        VrrSupport::RequiresModeset => "requires-modeset",
+        VrrSupport::NotSupported => "unsupported",
+    }
+}
 
 /// Turn VRR on or off for the next frame to match the output's `vrr` mode.
 ///
@@ -1890,28 +1911,34 @@ fn sync_vrr(data: &Syndr, compositor: &mut GbmDrmCompositor, output: &Output) {
     if wanted == compositor.vrr_enabled() {
         return;
     }
-    let capability = output.user_data().get_or_insert(|| {
-        let support = compositor
-            .surface()
-            .current_connectors()
-            .into_iter()
-            .map(|conn| {
-                compositor
-                    .vrr_supported(conn)
-                    .unwrap_or(VrrSupport::NotSupported)
-            })
-            .min_by_key(|s| match s {
-                VrrSupport::NotSupported => 0,
-                VrrSupport::RequiresModeset => 1,
-                VrrSupport::Supported => 2,
-            })
-            .unwrap_or(VrrSupport::NotSupported);
-        if wanted {
+    // Asked once per output: the property read is an ioctl, and an
+    // unsupported monitor would otherwise pay it every frame.
+    let hw = crate::state::output_hw::output_hardware(output);
+    let support = match hw.vrr_support.get() {
+        Some("supported") => VrrSupport::Supported,
+        Some("requires-modeset") => VrrSupport::RequiresModeset,
+        Some(_) => VrrSupport::NotSupported,
+        None => {
+            let support = compositor
+                .surface()
+                .current_connectors()
+                .into_iter()
+                .map(|conn| {
+                    compositor
+                        .vrr_supported(conn)
+                        .unwrap_or(VrrSupport::NotSupported)
+                })
+                .min_by_key(|s| match s {
+                    VrrSupport::NotSupported => 0,
+                    VrrSupport::RequiresModeset => 1,
+                    VrrSupport::Supported => 2,
+                })
+                .unwrap_or(VrrSupport::NotSupported);
             tracing::info!("Output {}: VRR support {support:?}", output.name());
+            hw.vrr_support.set(Some(vrr_label(support)));
+            support
         }
-        VrrCapability(std::cell::Cell::new(support))
-    });
-    let support = capability.0.get();
+    };
     let allowed = match support {
         VrrSupport::Supported => true,
         VrrSupport::RequiresModeset => !wanted || mode == syndr::config::VrrMode::On,
@@ -1921,15 +1948,19 @@ fn sync_vrr(data: &Syndr, compositor: &mut GbmDrmCompositor, output: &Output) {
         return;
     }
     match compositor.use_vrr(wanted) {
-        Ok(()) => tracing::info!(
-            "Output {}: VRR {}",
-            output.name(),
-            if wanted { "on" } else { "off" }
-        ),
+        Ok(()) => {
+            hw.vrr_active.set(wanted);
+            tracing::info!(
+                "Output {}: VRR {}",
+                output.name(),
+                if wanted { "on" } else { "off" }
+            );
+        }
         Err(err) => {
             // Once: treat the connector as unsupported rather than retry each frame.
             tracing::warn!("Output {}: switching VRR failed: {err}", output.name());
-            capability.0.set(VrrSupport::NotSupported);
+            hw.vrr_support
+                .set(Some(vrr_label(VrrSupport::NotSupported)));
         }
     }
 }

@@ -6,9 +6,18 @@ use smithay::input::keyboard::XkbConfig;
 use super::{ErrorSource, Syndr, output_state};
 
 impl Syndr {
+    /// The config file and its settings layer, as reload reads them.
+    pub fn config_files(&self) -> (std::path::PathBuf, std::path::PathBuf) {
+        self.config_files_override.clone().unwrap_or_else(|| {
+            (
+                syndr::config::effective_config_path(),
+                syndr::config::layers::settings_path(),
+            )
+        })
+    }
+
     pub fn reload_config(&mut self) {
-        let config_path = syndr::config::effective_config_path();
-        let settings_path = syndr::config::layers::settings_path();
+        let (config_path, settings_path) = self.config_files();
         let contents = match syndr::config::layers::read_layered(&config_path, &settings_path) {
             Ok((c, layer_warning)) => {
                 if let Some(w) = layer_warning {

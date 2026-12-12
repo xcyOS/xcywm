@@ -28,6 +28,7 @@ mod map_pending;
 mod membership;
 mod navigation;
 mod output;
+pub(crate) mod output_hw;
 pub mod persistence;
 mod pinned;
 pub(crate) use pinned::clamp_pin_frame;
@@ -1186,6 +1187,9 @@ pub struct Syndr {
     pub lock_frame_on_screen: HashSet<crtc::Handle>,
 
     pub config_file_mtime: Option<std::time::SystemTime>,
+    /// `(config, settings layer)` paths in place of the real ones; set by
+    /// tests so a reload never reads the developer's own config.
+    pub config_files_override: Option<(std::path::PathBuf, std::path::PathBuf)>,
 
     /// Clock for `tick_all_animations`' dt: one per frame, not per output, so
     /// outputs rendering in one iteration don't double-tick.

@@ -7,6 +7,10 @@
 # # Copy this file to ~/.config/syndr/config.toml and keep only the lines you
 # # change; anything missing uses the default. For bindings, `= "none"` removes
 # # a default. Validate with: syndr --check-config
+# #
+# # Settings apps (yarro's settings, `syndr msg settings set`) write to
+# # settings.toml in the same directory instead, merged over this file
+# # (`[[outputs]]` entries by name). Delete a line there to undo an app's change.
 
 # ## General
 # # Window manager modifier: "super", "alt", or "mod3" (remap a key onto mod3

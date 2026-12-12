@@ -83,7 +83,10 @@ mod tests {
     fn scales_snap_to_the_protocol_grid_and_to_whole_logical_sizes() {
         // 1.3 on 5120x2160 has no whole logical width; 1.25 does and is near.
         let s = representable_scale(1.3, (5120, 2160));
-        assert!((5120.0 / s).fract() == 0.0 && (2160.0 / s).fract() == 0.0, "{s}");
+        assert!(
+            (5120.0 / s).fract() == 0.0 && (2160.0 / s).fract() == 0.0,
+            "{s}"
+        );
         assert!((s - 1.3).abs() <= 0.05 + 1e-9);
         // Without a mode, only the 1/120 grid applies.
         assert_eq!(representable_scale(1.333, (0, 0)), 160.0 / 120.0);
@@ -94,10 +97,19 @@ mod tests {
     #[test]
     fn every_result_is_on_the_grid() {
         for req in (25..=400).map(|c| c as f64 / 100.0) {
-            for mode in [(5120, 2160), (3840, 2160), (2560, 1440), (2880, 1800), (1366, 768)] {
+            for mode in [
+                (5120, 2160),
+                (3840, 2160),
+                (2560, 1440),
+                (2880, 1800),
+                (1366, 768),
+            ] {
                 let s = representable_scale(req, mode);
                 assert!(((s * DENOMINATOR).round() - s * DENOMINATOR).abs() < 1e-9);
-                assert!((s - req).abs() <= 0.05 + 1.0 / DENOMINATOR, "{req} {mode:?} -> {s}");
+                assert!(
+                    (s - req).abs() <= 0.05 + 1.0 / DENOMINATOR,
+                    "{req} {mode:?} -> {s}"
+                );
             }
         }
     }
